@@ -1,0 +1,1401 @@
+//! The remaining small character packets (`Core/Packets/C2G` handlers that only touch the
+//! character, the connection or the log): active weapon, visual options, appellation, idle
+//! status, UI data, action slots, restrict check, LP management, character list refresh and
+//! the log-only requests.
+
+use aaemu_commons::{Marshal, PacketStream};
+use futures::future::BoxFuture;
+
+use crate::error::Result;
+use crate::models::char_data::{ActionSlotType, VisualOptions};
+use crate::net::connection::GameConnection;
+use crate::net::packet::{LEVEL_ENCRYPTED, LEVEL_PLAIN};
+use crate::net::registry::{ClientPacket, PacketRegistry};
+use crate::opcodes::{cs, sc};
+use crate::packets::packet_def;
+use crate::packets::world::SCResponseUIDataPacket;
+use crate::server::GameServer;
+use crate::world::{broadcast, PlayerRef, WorldObject};
+
+/// `BroadcastPacket(packet, self)` of the active character.
+fn broadcast_from(
+    server: &GameServer,
+    p: &PlayerRef,
+    packet: &dyn crate::net::packet::ServerPacket,
+    include_self: bool,
+) {
+    let me = WorldObject::from(p);
+    match server.world.world_of(&me) {
+        Some(world) => broadcast(&world, &me, packet, include_self),
+        None if include_self => p.send_dyn(packet),
+        None => {}
+    }
+}
+
+/// `SCActiveWeaponChangedPacket(objId, activeWeapon)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCActiveWeaponChangedPacket {
+    pub obj_id: u32,
+    pub active_weapon: u8,
+}
+packet_def!(
+    SCActiveWeaponChangedPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCActiveWeaponChangedPacket
+);
+impl Marshal for SCActiveWeaponChangedPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.obj_id).write_u8(self.active_weapon);
+    }
+}
+
+/// `SCUnitVisualOptionsPacket(id, visualOptions)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SCUnitVisualOptionsPacket {
+    pub obj_id: u32,
+    pub options: VisualOptions,
+}
+packet_def!(
+    SCUnitVisualOptionsPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCUnitVisualOptionsPacket
+);
+impl Marshal for SCUnitVisualOptionsPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.obj_id);
+        // `CharacterVisualOptions.Write`: the flag, then the flagged members (a missing `Stp`
+        // throws in C#: the packet ends there).
+        let o = &self.options;
+        s.write_u8(o.flag);
+        if o.flag & 1 == 1 {
+            match &o.stp {
+                Some(stp) => {
+                    s.write_raw(stp);
+                }
+                None => return,
+            }
+        }
+        if o.flag & 2 == 2 {
+            s.write_bool(o.helmet);
+        }
+        if o.flag & 4 == 4 {
+            s.write_bool(o.back_holdable);
+        }
+        if o.flag & 8 == 8 {
+            s.write_bool(o.cosplay);
+        }
+        if o.flag & 16 == 16 {
+            s.write_bool(o.cosplay_backpack);
+        }
+    }
+}
+
+/// `SCAppellationChangedPacket(objId, appellationId)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCAppellationChangedPacket {
+    pub obj_id: u32,
+    pub appellation_id: u32,
+}
+packet_def!(
+    SCAppellationChangedPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCAppellationChangedPacket
+);
+impl Marshal for SCAppellationChangedPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.obj_id).write_u32(self.appellation_id);
+    }
+}
+
+/// `SCUnitIdleStatusPacket(id, status)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCUnitIdleStatusPacket {
+    pub obj_id: u32,
+    pub status: bool,
+}
+packet_def!(
+    SCUnitIdleStatusPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCUnitIdleStatusPacket
+);
+impl Marshal for SCUnitIdleStatusPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.obj_id).write_bool(self.status);
+    }
+}
+
+/// `SCRefreshInCharacterListPacket()`: nine `RACE_CONGESTION.LOW` bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCRefreshInCharacterListPacket;
+packet_def!(
+    SCRefreshInCharacterListPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCRefreshInCharacterListPacket
+);
+impl Marshal for SCRefreshInCharacterListPacket {
+    fn write(&self, s: &mut PacketStream) {
+        for _ in 0..9 {
+            s.write_u8(0);
+        }
+    }
+}
+
+/// `SCResultRestrictCheckPacket(characterId, code, result)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCResultRestrictCheckPacket {
+    pub character_id: u32,
+    pub code: u8,
+    pub result: u8,
+}
+packet_def!(
+    SCResultRestrictCheckPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCResultRestrictCheckPacket
+);
+impl Marshal for SCResultRestrictCheckPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u32(self.character_id)
+            .write_u8(self.code)
+            .write_u8(self.result);
+    }
+}
+
+/// `SCCheckRaceCongestionResponsePacket()`: nine `RACE_CONGESTION.LOW` bytes and `result = true`.
+/// The official 3.5 capture answers `CSCharacterConnectionRestrict` (0x170) with this packet
+/// (`00` x9 + `01`); the client waits for it before sending `CSSelectCharacter`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SCCheckRaceCongestionResponsePacket;
+packet_def!(
+    SCCheckRaceCongestionResponsePacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCCheckRaceCongestionResponsePacket
+);
+impl Marshal for SCCheckRaceCongestionResponsePacket {
+    fn write(&self, s: &mut PacketStream) {
+        for _ in 0..9 {
+            s.write_u8(0);
+        }
+        s.write_bool(true);
+    }
+}
+
+/// `SCLpManagedPacket(characterId)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCLpManagedPacket {
+    pub character_id: u32,
+}
+packet_def!(
+    SCLpManagedPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLpManagedPacket
+);
+impl Marshal for SCLpManagedPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u32(self.character_id);
+    }
+}
+
+/// Declares a C->S packet with a `Read` that only reads and logs.
+macro_rules! log_only_packet {
+    ($name:ident, $level:ident, |$s:ident| $read:block) => {
+        #[doc = concat!("`", stringify!($name), "` (read and logged only; client-local or diagnostic, see the comment at the use).")]
+        #[derive(Debug, Clone, PartialEq)]
+        pub struct $name(pub String);
+
+        impl ClientPacket for $name {
+            const NAME: &'static str = stringify!($name);
+
+            fn read($s: &mut PacketStream) -> Result<Self> {
+                Ok(Self($read))
+            }
+
+            fn handle<'a>(
+                self,
+                _server: &'a GameServer,
+                _conn: &'a mut GameConnection,
+            ) -> BoxFuture<'a, Result<()>> {
+                Box::pin(async move {
+                    tracing::$level!("{}{}", stringify!($name), self.0);
+                    Ok(())
+                })
+            }
+        }
+    };
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CSCleanupLogicLinkPacket {
+    pub obj_id: u32,
+}
+impl ClientPacket for CSCleanupLogicLinkPacket {
+    const NAME: &'static str = "CSCleanupLogicLinkPacket";
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            obj_id: s.read_bc()?,
+        })
+    }
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            if let Some(player) = &conn.active_char {
+                if let Some(world) = server.world.world_of(&WorldObject::from(player)) {
+                    if let Some(doodad) = world.doodad(self.obj_id) {
+                        if doodad.data().owner_id == player.character_id {
+                            let ctx = crate::systems::npcs::doodad::runtime::DoodadCtx::new(
+                                server,
+                                world.clone(),
+                                doodad,
+                            );
+                            crate::systems::npcs::doodad::logic::clear_links(&ctx);
+                        }
+                    }
+                }
+            }
+            Ok(())
+        })
+    }
+}
+// The client's console-command usage report. The server has no console and the 1.2 C#
+// handler only logged it; keep it at debug (`MISC-CS-1`, capture-pending if it ever needs an
+// answer).
+log_only_packet!(CSConsoleCmdUsedPacket, debug, |s| {
+    format!(", Cmd: {}", s.read_string()?)
+});
+// The client's criminal-lock notice. It carries no server-side state the 1.2 server used
+// (the C# handler was log-only), so debug avoids warning on every notice.
+log_only_packet!(CSCriminalLockedPacket, debug, |s| {
+    format!(", Id: {}", s.read_u32()?)
+});
+// The client's editor-mode toggle. Editor mode is client-local; the C# only logged it.
+log_only_packet!(CSEditorGameModePacket, debug, |s| {
+    let on = s.read_bool()?;
+    let _x = s.read_i64()?;
+    let _y = s.read_i64()?;
+    let _z = s.read_f32()?;
+    format!(", On: {on}")
+});
+/// `CSRankCharacterPacket` (empty body): the client's own ranking rows, answered with
+/// `SCRankCharacterPacket` (`systems::social::ranking_manager`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSRankCharacterPacket;
+
+impl ClientPacket for CSRankCharacterPacket {
+    const NAME: &'static str = "CSRankCharacterPacket";
+
+    fn read(_s: &mut PacketStream) -> Result<Self> {
+        Ok(Self)
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            crate::systems::social::ranking_manager::handle_rank_character(server, conn);
+            Ok(())
+        })
+    }
+}
+// The second password is not supported (owner decision 2026-11-06); both requests are
+// log-only like they were before the feature existed.
+log_only_packet!(CSRequestSecondPasswordKeyTablesPacket, debug, |s| {
+    let _ = s;
+    String::new()
+});
+log_only_packet!(CSSetupSecondPassword, debug, |s| {
+    let _ = s;
+    String::new()
+});
+/// Public character inspection by name, using the 1.2 character-detail packet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CSCharDetailPacket {
+    pub name: String,
+}
+
+impl ClientPacket for CSCharDetailPacket {
+    const NAME: &'static str = "CSCharDetailPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            name: s.read_string()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(requester) = &conn.active_char else {
+                return Ok(());
+            };
+            let Some(target) = server.world.character_by_name(&self.name) else {
+                return Ok(());
+            };
+            if crate::world::visibility::hidden_from_lookup(&target, requester) {
+                return Ok(());
+            }
+            let position =
+                crate::world::session::disclosed_character_position(server, requester, &target);
+            let packet = {
+                let character = target.data();
+                if !character.is_online {
+                    return Ok(());
+                }
+                crate::packets::g2c_misc::SCCharDetailPacket::with_position(
+                    &character, true, position,
+                )
+            };
+            conn.send(&packet);
+            Ok(())
+        })
+    }
+}
+
+/// Character id-to-name/race lookup. The native brief cache sends this request on a miss.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSRequestCharBriefPacket {
+    pub id: u32,
+}
+
+impl ClientPacket for CSRequestCharBriefPacket {
+    const NAME: &'static str = "CSRequestCharBriefPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self { id: s.read_u32()? })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            if conn.active_char.is_none() {
+                return Ok(());
+            }
+            let online_packet = server.world.character_by_id(self.id).and_then(|target| {
+                let character = target.data();
+                character
+                    .is_online
+                    .then(|| crate::packets::g2c_misc::SCCharBriefPacket {
+                        char_id: character.id,
+                        name: character.unit.name.clone(),
+                        race: character.race,
+                    })
+            });
+            let packet = match online_packet {
+                Some(packet) => Some(packet),
+                None => crate::systems::housing::dominion::brief::lookup(server, self.id).await?,
+            };
+            if let Some(packet) = packet {
+                conn.send(&packet);
+            }
+            Ok(())
+        })
+    }
+}
+
+/// `CSActiveWeaponChangedPacket`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSActiveWeaponChangedPacket {
+    pub active_weapon: u8,
+}
+
+impl ClientPacket for CSActiveWeaponChangedPacket {
+    const NAME: &'static str = "CSActiveWeaponChangedPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            active_weapon: s.read_u8()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(p) = conn.active_char.clone() else {
+                return Ok(());
+            };
+            p.data().unit.active_weapon = self.active_weapon;
+            broadcast_from(
+                server,
+                &p,
+                &SCActiveWeaponChangedPacket {
+                    obj_id: p.obj_id,
+                    active_weapon: self.active_weapon,
+                },
+                true,
+            );
+            Ok(())
+        })
+    }
+}
+
+/// `CSBroadcastVisualOptionPacket`: `VisualOptions.Read(stream)` updates only the flagged
+/// members of the existing options.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CSBroadcastVisualOptionPacket {
+    pub options: VisualOptions,
+}
+
+impl ClientPacket for CSBroadcastVisualOptionPacket {
+    const NAME: &'static str = "CSBroadcastVisualOptionPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            options: VisualOptions::read(s)?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(p) = conn.active_char.clone() else {
+                return Ok(());
+            };
+            let options = {
+                let mut c = p.data();
+                let o = c.visual_options.get_or_insert_with(VisualOptions::default);
+                let n = &self.options;
+                o.flag = n.flag;
+                if n.flag & 1 == 1 {
+                    o.stp = n.stp;
+                }
+                if n.flag & 2 == 2 {
+                    o.helmet = n.helmet;
+                }
+                if n.flag & 4 == 4 {
+                    o.back_holdable = n.back_holdable;
+                }
+                if n.flag & 8 == 8 {
+                    o.cosplay = n.cosplay;
+                }
+                if n.flag & 16 == 16 {
+                    o.cosplay_backpack = n.cosplay_backpack;
+                }
+                o.clone()
+            };
+            broadcast_from(
+                server,
+                &p,
+                &SCUnitVisualOptionsPacket {
+                    obj_id: p.obj_id,
+                    options,
+                },
+                true,
+            );
+            Ok(())
+        })
+    }
+}
+
+/// `CSChangeAppellationPacket` -> `CharacterAppellations.Change(id)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSChangeAppellationPacket {
+    pub id: u32,
+}
+
+/// `CharacterAppellations.Change(id)`: swaps the title buff and broadcasts the change.
+pub fn change_appellation(server: &GameServer, p: &PlayerRef, id: u32) {
+    let me = WorldObject::from(p);
+    let buff_of = |t: u32| {
+        server
+            .game_data
+            .characters
+            .appellations
+            .get(&t)
+            .copied()
+            .unwrap_or(0)
+    };
+    let (active, owned, owner_id) = {
+        let c = p.data();
+        (
+            c.appellations.active,
+            c.appellations.appellations.contains(&id),
+            c.id,
+        )
+    };
+    let remove_current = || {
+        if active != 0 {
+            let buff = buff_of(active);
+            if buff != 0 {
+                crate::systems::skills::buffs::remove_buff(server, &me, buff);
+            }
+            tracing::info!("removing current buff: {buff}");
+        }
+    };
+    if id == 0 {
+        remove_current();
+        p.data().appellations.active = 0;
+    } else if owned {
+        remove_current();
+        p.data().appellations.active = id;
+        let buff = buff_of(id);
+        if buff != 0 {
+            crate::systems::skills::buffs::add_buff_by_id(server, &me, buff, &me, 0);
+        }
+        tracing::info!("title: {id} giving buff {buff}");
+    } else {
+        tracing::warn!("Id {id} doesn't exist, owner {owner_id}");
+    }
+    let active = p.data().appellations.active;
+    broadcast_from(
+        server,
+        p,
+        &SCAppellationChangedPacket {
+            obj_id: p.obj_id,
+            appellation_id: active,
+        },
+        true,
+    );
+}
+
+impl ClientPacket for CSChangeAppellationPacket {
+    const NAME: &'static str = "CSChangeAppellationPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self { id: s.read_u32()? })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            if let Some(p) = conn.active_char.clone() {
+                change_appellation(server, &p, self.id);
+            }
+            Ok(())
+        })
+    }
+}
+
+/// `CSIdleStatusPacket`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSIdleStatusPacket {
+    pub status: bool,
+}
+
+impl ClientPacket for CSIdleStatusPacket {
+    const NAME: &'static str = "CSIdleStatusPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            status: s.read_bool()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(p) = conn.active_char.clone() else {
+                return Ok(());
+            };
+            p.data().unit.idle_status = self.status;
+            tracing::debug!("IdleStatus: BcId {}, {}", p.obj_id, self.status);
+            broadcast_from(
+                server,
+                &p,
+                &SCUnitIdleStatusPacket {
+                    obj_id: p.obj_id,
+                    status: self.status,
+                },
+                true,
+            );
+            Ok(())
+        })
+    }
+}
+
+/// `CSRefreshInCharacterListPacket`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSRefreshInCharacterListPacket;
+
+impl ClientPacket for CSRefreshInCharacterListPacket {
+    const NAME: &'static str = "CSRefreshInCharacterListPacket";
+
+    fn read(_s: &mut PacketStream) -> Result<Self> {
+        Ok(Self)
+    }
+
+    fn handle<'a>(
+        self,
+        _server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            tracing::debug!("RefreshInCharacterList");
+            conn.send(&SCRefreshInCharacterListPacket);
+            Ok(())
+        })
+    }
+}
+
+/// `CSRequestUIDataPacket`: the option of a character of this connection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSRequestUIDataPacket {
+    pub ui_data_type: u16,
+    pub id: u32,
+}
+
+impl ClientPacket for CSRequestUIDataPacket {
+    const NAME: &'static str = "CSRequestUIDataPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            ui_data_type: s.read_u16()?,
+            id: s.read_u32()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        _server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            // C# 3.5 `CSRequestUIDataPacket.Read`: the option is returned verbatim
+            // (`target.GetOption(uiDataType)`) for the connection's active character or a
+            // character of `Connection.Characters` (this account's lobby list).
+            let option = match &conn.active_char {
+                Some(p) if p.character_id == self.id => {
+                    Some(p.data().get_option(self.ui_data_type))
+                }
+                _ => conn
+                    .characters
+                    .iter()
+                    .find(|c| c.id == self.id)
+                    .map(|c| c.get_option(self.ui_data_type)),
+            };
+            if let Some(data) = option {
+                conn.send(&SCResponseUIDataPacket {
+                    character_id: self.id,
+                    ui_data_type: self.ui_data_type,
+                    ui_data: data,
+                });
+            }
+            Ok(())
+        })
+    }
+}
+
+/// Highest UI data type accepted. The 1.2 client uses 1 (options), 2 (key bindings) and 5
+/// (quest / roadmap data); 16 leaves room without making the `options` map unbounded.
+pub const MAX_UI_DATA_TYPE: u16 = 16;
+/// Largest UI data value accepted. The values observed from the real 1.2 client are 280,
+/// 4 708 (key bindings) and 313 bytes; 16 KiB is 3.5x the largest and stays below the 64 KiB
+/// `options.value` TEXT column.
+pub const MAX_UI_DATA_LEN: usize = 16 * 1024;
+
+/// `CSSaveUIDataPacket` -> `ActiveChar.SetOption(type, data)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CSSaveUIDataPacket {
+    pub ui_data_type: u16,
+    pub id: u32,
+    pub data: String,
+}
+
+impl ClientPacket for CSSaveUIDataPacket {
+    const NAME: &'static str = "CSSaveUIDataPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        let ui_data_type = s.read_u16()?;
+        let id = s.read_u32()?;
+        // C# 3.5: `if (stream.LeftBytes < 2) return;` then `u16 dataLen` clamped to the
+        // remaining bytes, decoded as UTF-8 with trailing NULs trimmed. A truncated header
+        // leaves the stored option untouched (handler skips the invalid marker).
+        if s.unread().len() < 2 {
+            return Ok(Self {
+                ui_data_type,
+                id,
+                data: crate::systems::services::ui_data::INVALID_PAYLOAD_MARKER.to_string(),
+            });
+        }
+        let declared = usize::from(s.read_u16()?);
+        let data_len = declared.min(s.unread().len());
+        let raw = s.read_bytes(data_len)?;
+        let data = crate::systems::services::ui_data::try_decode(ui_data_type, &raw)
+            .unwrap_or_else(|| {
+                crate::systems::services::ui_data::INVALID_PAYLOAD_MARKER.to_string()
+            });
+        Ok(Self {
+            ui_data_type,
+            id,
+            data,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(p) = &conn.active_char else {
+                tracing::debug!(
+                    "SaveUIData dropped, connection {}: no active character (key {}, {} bytes)",
+                    conn.id,
+                    self.ui_data_type,
+                    self.data.len()
+                );
+                return Ok(());
+            };
+            if self.data == crate::systems::services::ui_data::INVALID_PAYLOAD_MARKER {
+                tracing::warn!(
+                    "SaveUIData skipped malformed payload, {} ({}): key {}",
+                    p.data().unit.name,
+                    p.character_id,
+                    self.ui_data_type
+                );
+                return Ok(());
+            }
+            if self.id != 0 && self.id != p.character_id {
+                tracing::debug!(
+                    "SaveUIData refused, {} ({}): target id {} does not match active character",
+                    p.data().unit.name,
+                    p.character_id,
+                    self.id
+                );
+                return Ok(());
+            }
+            let data_len = self.data.len();
+            if self.ui_data_type > MAX_UI_DATA_TYPE || data_len > MAX_UI_DATA_LEN {
+                tracing::debug!(
+                    "SaveUIData refused, {} ({}): key {}, {} bytes (max key {MAX_UI_DATA_TYPE}, {MAX_UI_DATA_LEN} bytes)",
+                    p.data().unit.name,
+                    p.character_id,
+                    self.ui_data_type,
+                    data_len
+                );
+                return Ok(());
+            }
+            let data = match crate::db::utf8_column(&self.data, MAX_UI_DATA_LEN) {
+                std::borrow::Cow::Borrowed(_) => self.data,
+                std::borrow::Cow::Owned(data) => data,
+            };
+            p.data().options.insert(self.ui_data_type, data.clone());
+            // `#27`: coalesce immediate DB persistence without blocking the packet handler.
+            server.systems.services.ui_data_saves.enqueue(
+                server,
+                p.character_id,
+                self.ui_data_type,
+                data,
+            );
+            // The connection keeps its character through leave-world, so a save can arrive
+            // after `save_and_remove_from_world` already wrote the departure. The character
+            // is then no longer a live world entry and only this in-memory copy holds the
+            // value; keep it in the departure set so the next save writes it (the autosave,
+            // or the character's next select, which flushes pending departures). A character
+            // that is live again or owned by another session is not resurrected here.
+            if server.world.character_by_id(p.character_id).is_none()
+                && server.enter_world.character_owner(p.character_id).is_none()
+            {
+                let name = p.data().unit.name.clone();
+                server.save.remember_departing(p);
+                tracing::debug!(
+                    "SaveUIData kept for departed character '{name}' ({}), connection {}: key {}, {data_len} bytes",
+                    p.character_id,
+                    conn.id,
+                    self.ui_data_type
+                );
+            }
+            Ok(())
+        })
+    }
+}
+
+/// `CSUpdateActionSlotPacket` -> `ActiveChar.SetAction(slot, type, id)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSUpdateActionSlotPacket {
+    pub slot: u8,
+    pub kind: ActionSlotType,
+    pub id: u64,
+}
+
+impl ClientPacket for CSUpdateActionSlotPacket {
+    const NAME: &'static str = "CSUpdateActionSlotPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        let slot = s.read_u8()?;
+        let kind = ActionSlotType::from_u8(s.read_u8()?);
+        let id = match kind {
+            ActionSlotType::ItemType | ActionSlotType::Spell | ActionSlotType::RidePetSpell => {
+                u64::from(s.read_u32()?)
+            }
+            ActionSlotType::ItemId => s.read_u64()?,
+            _ => 0,
+        };
+        Ok(Self { slot, kind, id })
+    }
+
+    fn handle<'a>(
+        self,
+        _server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let Some(p) = &conn.active_char else {
+                return Ok(());
+            };
+            match self.kind {
+                ActionSlotType::None
+                | ActionSlotType::ItemType
+                | ActionSlotType::Spell
+                | ActionSlotType::RidePetSpell
+                | ActionSlotType::ItemId => {
+                    p.data()
+                        .set_action(usize::from(self.slot), self.kind, self.id);
+                }
+                _ => tracing::error!("UpdateActionSlot, Unknown ActionSlotType!"),
+            }
+            Ok(())
+        })
+    }
+}
+
+/// `CSRestrictCheckPacket`: `u32 characterId ; u8 code`, answered with
+/// `SCResultRestrictCheckPacket`. The client's handler `FUN_391e0ea0` reads `code` (+0x10) and
+/// `result` (+0x14): `code 0` is the chat restriction (`result 1` -> chat flag off +
+/// `restrict_start`, `result 0` -> flag on + `restrict_end`), `code 1` is the character-select
+/// connection check (`result 1` blocks the enter with `error_character_connection_restrict`).
+/// The stock client sends only code 1 itself when entering the world from the lobby and never
+/// code 0; a modified client can. Code 0 answers the persisted `chat_restricted_until` mute;
+/// code 1 always answers 0 because the server has no login-restriction store yet (a separate
+/// moderation feature).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSRestrictCheckPacket {
+    pub character_id: u32,
+    pub code: u8,
+}
+
+impl ClientPacket for CSRestrictCheckPacket {
+    const NAME: &'static str = "CSRestrictCheckPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            character_id: s.read_u32()?,
+            code: s.read_u8()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            let result = if self.code == 0 {
+                match server.world.character_by_id(self.character_id) {
+                    Some(p) => u8::from(p.data().chat_restricted(chrono::Utc::now().timestamp())),
+                    None => 0,
+                }
+            } else {
+                0
+            };
+            conn.send(&SCResultRestrictCheckPacket {
+                character_id: self.character_id,
+                code: self.code,
+                result,
+            });
+            Ok(())
+        })
+    }
+}
+
+/// `CSSetLpManageCharacterPacket`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CSSetLpManageCharacterPacket {
+    pub character_id: u32,
+}
+
+impl ClientPacket for CSSetLpManageCharacterPacket {
+    const NAME: &'static str = "CSSetLpManageCharacterPacket";
+
+    fn read(s: &mut PacketStream) -> Result<Self> {
+        Ok(Self {
+            character_id: s.read_u32()?,
+        })
+    }
+
+    fn handle<'a>(
+        self,
+        _server: &'a GameServer,
+        conn: &'a mut GameConnection,
+    ) -> BoxFuture<'a, Result<()>> {
+        Box::pin(async move {
+            conn.send(&SCLpManagedPacket {
+                character_id: self.character_id,
+            });
+            Ok(())
+        })
+    }
+}
+
+/// Registers the packets of this module.
+pub fn register(reg: &mut PacketRegistry) {
+    reg.register::<CSActiveWeaponChangedPacket>(LEVEL_ENCRYPTED, cs::CSActiveWeaponChangedPacket);
+    reg.register::<CSBroadcastVisualOptionPacket>(
+        LEVEL_ENCRYPTED,
+        cs::CSBroadcastVisualOptionPacket,
+    );
+    reg.register::<CSChangeAppellationPacket>(LEVEL_ENCRYPTED, cs::CSChangeAppellationPacket);
+    reg.register::<CSIdleStatusPacket>(LEVEL_ENCRYPTED, cs::CSIdleStatusPacket);
+    reg.register::<CSRefreshInCharacterListPacket>(
+        LEVEL_ENCRYPTED,
+        cs::CSRefreshInCharacterListPacket,
+    );
+    reg.register::<CSRequestUIDataPacket>(LEVEL_ENCRYPTED, cs::CSRequestUIDataPacket);
+    reg.register::<CSSaveUIDataPacket>(LEVEL_ENCRYPTED, cs::CSSaveUIDataPacket);
+    reg.register::<CSUpdateActionSlotPacket>(LEVEL_ENCRYPTED, cs::CSUpdateActionSlotPacket);
+    reg.register::<CSRestrictCheckPacket>(LEVEL_ENCRYPTED, cs::CSRestrictCheckPacket);
+    reg.register::<CSSetLpManageCharacterPacket>(LEVEL_ENCRYPTED, cs::CSSetLpManageCharacterPacket);
+    reg.register::<CSCharDetailPacket>(LEVEL_ENCRYPTED, cs::CSCharDetailPacket);
+    reg.register::<CSCleanupLogicLinkPacket>(LEVEL_ENCRYPTED, cs::CSCleanupLogicLinkPacket);
+    reg.register::<CSConsoleCmdUsedPacket>(LEVEL_ENCRYPTED, cs::CSConsoleCmdUsedPacket);
+    reg.register::<CSCriminalLockedPacket>(LEVEL_ENCRYPTED, cs::CSCriminalLockedPacket);
+    reg.register::<CSEditorGameModePacket>(LEVEL_ENCRYPTED, cs::CSEditorGameModePacket);
+    reg.register::<CSRankCharacterPacket>(LEVEL_ENCRYPTED, cs::CSRankCharacterPacket);
+    reg.register::<CSRequestCharBriefPacket>(LEVEL_ENCRYPTED, cs::CSRequestCharBriefPacket);
+    reg.register::<CSRequestSecondPasswordKeyTablesPacket>(
+        LEVEL_ENCRYPTED,
+        cs::CSRequestSecondPasswordKeyTablesPacket,
+    );
+    reg.register::<CSSetupSecondPassword>(LEVEL_PLAIN, cs::CSSetupSecondPassword);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::net::packet::encode;
+    use crate::test_support::{spawn_player, test_character, test_server, TestClient};
+
+    fn body(p: &dyn crate::net::packet::ServerPacket) -> Vec<u8> {
+        encode(p)[4..].to_vec()
+    }
+
+    #[test]
+    fn packets_are_byte_exact() {
+        let mut e = PacketStream::new();
+        e.write_bc(5).write_u8(2);
+        assert_eq!(
+            body(&SCActiveWeaponChangedPacket {
+                obj_id: 5,
+                active_weapon: 2
+            }),
+            e.into_bytes()
+        );
+        let mut e = PacketStream::new();
+        e.write_bc(5)
+            .write_u8(3)
+            .write_raw(&[1, 2, 3, 4, 5, 6])
+            .write_bool(true);
+        assert_eq!(
+            body(&SCUnitVisualOptionsPacket {
+                obj_id: 5,
+                options: VisualOptions {
+                    flag: 3,
+                    stp: Some([1, 2, 3, 4, 5, 6]),
+                    helmet: true,
+                    ..VisualOptions::default()
+                }
+            }),
+            e.into_bytes()
+        );
+        assert_eq!(
+            body(&SCCheckRaceCongestionResponsePacket),
+            vec![0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        );
+        assert_eq!(body(&SCRefreshInCharacterListPacket), vec![0; 9]);
+        assert_eq!(
+            body(&SCLpManagedPacket {
+                character_id: 0x1122_3344,
+            }),
+            vec![0x44, 0x33, 0x22, 0x11]
+        );
+        let mut e = PacketStream::new();
+        e.write_u32(7).write_u8(1).write_u8(0);
+        assert_eq!(
+            body(&SCResultRestrictCheckPacket {
+                character_id: 7,
+                code: 1,
+                result: 0
+            }),
+            e.into_bytes()
+        );
+    }
+
+    async fn restrict_check(server: &GameServer, conn: &mut GameConnection, code: u8) {
+        let mut s = PacketStream::new();
+        s.write_u32(1).write_u8(code);
+        server
+            .handle_plain_35(conn, cs::CSRestrictCheckPacket, s.as_bytes())
+            .await
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn restrict_check_answers_the_persisted_chat_mute() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        a.conn.active_char = Some(pa.clone());
+        a.drain_untagged();
+
+        // Code 0 (chat): a live mute answers result 1.
+        pa.data().chat_restricted_until = chrono::Utc::now().timestamp() + 120;
+        restrict_check(&server, &mut a.conn, 0).await;
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(sc::SCResultRestrictCheckPacket, vec![1, 0, 0, 0, 0, 1])]
+        );
+
+        // An expired mute is cleared by the same check and answers result 0.
+        pa.data().chat_restricted_until = chrono::Utc::now().timestamp() - 1;
+        restrict_check(&server, &mut a.conn, 0).await;
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(sc::SCResultRestrictCheckPacket, vec![1, 0, 0, 0, 0, 0])]
+        );
+        assert_eq!(pa.data().chat_restricted_until, 0, "expired mute cleared");
+
+        // Code 1 is the lobby connection check: no store, always allowed.
+        pa.data().chat_restricted_until = chrono::Utc::now().timestamp() + 120;
+        restrict_check(&server, &mut a.conn, 1).await;
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(sc::SCResultRestrictCheckPacket, vec![1, 0, 0, 0, 1, 0])]
+        );
+
+        // Unmuted: result 0.
+        pa.data().chat_restricted_until = 0;
+        restrict_check(&server, &mut a.conn, 0).await;
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(sc::SCResultRestrictCheckPacket, vec![1, 0, 0, 0, 0, 0])]
+        );
+    }
+
+    #[tokio::test]
+    async fn connection_restrict_answers_with_race_congestion_response() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        a.drain_untagged();
+
+        let mut s = PacketStream::new();
+        s.write_u32(46280);
+        server
+            .handle_plain_35(
+                &mut a.conn,
+                cs::CSCharacterConnectionRestrictPacket,
+                s.as_bytes(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(
+                sc::SCCheckRaceCongestionResponsePacket,
+                vec![0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+            )]
+        );
+
+        // The preceding lobby check answers only SCResultRestrictCheck, as in the capture.
+        restrict_check(&server, &mut a.conn, 1).await;
+        assert_eq!(
+            a.drain_untagged(),
+            vec![(sc::SCResultRestrictCheckPacket, vec![1, 0, 0, 0, 1, 0])]
+        );
+    }
+
+    #[tokio::test]
+    async fn character_queries_return_online_profile_only_to_authenticated_requester() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        let mut b = TestClient::new(&server, 2, 1002);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        let pb = spawn_player(&server, &b, test_character(2, "Bo", 12.0, 10.0), 0x101);
+        a.conn.active_char = Some(pa);
+        b.conn.active_char = Some(pb.clone());
+        {
+            let mut target = pb.data();
+            target.is_online = true;
+            target.race = 5;
+            target.unit.hp = 77;
+            target.unit.level = 17;
+            target.ability1 = 1;
+            target.ability2 = 2;
+            target.ability3 = 3;
+            target.leave_time = 4242;
+        }
+        a.drain_untagged();
+        b.drain_untagged();
+        let mut brief = PacketStream::new();
+        brief.write_u32(2);
+        server
+            .handle_plain_35(&mut a.conn, cs::CSRequestCharBriefPacket, brief.as_bytes())
+            .await
+            .unwrap();
+        // `CSCharDetailPacket` is 0xfff in 3.5 and not registered (C# `RegisterPacket`
+        // drops 0xfff); invoke its handler directly.
+        CSCharDetailPacket { name: "bO".into() } // Existing world lookup is case insensitive.
+            .handle(&server, &mut a.conn)
+            .await
+            .unwrap();
+        let mut expected_detail = PacketStream::new();
+        expected_detail
+            .write_u32(2)
+            .write_str("Bo")
+            .write_u8(5)
+            .write_i32(7700)
+            .write_u8(17)
+            .write_u8(1)
+            .write_u8(2)
+            .write_u8(3)
+            .write_i64((12i64 * 4096) << 32)
+            .write_i64((10i64 * 4096) << 32)
+            .write_f32(100.0)
+            .write_u32(crate::test_support::TEST_ZONE)
+            .write_i64(4242)
+            .write_raw(&[0; 28 * 4])
+            .write_bool(true);
+        assert_eq!(
+            a.drain_untagged(),
+            vec![
+                (sc::SCCharBriefPacket, vec![2, 0, 0, 0, 2, 0, b'B', b'o', 5]),
+                (sc::SCCharDetailPacket, expected_detail.into_bytes()),
+            ]
+        );
+        assert!(b.drain_untagged().is_empty());
+        let mut absent_brief = PacketStream::new();
+        absent_brief.write_u32(999);
+        server
+            .handle_plain_35(
+                &mut a.conn,
+                cs::CSRequestCharBriefPacket,
+                absent_brief.as_bytes(),
+            )
+            .await
+            .unwrap();
+        CSCharDetailPacket {
+            name: "Nobody".into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert!(a.drain_untagged().is_empty());
+        pb.data().is_online = false;
+        server
+            .handle_plain_35(&mut a.conn, cs::CSRequestCharBriefPacket, brief.as_bytes())
+            .await
+            .unwrap();
+        CSCharDetailPacket { name: "bO".into() }
+            .handle(&server, &mut a.conn)
+            .await
+            .unwrap();
+        assert!(a.drain_untagged().is_empty());
+        pb.data().is_online = true;
+        a.conn.active_char = None;
+        server
+            .handle_plain_35(&mut a.conn, cs::CSRequestCharBriefPacket, brief.as_bytes())
+            .await
+            .unwrap();
+        CSCharDetailPacket { name: "bO".into() }
+            .handle(&server, &mut a.conn)
+            .await
+            .unwrap();
+        assert!(a.drain_untagged().is_empty());
+        assert!(b.drain_untagged().is_empty());
+    }
+
+    #[tokio::test]
+    async fn ui_data_action_slots_and_idle_status() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1);
+        let mut b = TestClient::new(&server, 2, 2);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        spawn_player(&server, &b, test_character(2, "Bo", 12.0, 10.0), 0x101);
+        a.conn.active_char = Some(pa.clone());
+        a.drain_untagged();
+        b.drain_untagged();
+        CSSaveUIDataPacket {
+            ui_data_type: 5,
+            id: 1,
+            data: "x=1".into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        CSRequestUIDataPacket {
+            ui_data_type: 5,
+            id: 1,
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert_eq!(a.drain_untagged_ops(), vec![sc::SCResponseUIDataPacket]);
+        CSIdleStatusPacket { status: true }
+            .handle(&server, &mut a.conn)
+            .await
+            .unwrap();
+        assert!(pa.data().unit.idle_status);
+        assert_eq!(b.drain_untagged_ops(), vec![sc::SCUnitIdleStatusPacket]);
+        let mut s = PacketStream::new();
+        s.write_u8(3).write_u8(4).write_u64(99);
+        let p =
+            CSUpdateActionSlotPacket::read(&mut PacketStream::from_bytes(s.into_bytes())).unwrap();
+        p.handle(&server, &mut a.conn).await.unwrap();
+        assert_eq!(pa.data().slots[3].action_id, 99);
+        // Appellations: unknown id keeps the current one and still broadcasts.
+        change_appellation(&server, &pa, 42);
+        assert_eq!(b.drain_untagged_ops(), vec![sc::SCAppellationChangedPacket]);
+    }
+
+    #[tokio::test]
+    async fn ui_data_save_refuses_unknown_keys_and_oversized_values() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        a.conn.active_char = Some(pa.clone());
+        a.drain_untagged();
+        // A real client payload (key bindings, the largest observed live value) is accepted.
+        CSSaveUIDataPacket {
+            ui_data_type: 2,
+            id: 1,
+            data: "x".repeat(4_708),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert_eq!(pa.data().get_option(2).len(), 4_708);
+        CSSaveUIDataPacket {
+            ui_data_type: 5,
+            id: 1,
+            data: "x\u{1f98a}\né".into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert_eq!(pa.data().get_option(5), "x?\né");
+        CSSaveUIDataPacket {
+            ui_data_type: 17,
+            id: 1,
+            data: "x".into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert!(
+            pa.data().get_option(17).is_empty(),
+            "an unknown UI data key was stored"
+        );
+        CSSaveUIDataPacket {
+            ui_data_type: 1,
+            id: 1,
+            data: "x".repeat(100_000),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert!(
+            pa.data().get_option(1).len() <= 16 * 1024,
+            "an oversized UI data value was stored"
+        );
+        assert!(a.drain_untagged_ops().is_empty());
+    }
+
+    #[tokio::test]
+    async fn ui_data_saved_after_the_departure_is_kept_for_the_next_save() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        a.conn.active_char = Some(pa.clone());
+        a.drain_untagged();
+        // The departure save committed: the character no longer has a world entry and its
+        // departure entry was dropped after the commit (`commit_financial_snapshot`).
+        server.world.try_remove_character(pa.obj_id);
+        assert!(server.save.pending_departure(1).is_none());
+
+        let data = "<data>quest_notifier_list ( 330 )</data>";
+        CSSaveUIDataPacket {
+            ui_data_type: 5,
+            id: 1,
+            data: data.into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+
+        assert_eq!(pa.data().get_option(5), data);
+        let departing = server
+            .save
+            .pending_departure(1)
+            .expect("a late save must stay in the departure set");
+        assert!(std::sync::Arc::ptr_eq(&departing, &pa));
+        let snapshot = crate::managers::save::capture_financial_snapshot(&server);
+        let (_, saved) = snapshot
+            .characters
+            .iter()
+            .find(|(p, _)| p.character_id == 1)
+            .expect("the departed character is in the next save");
+        assert_eq!(saved.get_option(5), data);
+    }
+
+    #[tokio::test]
+    async fn ui_data_save_of_a_live_character_does_not_mark_it_departing() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        let pa = spawn_player(&server, &a, test_character(1, "Al", 10.0, 10.0), 0x100);
+        a.conn.active_char = Some(pa.clone());
+        a.drain_untagged();
+        CSSaveUIDataPacket {
+            ui_data_type: 5,
+            id: 1,
+            data: "x=1".into(),
+        }
+        .handle(&server, &mut a.conn)
+        .await
+        .unwrap();
+        assert_eq!(pa.data().get_option(5), "x=1");
+        assert!(server.save.pending_departure(1).is_none());
+    }
+
+    #[tokio::test]
+    async fn ui_data_save_without_an_active_character_is_logged() {
+        let server = test_server();
+        let mut a = TestClient::new(&server, 1, 1001);
+        assert!(a.conn.active_char.is_none());
+        let (_, events) = crate::test_support::capture_events(|| {
+            futures::executor::block_on(
+                CSSaveUIDataPacket {
+                    ui_data_type: 5,
+                    id: 1,
+                    data: "x=1".into(),
+                }
+                .handle(&server, &mut a.conn),
+            )
+            .unwrap()
+        });
+        assert!(
+            events.iter().any(|(level, message)| {
+                *level == tracing::Level::DEBUG && message.contains("SaveUIData dropped")
+            }),
+            "the dropped save was not logged: {events:?}"
+        );
+    }
+}

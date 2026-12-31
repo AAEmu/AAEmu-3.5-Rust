@@ -1,0 +1,438 @@
+//! `FishSchoolManager` (`Core/Managers/FishSchoolManager.cs`): the fish school doodads of
+//! every world instance (used by the radar / fish finder), `FishDetailsGameData`
+//! (`fish_details`: trophy fish sizes) and the fish finder packets
+//! (`SCSchoolOfFishDoodadsPacket`, `SCSchoolOfFishFinderToggledPacket`).
+//!
+//! `FishDetailsGameData.Create` (building a `BigFish` item) is item code and belongs to the
+//! economy subsystem; the size helpers it uses are here.
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, Mutex};
+
+use aaemu_commons::{Marshal, PacketStream};
+use rand::Rng;
+
+use crate::data::sqlite::for_each_row;
+use crate::net::packet::LEVEL_ENCRYPTED;
+use crate::net::registry::PacketRegistry;
+use crate::opcodes::sc;
+use crate::packets::packet_def;
+use crate::systems::DataLoadCtx;
+use crate::world::{DoodadRef, WorldInstance, WorldObject};
+
+/// `DoodadConstants.FreshwaterFishSchool`.
+pub const FRESHWATER_FISH_SCHOOL: u32 = 6447;
+/// `DoodadConstants.SaltwaterFishSchool`.
+pub const SALTWATER_FISH_SCHOOL: u32 = 6448;
+
+pub(crate) fn is_school_template(template_id: u32) -> bool {
+    matches!(template_id, FRESHWATER_FISH_SCHOOL | SALTWATER_FISH_SCHOOL)
+}
+
+/// Both the chummed and unchummed prefabs contain fish and birds. The startup and expiry
+/// phases instead use an invisible prefab, even while the server still has a doodad object.
+pub(crate) fn is_visible_school(
+    data: &super::doodad::data::DoodadData,
+    doodad: &DoodadRef,
+) -> bool {
+    let d = doodad.data();
+    let prefab = data
+        .func_group(d.func_group_id)
+        .filter(|phase| phase.almighty == d.template_id)
+        .and_then(|phase| phase.model.as_deref())
+        .and_then(|model| model.strip_prefix("prefab://prefabs/fish.xml/fish_school."));
+    matches!(
+        (d.template_id, prefab),
+        (
+            FRESHWATER_FISH_SCHOOL,
+            Some("water_active" | "water_inactive")
+        ) | (
+            SALTWATER_FISH_SCHOOL,
+            Some("ocean_active" | "ocean_inactive")
+        )
+    )
+}
+
+/// The client's school expiry phases. Their Final functions specify a respawn delay
+/// but leave the respawn flag off.
+pub(crate) fn is_school_expiry(template_id: u32, group_id: u32) -> bool {
+    matches!(
+        (template_id, group_id),
+        (FRESHWATER_FISH_SCHOOL, 17140) | (SALTWATER_FISH_SCHOOL, 17079)
+    )
+}
+
+/// `FishDetails`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FishDetails {
+    pub id: i32,
+    pub name: String,
+    pub item_id: u32,
+    pub min_weight: i32,
+    pub max_weight: i32,
+    pub min_length: i32,
+    pub max_length: i32,
+}
+
+/// `FishDetailsGameData` (`_fishDetails`, keyed by the fish item id).
+#[derive(Debug, Default)]
+pub struct FishSchoolData {
+    pub fish_details: HashMap<u32, FishDetails>,
+}
+
+impl FishSchoolData {
+    /// `FishDetailsGameData.Load` (names through `LocalizationManager.Get("fish_details",
+    /// "name", id, name)`).
+    pub fn load(ctx: &DataLoadCtx<'_>) -> Result<Self, crate::data::GameDataError> {
+        let mut names: HashMap<i64, String> = HashMap::new();
+        let sql = format!(
+            "SELECT idx, \"{}\" AS txt FROM localized_texts \
+             WHERE tbl_name = 'fish_details' AND tbl_column_name = 'name'",
+            ctx.language.replace('"', "")
+        );
+        // Missing localization (table / language column) keeps the DB names.
+        let _ = for_each_row(ctx.conn, &sql, [], |r| {
+            let raw = r.string_or("txt", "")?;
+            let text = crate::data::world_data::sanitize_translation(&raw);
+            if !text.is_empty() {
+                names.insert(r.i64("idx")?, text.to_string());
+            }
+            Ok(())
+        });
+        let mut d = FishSchoolData::default();
+        for_each_row(ctx.conn, "SELECT * FROM fish_details", [], |r| {
+            let id = r.i32("id")?;
+            // 3.5 `fish_details` has no `name` column (C# `FishDetails.Name` stays null).
+            let db_name = if r.has("name") {
+                r.string("name")?
+            } else {
+                String::new()
+            };
+            let t = FishDetails {
+                id,
+                name: names.get(&i64::from(id)).cloned().unwrap_or(db_name),
+                item_id: r.u32("item_id")?,
+                min_weight: r.i32("min_weight")?,
+                max_weight: r.i32("max_weight")?,
+                min_length: r.i32("min_length")?,
+                max_length: r.i32("max_length")?,
+            };
+            d.fish_details.entry(t.item_id).or_insert(t);
+            Ok(())
+        })?;
+        tracing::info!("Loaded {} fish details", d.fish_details.len());
+        Ok(d)
+    }
+
+    /// `GetFishLength(templateId)`: inclusive roll in `min_length..=max_length`.
+    /// `None` for an unknown fish.
+    pub fn fish_length(&self, template_id: u32, rng: &mut impl Rng) -> Option<f32> {
+        let d = self.fish_details.get(&template_id)?;
+        Some(random_inclusive(rng, d.min_length, d.max_length) as f32)
+    }
+
+    /// `GetFishWeight(templateId)`: inclusive roll in `min_weight..=max_weight`.
+    pub fn fish_weight_random(&self, template_id: u32, rng: &mut impl Rng) -> Option<f32> {
+        let d = self.fish_details.get(&template_id)?;
+        Some(random_inclusive(rng, d.min_weight, d.max_weight) as f32)
+    }
+
+    /// `GetFishWeight(templateId, amount)`: `Lerp(MinWeight, MaxWeight, amount)`.
+    pub fn fish_weight(&self, template_id: u32, amount: f32) -> Option<f32> {
+        let d = self.fish_details.get(&template_id)?;
+        Some(lerp(d.min_weight as f32, d.max_weight as f32, amount))
+    }
+
+    /// `GetFishSize(templateId)`: `(length, weight)` with weight linearly interpolated across
+    /// `[min_length, max_length] -> [min_weight, max_weight]`.
+    pub fn fish_size(&self, template_id: u32, rng: &mut impl Rng) -> Option<(f32, f32)> {
+        let d = self.fish_details.get(&template_id)?;
+        let length = random_inclusive(rng, d.min_length, d.max_length) as f32;
+        let span = (d.max_length - d.min_length) as f32;
+        let amount = if span > 0.0 {
+            ((length - d.min_length as f32) / span).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        Some((length, self.fish_weight(template_id, amount)?))
+    }
+}
+
+/// Inclusive integer roll in `min..=max`; returns `min` when `max <= min`.
+fn random_inclusive(rng: &mut impl Rng, min: i32, max: i32) -> i32 {
+    if max <= min {
+        return min;
+    }
+    rng.gen_range(min..=max)
+}
+
+fn lerp(v1: f32, v2: f32, t: f32) -> f32 {
+    v1 + (v2 - v1) * t
+}
+
+/// Runtime state of `FishSchoolManager`: `FishSchools` (world instance id -> fish school
+/// doodads).
+#[derive(Debug, Default)]
+pub struct FishSchoolManager {
+    fish_schools: Mutex<HashMap<u32, BTreeMap<u32, DoodadRef>>>,
+}
+
+impl FishSchoolManager {
+    pub(crate) fn track(&self, world: &WorldInstance, doodad: &DoodadRef) {
+        if !is_school_template(doodad.data().template_id) {
+            return;
+        }
+        let mut schools = self
+            .fish_schools
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if world
+            .doodad(doodad.obj_id)
+            .is_some_and(|live| Arc::ptr_eq(&live, doodad))
+        {
+            schools
+                .entry(world.id)
+                .or_default()
+                .insert(doodad.obj_id, doodad.clone());
+        }
+    }
+
+    pub(crate) fn untrack(&self, world_id: u32, doodad: &DoodadRef) {
+        let mut schools = self
+            .fish_schools
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(in_world) = schools.get_mut(&world_id) {
+            if in_world
+                .get(&doodad.obj_id)
+                .is_some_and(|live| Arc::ptr_eq(live, doodad))
+            {
+                in_world.remove(&doodad.obj_id);
+            }
+        }
+    }
+
+    /// Forgets the fish schools of a removed instance (`false` = it had none).
+    pub fn remove_world(&self, world_id: u32) -> bool {
+        self.fish_schools
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&world_id)
+            .is_some()
+    }
+
+    /// The fish schools of one world instance.
+    pub fn fish_schools_of(&self, world_id: u32) -> Vec<DoodadRef> {
+        self.fish_schools
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&world_id)
+            .map(|schools| schools.values().cloned().collect())
+            .unwrap_or_default()
+    }
+}
+
+/// No C->S packets.
+pub fn register(_reg: &mut PacketRegistry) {}
+
+/// One `Doodad.WriteFishFinderUnit` entry.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FishFinderUnit {
+    pub obj_id: u32,
+    pub template_id: u32,
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+}
+
+impl FishFinderUnit {
+    /// The entry of `doodad` (world position).
+    pub fn of(world: &WorldInstance, doodad: &DoodadRef) -> Self {
+        let pos = world.world_pos_rot(&WorldObject::Doodad(doodad.clone()));
+        Self {
+            obj_id: doodad.obj_id,
+            template_id: doodad.data().template_id,
+            x: pos.x,
+            y: pos.y,
+            z: pos.z,
+        }
+    }
+}
+
+impl Marshal for FishFinderUnit {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.obj_id)
+            .write_u32(self.template_id)
+            .write_position(self.x, self.y, self.z);
+    }
+}
+
+/// `SCSchoolOfFishDoodadsPacket(last, transfers)` (at most 10 entries per packet).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCSchoolOfFishDoodadsPacket {
+    pub last: bool,
+    pub transfers: Vec<FishFinderUnit>,
+}
+packet_def!(
+    SCSchoolOfFishDoodadsPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCSchoolOfFishDoodadsPacket
+);
+impl Marshal for SCSchoolOfFishDoodadsPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bool(self.last).write_u8(self.transfers.len() as u8);
+        for t in &self.transfers {
+            t.write(s);
+        }
+    }
+}
+
+/// `SCSchoolOfFishFinderToggledPacket(on, range)`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SCSchoolOfFishFinderToggledPacket {
+    pub on: bool,
+    pub range: f32,
+}
+packet_def!(
+    SCSchoolOfFishFinderToggledPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCSchoolOfFishFinderToggledPacket
+);
+impl Marshal for SCSchoolOfFishFinderToggledPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bool(self.on).write_f32(self.range);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::doodad::Doodad;
+    use crate::net::packet::encode;
+    use crate::test_support::test_server;
+    use crate::world::object::Entity;
+
+    fn body(p: &dyn crate::net::packet::ServerPacket) -> Vec<u8> {
+        encode(p)[4..].to_vec()
+    }
+
+    #[test]
+    fn packets_are_byte_exact() {
+        let mut e = vec![1u8, 2];
+        for (id, t, x, y, z) in [
+            (0x010203u32, 6447u32, 100.0f32, 200.0f32, 50.0f32),
+            (5, 6448, 1.0, 2.0, 3.0),
+        ] {
+            e.extend_from_slice(&id.to_le_bytes()[..3]);
+            e.extend_from_slice(&t.to_le_bytes());
+            e.extend_from_slice(&aaemu_commons::helpers::encode_position(x, y, z));
+        }
+        assert_eq!(
+            body(&SCSchoolOfFishDoodadsPacket {
+                last: true,
+                transfers: vec![
+                    FishFinderUnit {
+                        obj_id: 0x010203,
+                        template_id: 6447,
+                        x: 100.0,
+                        y: 200.0,
+                        z: 50.0
+                    },
+                    FishFinderUnit {
+                        obj_id: 5,
+                        template_id: 6448,
+                        x: 1.0,
+                        y: 2.0,
+                        z: 3.0
+                    },
+                ],
+            }),
+            e
+        );
+        let mut e = vec![1u8];
+        e.extend_from_slice(&250.5f32.to_le_bytes());
+        assert_eq!(
+            body(&SCSchoolOfFishFinderToggledPacket {
+                on: true,
+                range: 250.5
+            }),
+            e
+        );
+    }
+
+    #[test]
+    fn fish_size_follows_lerp() {
+        let mut d = FishSchoolData::default();
+        d.fish_details.insert(
+            27602,
+            FishDetails {
+                id: 10,
+                name: "marlin".into(),
+                item_id: 27602,
+                min_weight: 515,
+                max_weight: 644,
+                min_length: 286,
+                max_length: 358,
+            },
+        );
+        let mut rng = rand::thread_rng();
+        for _ in 0..100 {
+            let (len, w) = d.fish_size(27602, &mut rng).unwrap();
+            assert!((286.0..=358.0).contains(&len));
+            let t = (len - 286.0) / (358.0 - 286.0);
+            assert!((w - (515.0 + 129.0 * t)).abs() < 1e-3);
+        }
+        assert_eq!(d.fish_weight(27602, 0.5), Some(579.5));
+        assert!(d.fish_size(1, &mut rng).is_none());
+    }
+
+    #[tokio::test]
+    async fn live_index_collects_only_fish_schools_in_their_world() {
+        let server = test_server();
+        let world = server.world.world(0).unwrap();
+        let mut ids = Vec::new();
+        for (i, t) in [6447u32, 1000, 6448].into_iter().enumerate() {
+            let mut d = Doodad::new(t);
+            d.transform.set_xyz(100.0 + i as f32, 100.0, 50.0);
+            let d = Entity::new(server.ids.object.get_next_id().unwrap(), d);
+            super::super::doodad::manager::spawn(&server, &world, &d);
+            ids.push(d.obj_id);
+        }
+        let schools = &server.systems.npcs.fish_schools;
+        let here = schools.fish_schools_of(world.id);
+        let got: Vec<u32> = here.iter().map(|d| d.obj_id).collect();
+        assert_eq!(got, [ids[0], ids[2]]);
+        assert!(schools.fish_schools_of(world.id + 1).is_empty());
+        let unit = FishFinderUnit::of(&world, &here[0]);
+        assert_eq!(unit.z, 50.0);
+    }
+
+    #[test]
+    #[ignore = "needs AAEMU_COMPACT_DB"]
+    fn real_compact_db_fish_details() {
+        let Ok(path) = std::env::var("AAEMU_COMPACT_DB") else {
+            return;
+        };
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        let files = crate::data::client_files::ClientFileManager::from_sources(
+            &[],
+            std::path::Path::new("."),
+        );
+        let ctx = DataLoadCtx {
+            conn: &conn,
+            app_path: std::path::Path::new("."),
+            files: &files,
+            language: "en_us",
+        };
+        let d = FishSchoolData::load(&ctx).unwrap();
+        let n: i64 = conn
+            .query_row(
+                "SELECT COUNT(DISTINCT item_id) FROM fish_details",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(d.fish_details.len() as i64, n);
+        eprintln!("fish details: {}", d.fish_details.len());
+    }
+}

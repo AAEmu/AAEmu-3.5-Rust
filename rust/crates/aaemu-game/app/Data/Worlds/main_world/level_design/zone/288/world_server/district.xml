@@ -1,0 +1,48 @@
+<Objects>
+ <Entity Name="LevelDesignShape_288_sola58_2" Pos="2253.3384,609.75745,295.79947" EntityClass="AreaShape" EntityId="1321" EntityGuid="42f8aadd721aeb84" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="449" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.19604492,65.170227,-1.4318848"/>
+    <Point Pos="-88.496094,65.293945,-0.069213867"/>
+    <Point Pos="-88.627686,-2.239563,0.084869385"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_288_sola58_1" Pos="0,0,0.1" EntityClass="AreaShape" EntityId="1322" EntityGuid="4dc9f3b1a73ebe94" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="448" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1169.5278,1493.7642,385.61169"/>
+    <Point Pos="1184.9098,1166.3562,368.17651"/>
+    <Point Pos="1174.2792,973.95166,325.04797"/>
+    <Point Pos="1188.2695,852.42401,373.37"/>
+    <Point Pos="1190.3716,597.00537,350.58142"/>
+    <Point Pos="1188.0519,534.80164,354.67651"/>
+    <Point Pos="1181.7,432.95001,323.18872"/>
+    <Point Pos="1164.1066,148.25407,286.41333"/>
+    <Point Pos="3042.8689,156.64534,238.38599"/>
+    <Point Pos="3148.6594,216.86993,215.79208"/>
+    <Point Pos="3121.2158,376.11179,215.12566"/>
+    <Point Pos="3131.2795,526.28784,228.8479"/>
+    <Point Pos="3095.1362,741.57092,320.34131"/>
+    <Point Pos="3024.9395,920.05145,341.53564"/>
+    <Point Pos="3059.2051,1131.38,332.04529"/>
+    <Point Pos="3132.1255,1467.5203,328.23633"/>
+    <Point Pos="3117.2249,1740.8179,233.5752"/>
+    <Point Pos="3120.4292,1891.3761,263.37854"/>
+    <Point Pos="2669.5867,1873.809,388.59537"/>
+    <Point Pos="2269.2344,1867.4899,422.53043"/>
+    <Point Pos="1932.3657,1896.0557,427.34698"/>
+    <Point Pos="1675.2705,1908.2583,418.84558"/>
+    <Point Pos="1520.0596,1895.9735,444.7041"/>
+    <Point Pos="1273.4419,1894.3229,412.78842"/>
+    <Point Pos="1189.6038,1894.4871,440.33557"/>
+    <Point Pos="1188.1226,1721.2418,424.91156"/>
+    <Point Pos="1186.0653,1590.2961,396.25586"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

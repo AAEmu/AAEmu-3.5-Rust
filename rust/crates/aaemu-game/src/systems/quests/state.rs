@@ -1,0 +1,700 @@
+//! The live quest objects of one character: `CharacterQuests.ActiveQuests`, the `Quest` /
+//! `QuestStep` / `QuestComponent` / `QuestAct` instances and the quest-related
+//! `UnitEvents` subscriptions. Lives on `Character::quest_state`.
+//!
+//! The C# objects reference each other (`Quest.Owner`, `QuestAct.QuestComponent.Parent.Parent`);
+//! here a quest is addressed by a [`QuestHandle`] (its slot in `QuestState::quests`) and an act
+//! by an [`ActPath`] inside it. A quest stays in `quests` while an operation still works on it
+//! after `DropQuest` removed it from `active` (like a C# object kept alive by a local), and is
+//! garbage-collected when the operation ends.
+
+use std::collections::{HashMap, HashSet};
+
+use super::data::QuestData;
+use super::model::{kind, status, ItemCreationDefinition, ObjectiveStatus};
+use super::templates::ActRef;
+
+/// Identity of a `Quest` object of one character.
+pub type QuestHandle = u64;
+
+/// `DateTime.MinValue` / `MaxValue` as unix milliseconds.
+pub const DATETIME_MIN_MS: i64 = -62_135_596_800_000;
+pub const DATETIME_MAX_MS: i64 = 253_402_300_799_999;
+
+/// A `Dictionary<TKey, TValue>` with .NET's enumeration order: entries are appended, a removal
+/// frees the slot and the next insertion reuses the most recently freed slot.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DotNetMap<K, V> {
+    entries: Vec<Option<(K, V)>>,
+    free: Vec<usize>,
+}
+
+impl<K, V> Default for DotNetMap<K, V> {
+    fn default() -> Self {
+        Self {
+            entries: Vec::new(),
+            free: Vec::new(),
+        }
+    }
+}
+
+impl<K: PartialEq + Copy, V> DotNetMap<K, V> {
+    fn slot(&self, key: K) -> Option<usize> {
+        self.entries
+            .iter()
+            .position(|e| e.as_ref().is_some_and(|(k, _)| *k == key))
+    }
+
+    pub fn get(&self, key: K) -> Option<&V> {
+        self.slot(key)
+            .and_then(|i| self.entries[i].as_ref().map(|(_, v)| v))
+    }
+
+    pub fn contains_key(&self, key: K) -> bool {
+        self.slot(key).is_some()
+    }
+
+    /// `Add` (returns false where the C# throws on a duplicate key).
+    pub fn add(&mut self, key: K, value: V) -> bool {
+        if self.contains_key(key) {
+            return false;
+        }
+        match self.free.pop() {
+            Some(i) => self.entries[i] = Some((key, value)),
+            None => self.entries.push(Some((key, value))),
+        }
+        true
+    }
+
+    pub fn remove(&mut self, key: K) -> Option<V> {
+        let i = self.slot(key)?;
+        let (_, v) = self.entries[i].take()?;
+        self.free.push(i);
+        Some(v)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (K, &V)> {
+        self.entries
+            .iter()
+            .filter_map(|e| e.as_ref().map(|(k, v)| (*k, v)))
+    }
+
+    pub fn values(&self) -> impl Iterator<Item = &V> {
+        self.iter().map(|(_, v)| v)
+    }
+
+    pub fn keys(&self) -> impl Iterator<Item = K> + '_ {
+        self.iter().map(|(k, _)| k)
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len() - self.free.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// Position of a `QuestAct` inside its quest: step (in `QuestSteps` order), component (in the
+/// step's `Components` order), act (in the component's `Acts` order).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ActPath {
+    pub step: usize,
+    pub component: usize,
+    pub act: usize,
+}
+
+/// `QuestAct`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuestActState {
+    pub template: ActRef,
+    /// `_overrideObjectiveCompleted`.
+    pub override_completed: bool,
+    /// CheckSphere has no wire objective slot; presence is local runtime state.
+    pub sphere_inside: bool,
+    pub supplied: bool,
+}
+
+/// `QuestComponent`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuestComponentState {
+    pub template_id: u32,
+    pub override_completed: bool,
+    /// `IsCurrentlyActive`.
+    pub is_active: bool,
+    pub acts: Vec<QuestActState>,
+}
+
+/// `QuestStep`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuestStepState {
+    /// `ThisStep`.
+    pub kind: u8,
+    pub components: Vec<QuestComponentState>,
+}
+
+/// `Quest`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Quest {
+    /// `Id` (QuestIdManager).
+    pub id: u32,
+    pub template_id: u32,
+    pub objectives: [i32; 5],
+    pub status: u8,
+    /// `_step`.
+    pub step: u8,
+    /// `QuestConditionObj`.
+    pub condition: u8,
+    pub ready_to_report_npc: bool,
+    /// `Time` (unix ms, [`DATETIME_MIN_MS`] = `DateTime.MinValue`).
+    pub time_ms: i64,
+    pub doodad_id: i64,
+    pub obj_id: i64,
+    pub component_id: u32,
+    pub current_component_id: u32,
+    pub acceptor_type: u8,
+    pub acceptor_id: u32,
+    pub reward_items: Vec<ItemCreationDefinition>,
+    pub cleanup_items: Vec<ItemCreationDefinition>,
+    pub reward_coins: i32,
+    pub reward_exp: i32,
+    /// `Quest.QuestRewardContributionPoint` (3.5 contribution acts on a Reward component).
+    pub reward_contribution_point: i32,
+    pub allow_item_rewards: bool,
+    pub reward_ratio: f64,
+    /// `Quest.HasCustomRewardRatio`: objective acts (e.g. `QuestActObjAggro` ranking) own the
+    /// reward ratio and base reward scaling must not overwrite it.
+    pub has_custom_reward_ratio: bool,
+    /// `_questInitializationFinished`.
+    pub init_finished: bool,
+    pub forced_start: bool,
+    /// `_requestEvaluationFlag`.
+    pub request_evaluation: bool,
+    /// `_skipUpdatePacket`.
+    pub skip_update: bool,
+    pub selected_reward_index: i32,
+    /// One delayed automatic delivery retry for this quest occurrence in this session.
+    pub(super) automatic_reward_retry_used: bool,
+    /// Per-act `QuestActEtcItemObtain` obtained item count (`#108`).
+    pub etc_item_obtain_progress: HashMap<u32, i32>,
+    /// Live NPC object id that offered/accepted this quest (`#155`/`#162`/`#325`).
+    pub accepted_npc_obj_id: u32,
+    /// Live NPC object id per component captured from validated `TalkMade` (`#162`).
+    pub component_npc_sources: HashMap<u32, u32>,
+    /// Active `CheckGuard` bound live NPC object ids keyed by NPC template id (`#155`).
+    pub guard_npcs: HashMap<u32, u32>,
+    /// Active `FollowUnit` / `QuestEscortPath` bound live NPC object ids keyed by component id (`#162`/`#325`).
+    pub follow_npcs: HashMap<u32, (u32, u32)>,
+    /// `QuestSteps` in insertion order.
+    pub steps: Vec<QuestStepState>,
+}
+
+impl Quest {
+    pub(super) fn contains_objectives(&self, data: &QuestData, si: usize) -> bool {
+        self.steps.get(si).is_some_and(|step| {
+            step.components
+                .iter()
+                .flat_map(|component| &component.acts)
+                .any(|act| data.acts[act.template].objective_index != 0xFF)
+        })
+    }
+
+    /// `GetQuestObjectiveStatus`.
+    pub(super) fn objective_status(&self, data: &QuestData) -> ObjectiveStatus {
+        let Some(t) = data.template(self.template_id) else {
+            return ObjectiveStatus::QuestComplete;
+        };
+        let Some(si) = self.step_index(kind::PROGRESS) else {
+            return ObjectiveStatus::QuestComplete;
+        };
+        if !self.contains_objectives(data, si) {
+            return ObjectiveStatus::QuestComplete;
+        }
+        let step = &self.steps[si];
+        let obj = |idx: u8| self.objectives.get(usize::from(idx)).copied().unwrap_or(0);
+        if t.score > 0 {
+            let mut score = 0i32;
+            for c in step.components.iter().filter(|c| c.is_active) {
+                for a in &c.acts {
+                    let at = &data.acts[a.template];
+                    if at.objective_index == 0xFF {
+                        continue;
+                    }
+                    score = score.wrapping_add(at.count.wrapping_mul(obj(at.objective_index)));
+                }
+            }
+            let ceil = |f: f32| (t.score as f32 * f).ceil() as i32;
+            if t.let_it_done && score >= ceil(3.0 / 2.0) {
+                return ObjectiveStatus::Overachieved;
+            }
+            if t.let_it_done && score > t.score {
+                return ObjectiveStatus::ExtraProgress;
+            }
+            if score >= t.score {
+                return ObjectiveStatus::QuestComplete;
+            }
+            if t.let_it_done && score >= ceil(1.0 / 2.0) {
+                return ObjectiveStatus::CanEarlyComplete;
+            }
+            return ObjectiveStatus::NotReady;
+        }
+        let mut min: Option<ObjectiveStatus> = None;
+        let mut max = ObjectiveStatus::NotReady;
+        let mut required = 0i64;
+        let mut completed = 0i64;
+        for c in step.components.iter().filter(|c| c.is_active) {
+            let mut component_status: Option<ObjectiveStatus> = None;
+            let mut component_required = 0i64;
+            let mut component_completed = 0i64;
+            for a in &c.acts {
+                let at = &data.acts[a.template];
+                if at.objective_index == 0xFF {
+                    continue;
+                }
+                let o = i64::from(obj(at.objective_index));
+                let count = i64::from(at.count);
+                if t.let_it_done && count > 0 {
+                    component_required += count;
+                    component_completed += o.clamp(0, count);
+                }
+                let s = if t.let_it_done && o >= (count * 3 + 1) / 2 {
+                    ObjectiveStatus::Overachieved
+                } else if t.let_it_done && o > count {
+                    ObjectiveStatus::ExtraProgress
+                } else if o >= count {
+                    ObjectiveStatus::QuestComplete
+                } else if t.let_it_done && o >= (count + 1) / 2 {
+                    ObjectiveStatus::CanEarlyComplete
+                } else {
+                    ObjectiveStatus::NotReady
+                };
+                component_status = Some(component_status.map_or(s, |status| status.min(s)));
+            }
+            if let Some(mut status) = component_status {
+                required += component_required;
+                completed += component_completed;
+                if t.let_it_done
+                    && t.selective
+                    && component_required > 0
+                    && component_completed * 2 >= component_required
+                {
+                    status = status.max(ObjectiveStatus::CanEarlyComplete);
+                }
+                min = Some(min.map_or(status, |min| min.min(status)));
+                max = max.max(status);
+            }
+        }
+        if t.selective {
+            return max;
+        }
+        let min = min.unwrap_or(ObjectiveStatus::NotReady);
+        // The native client caps credit on each objective before summing partial progress.
+        if t.let_it_done && required > 0 && completed * 2 >= required {
+            return min.max(ObjectiveStatus::CanEarlyComplete);
+        }
+        min
+    }
+
+    /// The persistent / wire part (`WriteData` / `Write`).
+    pub fn row(&self) -> crate::models::char_data::ActiveQuest {
+        let mut etc: Vec<(u32, i32)> = self
+            .etc_item_obtain_progress
+            .iter()
+            .filter(|&(_, &v)| v > 0)
+            .map(|(&k, &v)| (k, v))
+            .collect();
+        etc.sort_unstable_by_key(|&(k, _)| k);
+        crate::models::char_data::ActiveQuest {
+            id: self.id,
+            template_id: self.template_id,
+            status: self.status,
+            objectives: self.objectives,
+            step: self.step,
+            acceptor_type: self.acceptor_type,
+            component_id: self.component_id,
+            acceptor_id: self.acceptor_id,
+            time_ms: self.time_ms,
+            etc_item_obtain_progress: etc,
+        }
+    }
+
+    /// Index of a step in `QuestSteps` (`TryGetValue`).
+    pub fn step_index(&self, k: u8) -> Option<usize> {
+        self.steps.iter().position(|s| s.kind == k)
+    }
+
+    pub fn new_blank(id: u32, template_id: u32) -> Self {
+        Self {
+            id,
+            template_id,
+            objectives: [0; 5],
+            status: status::INVALID,
+            step: kind::INVALID,
+            condition: 0,
+            ready_to_report_npc: false,
+            time_ms: DATETIME_MIN_MS,
+            doodad_id: 0,
+            obj_id: 0,
+            component_id: 0,
+            current_component_id: 0,
+            acceptor_type: 0,
+            acceptor_id: 0,
+            reward_items: Vec::new(),
+            cleanup_items: Vec::new(),
+            reward_coins: 0,
+            reward_exp: 0,
+            reward_contribution_point: 0,
+            allow_item_rewards: true,
+            reward_ratio: 1.0,
+            has_custom_reward_ratio: false,
+            init_finished: false,
+            forced_start: false,
+            request_evaluation: false,
+            skip_update: false,
+            selected_reward_index: 0,
+            automatic_reward_retry_used: false,
+            etc_item_obtain_progress: HashMap::new(),
+            accepted_npc_obj_id: 0,
+            component_npc_sources: HashMap::new(),
+            guard_npcs: HashMap::new(),
+            follow_npcs: HashMap::new(),
+            steps: Vec::new(),
+        }
+    }
+}
+
+/// The quest `UnitEvents` a quest act can subscribe to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EventKind {
+    MonsterHunt,
+    MonsterGroupHunt,
+    TalkMade,
+    TalkNpcGroupMade,
+    Aggro,
+    ItemGather,
+    ItemGroupGather,
+    ItemUse,
+    ItemGroupUse,
+    Interaction,
+    ExpressFire,
+    LevelUp,
+    MateLevelUp,
+    AbilityLevelUp,
+    EnterSphere,
+    ExitSphere,
+    Craft,
+    ZoneKill,
+    CinemaStarted,
+    CinemaEnded,
+    ReportNpc,
+    AcceptDoodad,
+    ReportDoodad,
+    ReportJournal,
+    QuestComplete,
+    GuardNpcDied,
+    Kill,
+    TimerExpired,
+    QuestStepChanged,
+    LaborSpent,
+    GainHonorPoint,
+    GainLivingPoint,
+}
+
+/// One `Events.OnX += questAct.OnX`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Subscription {
+    pub event: EventKind,
+    pub quest: QuestHandle,
+    pub path: ActPath,
+}
+
+/// A cinema the client is about to play or is playing, with the server time (unix ms) it was
+/// requested / started at. `cinema_id` 0 is an unknown cinema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CinemaMark {
+    pub cinema_id: u32,
+    pub at_ms: i64,
+}
+
+#[derive(Debug, Clone)]
+struct RewardOrigin {
+    quest: Quest,
+    automatic: bool,
+    subscriptions: Vec<(usize, Subscription)>,
+}
+
+/// `Character.Quests` (live part) + `Character.Events` quest subscriptions +
+/// `CurrentlyPlayingCinemaId`.
+#[derive(Debug, Clone, Default)]
+pub struct QuestState {
+    /// Live `Quest` objects.
+    pub quests: HashMap<QuestHandle, Quest>,
+    /// `ActiveQuests`: template id -> quest.
+    pub active: DotNetMap<u32, QuestHandle>,
+    next_handle: QuestHandle,
+    /// The subscriptions in invocation-list order.
+    pub subs: Vec<Subscription>,
+    /// `CurrentlyPlayingCinemaId`: the cinema a `QuestActObjCinema` claimed on start.
+    pub currently_playing_cinema_id: u32,
+    /// The cinema the client announced (`CSRequestPermissionToPlayCinemaForDirectingMode`) or a
+    /// `CinemaEffect` started, until its `CSStartedCinemaPacket` (Rust addition).
+    pub requested_cinema: Option<CinemaMark>,
+    /// The cinema between `CSStartedCinemaPacket` and `CSCompletedCinemaPacket` (Rust addition).
+    pub playing_cinema: Option<CinemaMark>,
+    /// Non-replayable (`cinemas.replay == false`) server-driven cinemas already sent to this
+    /// character in a given world instance `(instance_id, cinema_id)`. Prevents doorframe
+    /// re-entry triggers (e.g. Palace Cellar Akmit `id_240_01`, cinema 9) from replaying the
+    /// cutscene after it finishes or is skipped, while allowing fresh instances to play it.
+    pub played_instance_cinemas: HashSet<(u32, u32)>,
+    /// Set once `CharacterQuests.Load` built the active quests from the DB rows.
+    pub loaded: bool,
+    /// Evaluations requested by an operation without a player handle (data-level tests).
+    pub local_queue: Vec<QuestHandle>,
+    /// Pre-turn-in quest snapshot kept while a REWARD delivery is in flight so a failed
+    /// payout rolls back cleanly without stranding the quest in REWARD.
+    reward_origins: HashMap<QuestHandle, RewardOrigin>,
+    /// When a refusal (quest id, reason) was last logged at WARN (unix ms), so a refusal
+    /// repeated by an automatic trigger (level up, sphere entry) does not flood the log.
+    pub refusal_log: HashMap<(u32, String), i64>,
+    /// Last `CSRestartMainQuestPacket` attempt (unix ms): the client sends at most one every
+    /// 3 s (`FUN_3937a8d0`); the server applies the same throttle.
+    pub restart_request_at: i64,
+}
+
+impl QuestState {
+    pub fn alloc(&mut self, quest: Quest) -> QuestHandle {
+        self.next_handle += 1;
+        let h = self.next_handle;
+        self.quests.insert(h, quest);
+        h
+    }
+
+    pub fn quest(&self, h: QuestHandle) -> Option<&Quest> {
+        self.quests.get(&h)
+    }
+
+    pub fn quest_mut(&mut self, h: QuestHandle) -> Option<&mut Quest> {
+        self.quests.get_mut(&h)
+    }
+
+    pub(super) fn has_reward_origin(&self, h: QuestHandle) -> bool {
+        self.reward_origins.contains_key(&h)
+    }
+
+    pub(super) fn remember_reward_origin(&mut self, h: QuestHandle, automatic: bool) -> bool {
+        let Some(quest) = self.quest(h) else {
+            return false;
+        };
+        if !matches!(quest.step, kind::READY | kind::PROGRESS)
+            || self.active_handle(quest.template_id) != Some(h)
+            || self.has_reward_origin(h)
+        {
+            return false;
+        }
+        let origin = RewardOrigin {
+            quest: quest.clone(),
+            automatic,
+            subscriptions: self
+                .subs
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|(_, sub)| sub.quest == h)
+                .collect(),
+        };
+        self.reward_origins.insert(h, origin);
+        true
+    }
+
+    pub(super) fn forget_reward_origin(&mut self, h: QuestHandle) {
+        self.reward_origins.remove(&h);
+    }
+
+    /// Restores the active origin and returns whether it can schedule an automatic retry.
+    pub(super) fn restore_reward_origin(&mut self, h: QuestHandle) -> Option<bool> {
+        let quest = self.quest(h)?;
+        if quest.step != kind::REWARD || self.active_handle(quest.template_id) != Some(h) {
+            return None;
+        }
+        let mut origin = self.reward_origins.remove(&h)?;
+        let retry = origin.automatic && !origin.quest.automatic_reward_retry_used;
+        origin.quest.automatic_reward_retry_used |= retry;
+        origin.quest.request_evaluation = false;
+        self.quests.insert(h, origin.quest);
+        self.local_queue.retain(|queued| *queued != h);
+        self.subs.retain(|sub| sub.quest != h);
+        for (index, sub) in origin.subscriptions {
+            self.subs.insert(index.min(self.subs.len()), sub);
+        }
+        Some(retry)
+    }
+
+    /// `ActiveQuests.TryGetValue(templateId)`.
+    pub fn active_handle(&self, template_id: u32) -> Option<QuestHandle> {
+        self.active.get(template_id).copied()
+    }
+
+    pub fn active_quest(&self, template_id: u32) -> Option<&Quest> {
+        self.active_handle(template_id).and_then(|h| self.quest(h))
+    }
+
+    /// `HasQuest`.
+    pub fn has_quest(&self, template_id: u32) -> bool {
+        self.active.contains_key(template_id)
+    }
+
+    pub fn local_queue_push(&mut self, h: QuestHandle) {
+        if !self.local_queue.contains(&h) {
+            self.local_queue.push(h);
+        }
+    }
+
+    /// `+=`.
+    pub fn subscribe(&mut self, event: EventKind, quest: QuestHandle, path: ActPath) {
+        self.subs.push(Subscription { event, quest, path });
+    }
+
+    /// `-=` (removes the last occurrence, like `Delegate.Remove`).
+    pub fn unsubscribe(&mut self, event: EventKind, quest: QuestHandle, path: ActPath) {
+        let s = Subscription { event, quest, path };
+        if let Some(i) = self.subs.iter().rposition(|x| *x == s) {
+            self.subs.remove(i);
+        }
+    }
+
+    /// The invocation list of one event at invoke time.
+    pub fn subscribers(&self, event: EventKind) -> Vec<Subscription> {
+        self.subs
+            .iter()
+            .filter(|s| s.event == event)
+            .copied()
+            .collect()
+    }
+
+    /// Drops the quest objects nothing references any more (and their leaked subscriptions:
+    /// a C# handler of a finalized quest still runs, but on an object no one can observe).
+    pub fn collect_garbage(&mut self, keep: &[QuestHandle]) {
+        let live: Vec<QuestHandle> = self
+            .active
+            .values()
+            .copied()
+            .chain(keep.iter().copied())
+            .chain(self.local_queue.iter().copied())
+            .collect();
+        self.quests.retain(|h, _| live.contains(h));
+        self.subs.retain(|s| live.contains(&s.quest));
+        self.reward_origins.retain(|h, _| live.contains(h));
+    }
+
+    /// The active quests' rows (`CharacterQuests.ActiveQuests.Values` order).
+    /// A pending reward keeps its exact pre-turn-in row until the attempt settles.
+    pub fn rows(&self) -> Vec<crate::models::char_data::ActiveQuest> {
+        self.active
+            .values()
+            .filter_map(|h| {
+                if let Some(origin) = self.reward_origins.get(h) {
+                    Some(origin.quest.row())
+                } else {
+                    self.quest(*h).map(Quest::row)
+                }
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dotnet_map_reuses_freed_slots() {
+        let mut m = DotNetMap::default();
+        assert!(m.add(1u32, 'a'));
+        assert!(m.add(2, 'b'));
+        assert!(m.add(3, 'c'));
+        assert!(!m.add(2, 'x'));
+        assert_eq!(m.remove(1), Some('a'));
+        assert_eq!(m.remove(3), Some('c'));
+        // Last freed slot (3's) first, then 1's.
+        m.add(4, 'd');
+        m.add(5, 'e');
+        assert_eq!(m.keys().collect::<Vec<_>>(), vec![5, 2, 4]);
+        assert_eq!(m.len(), 3);
+        m.add(6, 'f');
+        assert_eq!(m.keys().collect::<Vec<_>>(), vec![5, 2, 4, 6]);
+    }
+
+    #[test]
+    fn unsubscribe_removes_last_occurrence() {
+        let mut st = QuestState::default();
+        let p = ActPath {
+            step: 0,
+            component: 0,
+            act: 0,
+        };
+        st.subscribe(EventKind::ReportDoodad, 1, p);
+        st.subscribe(EventKind::TalkMade, 1, p);
+        st.subscribe(EventKind::ReportDoodad, 1, p);
+        st.unsubscribe(EventKind::ReportDoodad, 1, p);
+        assert_eq!(st.subscribers(EventKind::ReportDoodad).len(), 1);
+        assert_eq!(st.subs[1].event, EventKind::TalkMade);
+    }
+
+    #[test]
+    fn reward_retry_restores_ready_and_early_progress_origins() {
+        for (step, origin_status) in [
+            (kind::READY, status::READY),
+            (kind::PROGRESS, status::PROGRESS),
+        ] {
+            let mut state = QuestState::default();
+            let mut quest = Quest::new_blank(7, 1619);
+            quest.step = step;
+            quest.status = origin_status;
+            quest.objectives = [5, 3, 0, 0, 0];
+            quest.component_id = 7823;
+            quest.selected_reward_index = 2;
+            let original = quest.row();
+            let h = state.alloc(quest);
+            assert!(!state.remember_reward_origin(h, false));
+            assert!(state.active.add(1619, h));
+
+            let other = state.alloc(Quest::new_blank(8, 42));
+            let path = ActPath {
+                step: 0,
+                component: 0,
+                act: 0,
+            };
+            state.subscribe(EventKind::ReportNpc, h, path);
+            state.subscribe(EventKind::ReportNpc, other, path);
+            state.subscribe(EventKind::ReportJournal, h, path);
+            let subscriptions = state.subs.clone();
+            assert!(state.remember_reward_origin(h, step == kind::PROGRESS));
+            assert!(!state.remember_reward_origin(h, false));
+
+            let quest = state.quest_mut(h).unwrap();
+            quest.step = kind::REWARD;
+            quest.status = status::COMPLETED;
+            quest.component_id = 99;
+            quest.selected_reward_index = 0;
+            quest.reward_exp = 300;
+            quest.request_evaluation = true;
+            assert_ne!(quest.row(), original);
+            state.unsubscribe(EventKind::ReportJournal, h, path);
+            state.local_queue_push(h);
+            state.local_queue_push(other);
+            assert_eq!(state.rows().as_slice(), std::slice::from_ref(&original));
+
+            assert_eq!(state.restore_reward_origin(h), Some(step == kind::PROGRESS));
+            let quest = state.quest(h).unwrap();
+            assert_eq!(quest.row(), original);
+            assert_eq!(quest.selected_reward_index, 2);
+            assert_eq!(quest.reward_exp, 0);
+            assert!(!quest.request_evaluation);
+            assert_eq!(state.subs, subscriptions);
+            assert_eq!(state.local_queue, [other]);
+            assert!(!state.has_reward_origin(h));
+            assert_eq!(state.restore_reward_origin(h), None);
+        }
+    }
+}

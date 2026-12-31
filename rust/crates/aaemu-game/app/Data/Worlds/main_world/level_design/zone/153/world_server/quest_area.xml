@@ -1,0 +1,22 @@
+<Objects>
+ <Entity Name="Shape263" Pos="371.0784,1639.7971,262.39151" EntityClass="AreaShape" EntityId="15859" EntityGuid="41bd8be80f6aa65e" Layer="maha_subarea">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="322" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-1.3196716,9.4429932,0.75177002"/>
+    <Point Pos="-22.808258,14.055786,-3.6338806"/>
+    <Point Pos="-29.474426,15.158813,-6.1047974"/>
+    <Point Pos="-31.045837,15.330811,-6.2041016"/>
+    <Point Pos="-41.47226,16.54187,-6.8431396"/>
+    <Point Pos="-44.701935,6.9243164,-9.461792"/>
+    <Point Pos="-44.371185,0.1348877,-6.7728729"/>
+    <Point Pos="-37.175293,-3.6264648,-4.7318726"/>
+    <Point Pos="-27.64212,-6.5407715,-2.902771"/>
+    <Point Pos="-17.167511,-7.8256836,-2.0184021"/>
+    <Point Pos="-4.9619141,-4.0223389,-0.30905151"/>
+    <Point Pos="-1.0097961,-2.0043945,0.061553955"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

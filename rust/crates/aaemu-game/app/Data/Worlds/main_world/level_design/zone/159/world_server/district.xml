@@ -1,0 +1,224 @@
+<Objects>
+ <Entity Name="Forest_Defender_Camp" Pos="2289.4915,1058.8866,362.73438" EntityClass="AreaShape" EntityId="8546" EntityGuid="4c62207636c5de36" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="154" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-9.625,-9,-0.375"/>
+    <Point Pos="-11.875,-15.125,1"/>
+    <Point Pos="-13.125,-19.75,0.875"/>
+    <Point Pos="-14.25,-28.125,0.75"/>
+    <Point Pos="-16.5,-35.75,0.375"/>
+    <Point Pos="-11.875,-40.625,0.875"/>
+    <Point Pos="3.25,-45,0.625"/>
+    <Point Pos="17.375,-40.375,0.375"/>
+    <Point Pos="24.625,-28.5,1.375"/>
+    <Point Pos="21.75,-22.875,6.125"/>
+    <Point Pos="20.375,-11.75,6.5"/>
+    <Point Pos="14.5,-0.25,4.625"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="Ancient_Forest_Hunter&apos;s_Village_1" Pos="1188.2842,1766.757,266.87689" EntityClass="AreaShape" EntityId="8547" EntityGuid="4999100f4a177a4f" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="153" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="25.251099,-34.574585,-7.9097595"/>
+    <Point Pos="106.70825,-35.554077,0.4559021"/>
+    <Point Pos="101.39978,12.803223,-2.5132141"/>
+    <Point Pos="90.476318,54.346191,-5.1793518"/>
+    <Point Pos="81.541138,67.423706,-12.130402"/>
+    <Point Pos="75,132,-2"/>
+    <Point Pos="66.604004,139.79602,-3.7669983"/>
+    <Point Pos="62.759033,145.1759,-5.3571777"/>
+    <Point Pos="55.405273,158.70862,-8.4267273"/>
+    <Point Pos="11.519287,152.15332,-1.7108459"/>
+    <Point Pos="0.96228027,131.45911,-2.5834656"/>
+    <Point Pos="1.55896,111.99109,-1.358429"/>
+    <Point Pos="5.4229736,94.33606,3.0647888"/>
+    <Point Pos="-11.287109,62.266357,10.092499"/>
+    <Point Pos="-14.680786,13.583862,-1.5641785"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_159_ruhasin_2" Pos="2067.9668,1798.6473,237.75407" EntityClass="AreaShape" EntityId="8548" EntityGuid="4576f39593e0f260" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="162" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="32.562256,20.49292,11.095428"/>
+    <Point Pos="42.38208,49.195557,18.185959"/>
+    <Point Pos="34.759277,121.1062,18.969711"/>
+    <Point Pos="22.808594,142.44263,19.309982"/>
+    <Point Pos="-24.737671,150.32849,16.201935"/>
+    <Point Pos="-43.23291,130.89807,15.204514"/>
+    <Point Pos="-50.518799,82.508423,12.570938"/>
+    <Point Pos="-47.074219,42.131714,3.670578"/>
+    <Point Pos="-27.776733,9.0770264,-1.9021606"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="Forest_Returned_Camp" Pos="2833.4658,1202.7787,421.68445" EntityClass="AreaShape" EntityId="8549" EntityGuid="45f1e3501531ed6e" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="161" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-4.75,-6.875,1.375"/>
+    <Point Pos="-11.875,-29,-0.25"/>
+    <Point Pos="-7.875,-42.25,2.25"/>
+    <Point Pos="3.625,-50.25,3.3668823"/>
+    <Point Pos="18.25,-41,-0.75"/>
+    <Point Pos="27.375,-17.625,-4.25"/>
+    <Point Pos="16,-5.5,-1.375"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="Forest_Defender_Vill" Pos="826.45795,1985.4426,273.1618" EntityClass="AreaShape" EntityId="8550" EntityGuid="4cded4bb9024bca5" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="152" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="37,-42,-14"/>
+    <Point Pos="67,-55,-18"/>
+    <Point Pos="64,-119,-22"/>
+    <Point Pos="51,-129,-23"/>
+    <Point Pos="55,-172,-34"/>
+    <Point Pos="38,-195,-39"/>
+    <Point Pos="18,-205,-39"/>
+    <Point Pos="-9,-206,-37"/>
+    <Point Pos="-46,-205,-32"/>
+    <Point Pos="-49.814026,-203.71985,-31.794113"/>
+    <Point Pos="-51.377014,-203.31421,-32.201965"/>
+    <Point Pos="-52.995117,-202.81165,-32.775635"/>
+    <Point Pos="-56.410889,-202.13428,-34.160736"/>
+    <Point Pos="-60.244263,-201.03564,-35.399399"/>
+    <Point Pos="-67.320374,-198.86768,-36.436386"/>
+    <Point Pos="-73.35022,-196.44214,-35.610748"/>
+    <Point Pos="-79.784058,-194.09131,-33.503357"/>
+    <Point Pos="-84.288208,-192.29553,-30.894348"/>
+    <Point Pos="-88,-191,-30"/>
+    <Point Pos="-95,-155,-4"/>
+    <Point Pos="-91,-136,0"/>
+    <Point Pos="-85,-124,2"/>
+    <Point Pos="-78,-80,-2"/>
+    <Point Pos="-35,-48,10.100006"/>
+    <Point Pos="-11,-3,3"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="grave_forest_defend_camp" Pos="2175.3062,1705.4888,247.92415" EntityClass="AreaShape" EntityId="8551" EntityGuid="4ba7514b2319c7a6" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="159" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="156.16309,0.91308594,79.770615"/>
+    <Point Pos="224.67603,20.584595,85.093735"/>
+    <Point Pos="304.57422,29.431519,80.932175"/>
+    <Point Pos="490.44751,22.893555,224.07353"/>
+    <Point Pos="637.32227,49.469482,289.36725"/>
+    <Point Pos="789.06665,32.088135,243.93828"/>
+    <Point Pos="933.96289,-85.750366,272.00397"/>
+    <Point Pos="1115.3584,-351.89526,360.63824"/>
+    <Point Pos="1132.1052,-449.23047,390.87433"/>
+    <Point Pos="1059.0269,-657.11145,317.25671"/>
+    <Point Pos="942.41724,-729.27271,346.33368"/>
+    <Point Pos="845.07471,-776.87378,363.54596"/>
+    <Point Pos="820.81177,-799.77527,376.80908"/>
+    <Point Pos="642.81177,-905.77527,312.80908"/>
+    <Point Pos="512.81177,-899.77527,276.70911"/>
+    <Point Pos="431.81177,-837.77527,206.70912"/>
+    <Point Pos="45.463623,-884.76013,124.47523"/>
+    <Point Pos="-27.545166,-825.08234,110.48824"/>
+    <Point Pos="-236.33923,-798.57129,84.265762"/>
+    <Point Pos="-408.1908,-702.20886,96.82515"/>
+    <Point Pos="-579.34521,-613.86914,35.548477"/>
+    <Point Pos="-1313.592,-521.25159,8.3318329"/>
+    <Point Pos="-1303.5295,-442.92249,39.906174"/>
+    <Point Pos="-1306.7361,-175.29993,47.661484"/>
+    <Point Pos="-1254.3889,-50.068237,49.84053"/>
+    <Point Pos="-1223.8152,9.5169678,8.4589386"/>
+    <Point Pos="-1170.3098,61.745728,10.45018"/>
+    <Point Pos="-1145.611,125.5061,14.949966"/>
+    <Point Pos="-1110.3044,202.76709,7.1387634"/>
+    <Point Pos="-1062.3019,235.26306,13.563217"/>
+    <Point Pos="-1034.7375,242.13733,15.581863"/>
+    <Point Pos="-999.02942,230.81812,16.635117"/>
+    <Point Pos="-975.89783,215.00806,16.902084"/>
+    <Point Pos="-912.57483,222.8833,44.777756"/>
+    <Point Pos="-806.08496,236.15759,15.630325"/>
+    <Point Pos="-563.21094,429.64136,15.065018"/>
+    <Point Pos="-504.52393,414.02344,-4.5299072"/>
+    <Point Pos="-406.08472,264.99365,-49.727356"/>
+    <Point Pos="-105.31812,-29.307617,-41.883774"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="grave_forest_defen_vill" Pos="675.07483,1189.42,222.01875" EntityClass="AreaShape" EntityId="8552" EntityGuid="47301d4e404172d5" Layer="Level Part Layer">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="157" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="7,179,5.1000061"/>
+    <Point Pos="-3,332,37.100006"/>
+    <Point Pos="6,561,-2.8999939"/>
+    <Point Pos="155,897,61.100006"/>
+    <Point Pos="466,1113,48.100006"/>
+    <Point Pos="654.37817,1035.3944,36.765274"/>
+    <Point Pos="779.7793,1010.2626,28.795822"/>
+    <Point Pos="931.58301,959.25037,40.61998"/>
+    <Point Pos="707.66077,784.14001,43.807892"/>
+    <Point Pos="653.79797,757.6167,60.059357"/>
+    <Point Pos="625.78333,755.75671,68.521393"/>
+    <Point Pos="586.104,744.39868,57.234222"/>
+    <Point Pos="579.95459,752.16699,53.736877"/>
+    <Point Pos="566.19263,742.28284,37.929901"/>
+    <Point Pos="558.62048,741.00781,36.743256"/>
+    <Point Pos="520.82556,738.77759,42.189941"/>
+    <Point Pos="502.02856,754.76648,39.707291"/>
+    <Point Pos="468.46692,760.99438,41.125748"/>
+    <Point Pos="439.32471,757.66406,36.887131"/>
+    <Point Pos="383.49548,724.90332,30.923935"/>
+    <Point Pos="346.74591,650.1355,36.635025"/>
+    <Point Pos="321,582,33.100006"/>
+    <Point Pos="270,533,27.100006"/>
+    <Point Pos="234,474,76.100006"/>
+    <Point Pos="181,344,61.100006"/>
+    <Point Pos="168,1,33"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="dist_anci_gv_endroad" Pos="2478.4758,1745.1924,328.99612" EntityClass="AreaShape" EntityId="8553" EntityGuid="4989303d8c7d6ee1" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="310" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-313.74609,-26.470947,-83.107147"/>
+    <Point Pos="-408.71729,-56.295166,-117.34691"/>
+    <Point Pos="-554.46375,81.729126,-109.4053"/>
+    <Point Pos="-703.03906,241.53931,-124.67322"/>
+    <Point Pos="-806.44287,397.02759,-79.34314"/>
+    <Point Pos="-907.87024,430.47339,-67.368042"/>
+    <Point Pos="-1039.6475,481.1499,-68.036926"/>
+    <Point Pos="-1262.6307,674.75879,-11.348389"/>
+    <Point Pos="-1377.2118,758.57617,-36.462036"/>
+    <Point Pos="-1381.0629,887.28564,-71.7547"/>
+    <Point Pos="-1207.5583,813.10791,-11.217072"/>
+    <Point Pos="-1152.4673,704.49707,1.6071167"/>
+    <Point Pos="-1005.6331,677.34424,42.189148"/>
+    <Point Pos="-559.07129,543.43994,-29.02951"/>
+    <Point Pos="-376.1438,453.11108,25.022614"/>
+    <Point Pos="-263.88232,276.6543,-12.180328"/>
+    <Point Pos="-70.843994,88.462891,-10.621918"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

@@ -1,0 +1,68 @@
+<Objects>
+ <Entity Name="LevelDesignShape_241_mycecilia_8" Pos="572.02686,486.34045,136.93617" EntityClass="AreaShape" EntityId="170" EntityGuid="4e6a22b5aee87401" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_241_mycecilia_10" Pos="569.70343,482.88602,136.93617" EntityClass="AreaShape" EntityId="171" EntityGuid="485478cafd1fd416" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_241_mycecilia_7" Pos="573.16431,488.00443,136.93617" EntityClass="AreaShape" EntityId="172" EntityGuid="48f29654bca96c33" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_241_mycecilia_6" Pos="574.28748,489.71539,136.93617" EntityClass="AreaShape" EntityId="173" EntityGuid="45b9ee983d34c892" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_241_mycecilia_9" Pos="570.81049,484.5361,136.93617" EntityClass="AreaShape" EntityId="174" EntityGuid="4b455a72f5567fc4" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_241_mycecilia_11" Pos="565.07196,488.76184,136.93617" EntityClass="AreaShape" EntityId="175" EntityGuid="42be507a215455d4" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="122" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.2571411,1.5377808,0.22621155"/>
+    <Point Pos="5.7404785,-1.5713196,0.22621155"/>
+    <Point Pos="4.6605225,-3.1247864,0.22621155"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

@@ -1,0 +1,1875 @@
+//! The world: `WorldManager` (instances, the server-wide character list), `WorldInstance`
+//! (object tables, region grid, visibility) and `Region` (per-sector object lists, neighbour
+//! visibility) for every object kind (`world::object::WorldObject`).
+//!
+//! Locking: each instance has one grid mutex that serialises its visibility updates; while it is
+//! held, object data mutexes may be locked (one at a time) to build packets. Code that holds an
+//! object's data lock must never call into the grid. Full rules: [`object`].
+
+pub(crate) mod kraken;
+pub mod move_guard;
+#[cfg(test)]
+mod move_guard_tests;
+pub mod object;
+#[cfg(test)]
+mod player_activity_tests;
+#[cfg(test)]
+mod region_removed_tests;
+pub(crate) mod rift_cloud;
+pub mod session;
+#[cfg(test)]
+mod session_tests;
+pub mod unit_state;
+#[cfg(test)]
+mod unit_state_tests;
+pub mod visibility;
+#[cfg(test)]
+mod world_manager_tests;
+pub mod zone_conflicts;
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
+
+use dashmap::DashMap;
+
+use crate::data::world_templates::{WorldTemplate, REGION_SIZE, SECTORS_PER_CELL};
+use crate::data::GameData;
+use crate::managers::name::NameManager;
+use crate::models::character::Character;
+use crate::models::transform::PositionAndRotation;
+use crate::net::connection::ConnectionHandle;
+use crate::net::packet::ServerPacket;
+use crate::packets::world::SCUnitsRemovedPacket;
+use crate::packets::world_objects::{
+    SCDoodadsCreatedPacket, SCDoodadsRemovedPacket, SCGimmickJointsBrokenPacket,
+    SCGimmicksCreatedPacket, SCGimmicksRemovedPacket, SCTargetChangedPacket,
+};
+
+pub use object::{
+    DoodadRef, Entity, GimmickRef, HouseRef, MateRef, NpcRef, ObjectCore, ObjectKind, RegionKey,
+    ShipyardRef, SlaveRef, TransferRef, WorldObject,
+};
+
+/// `WorldManager.REGION_NEIGHBORHOOD_SIZE`.
+const REGION_NEIGHBORHOOD_SIZE: i32 = 2;
+/// Parent chains longer than this are treated as broken (cycle guard).
+const MAX_PARENT_DEPTH: usize = 16;
+
+/// Current time in unix milliseconds (`DateTime.UtcNow`).
+pub fn now_ms() -> i64 {
+    chrono::Utc::now().timestamp_millis()
+}
+
+/// What the visibility packets need besides the objects: game data (buff templates),
+/// `NameManager` (owner names), `FamilyManager` (world family titles) and the current time.
+#[derive(Clone, Copy)]
+pub struct ViewCtx<'a> {
+    pub data: &'a GameData,
+    pub names: &'a NameManager,
+    pub families: &'a crate::systems::social::family::FamilyManager,
+    pub now_ms: i64,
+}
+
+/// Cap of [`Player::region_removed_npcs`]: a movement burst must not grow the log forever
+/// (players without a quest-map range never drain it).
+const REGION_REMOVED_NPC_LOG: usize = 4096;
+
+/// A player character in the world (`Connection.ActiveChar`).
+#[derive(Debug)]
+pub struct Player {
+    pub obj_id: u32,
+    pub character_id: u32,
+    /// The owning game connection (`Character.Connection`).
+    pub conn: ConnectionHandle,
+    pub data: Mutex<Character>,
+    /// Region, `IsVisible`, transform children.
+    pub(crate) core: ObjectCore,
+    /// `Character.Subscribers` (time-of-day subscriptions).
+    subscriptions: Mutex<Vec<u64>>,
+    instance_load_pending: AtomicBool,
+    gm_invisible: AtomicBool,
+    /// Copy of `Character::access_level`, which is fixed when the character is loaded. The
+    /// visibility filter reads it per viewer inside broadcasts, where a caller may already
+    /// hold a character's data lock.
+    access_level: AtomicI32,
+    /// Obj ids of NPCs whose unit removal the region visibility path sent to this client since
+    /// the quest-map range sync last drained them. The region path appends while it holds the
+    /// grid (grid -> this lock); nothing takes this lock and then the grid or an object's data.
+    region_removed_npcs: Mutex<VecDeque<u32>>,
+}
+
+pub type PlayerRef = Arc<Player>;
+
+#[cfg(test)]
+#[tokio::test]
+async fn world_and_player_accessors_recover_poisoned_locks() {
+    use crate::test_support::{spawn_player, test_character, test_server, TestClient};
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    let server = test_server();
+    let client = TestClient::new(&server, 1, 1001);
+    let player = spawn_player(&server, &client, test_character(1, "Al", 10.0, 10.0), 0x100);
+    let world = server.world.world(0).unwrap();
+    let (_, x, y) = player.region().unwrap();
+    let sector = (x, y);
+    assert!(world.has_players_in_region(sector));
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        let _data = player.data();
+        panic!("test panic while holding player data");
+    }))
+    .is_err());
+    assert_eq!(player.data().unit.name, "Al");
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        let _grid = world
+            .grid
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        panic!("test panic while holding grid");
+    }))
+    .is_err());
+    assert!(world.has_players_in_region(sector));
+    world.hide(&player);
+    assert!(!world.has_players_in_region(sector));
+}
+
+impl Player {
+    pub fn new(character: Character, conn: ConnectionHandle) -> PlayerRef {
+        // `Debug:ReplyDelay` character filter (no-op when the switch is off).
+        conn.observe_character_name(&character.unit.name);
+        let access_level = character.access_level;
+        Arc::new(Self {
+            obj_id: character.obj_id,
+            character_id: character.id,
+            conn,
+            data: Mutex::new(character),
+            core: ObjectCore::default(),
+            subscriptions: Mutex::new(Vec::new()),
+            instance_load_pending: AtomicBool::new(false),
+            gm_invisible: AtomicBool::new(false),
+            access_level: AtomicI32::new(access_level),
+            region_removed_npcs: Mutex::new(VecDeque::new()),
+        })
+    }
+
+    pub fn data(&self) -> MutexGuard<'_, Character> {
+        self.data
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The character's access level, without taking the data lock.
+    pub(crate) fn access_level(&self) -> i32 {
+        self.access_level.load(Ordering::Relaxed)
+    }
+
+    /// Changes the access level of a live character and the lock-free copy together.
+    #[cfg(test)]
+    pub(crate) fn set_access_level(&self, level: i32) {
+        self.data().access_level = level;
+        self.access_level.store(level, Ordering::Relaxed);
+    }
+
+    /// Records that this client was sent the unit removal of NPC `obj_id` by the region
+    /// visibility path (it moved out of the unit's neighbourhood). The quest-map range sync
+    /// consumes these so it never assumes a marker it streamed is still on the client.
+    pub fn note_region_removed_npc(&self, obj_id: u32) {
+        let mut log = self
+            .region_removed_npcs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if log.len() >= REGION_REMOVED_NPC_LOG {
+            log.pop_front();
+        }
+        log.push_back(obj_id);
+    }
+
+    /// Drains [`Self::note_region_removed_npc`].
+    pub fn take_region_removed_npcs(&self) -> Vec<u32> {
+        self.region_removed_npcs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .drain(..)
+            .collect()
+    }
+
+    /// `Character.SendPacket`.
+    pub fn send(&self, packet: impl ServerPacket + 'static) {
+        self.note_instance_load(&packet);
+        self.conn.send(packet);
+    }
+
+    pub fn send_dyn(&self, packet: &dyn ServerPacket) {
+        self.note_instance_load(packet);
+        self.conn.send_dyn(packet);
+    }
+
+    fn note_instance_load(&self, packet: &dyn ServerPacket) {
+        if packet.opcode() == crate::opcodes::sc::SCLoadInstancePacket {
+            self.instance_load_pending.store(true, Ordering::Release);
+        }
+    }
+
+    pub(crate) fn take_instance_load(&self) -> bool {
+        self.instance_load_pending.swap(false, Ordering::AcqRel)
+    }
+
+    pub(super) fn has_instance_load(&self) -> bool {
+        self.instance_load_pending.load(Ordering::Acquire)
+    }
+
+    pub fn region(&self) -> Option<RegionKey> {
+        self.core.region()
+    }
+
+    pub fn is_visible(&self) -> bool {
+        self.core.is_visible()
+    }
+
+    pub fn core(&self) -> &ObjectCore {
+        &self.core
+    }
+}
+
+/// A zone change produced by `Region.AddObject` (`Transform.ZoneId` setter ->
+/// `OnZoneChange(old, new)`), for the caller to dispatch after the grid is released
+/// (`session::handle_zone_changes`).
+#[derive(Debug, Clone)]
+pub struct ZoneChange {
+    pub object: WorldObject,
+    pub old_zone: u32,
+    pub new_zone: u32,
+}
+
+#[derive(Debug, Default)]
+struct Grid {
+    /// Sector -> `_objects` (append on add, swap-remove on remove, like the C# array).
+    regions: HashMap<(i32, i32), Vec<WorldObject>>,
+    /// Live Krakens tracked for extended 5-region sea visibility.
+    krakens: HashMap<u32, NpcRef>,
+}
+
+impl Grid {
+    fn objects(&self, key: (i32, i32)) -> &[WorldObject] {
+        self.regions.get(&key).map_or(&[], Vec::as_slice)
+    }
+}
+
+/// `WorldInstance` (+ its `Region[,]`).
+#[derive(Debug)]
+pub struct WorldInstance {
+    pub id: u32,
+    pub template: Arc<WorldTemplate>,
+    grid: RwLock<Grid>,
+    /// Serializes a player planting's final placement check with the insert of its doodad:
+    /// hold it from the last `placement::refusal` through `spawn`, so a second planting at the
+    /// same spot sees the first. Lock order: this guard, then the grid / object data.
+    placement: Mutex<()>,
+    /// `_objects` (every object of the instance by obj id; the typed C# dictionaries are
+    /// filtered views of it).
+    objects: DashMap<u32, WorldObject>,
+    /// `_characters` (instance players by obj id).
+    characters: DashMap<u32, PlayerRef>,
+    /// Live slaves (ships/vehicles) by obj id so `all_slaves()` is O(ships) instead of O(all objects).
+    slaves: DashMap<u32, SlaveRef>,
+    /// Monotonic invalidation token for player presence / proximity-relevant player movement in
+    /// this instance (see [`Self::player_activity_revision`]).
+    player_activity_revision: AtomicU64,
+    /// Monotonic revision bumped whenever a doodad or house is added, removed, or moved in this
+    /// instance, letting periodic physics collider sync skip unchanged worlds.
+    doodad_house_revision: AtomicU64,
+}
+
+impl WorldInstance {
+    fn read_grid(&self) -> RwLockReadGuard<'_, Grid> {
+        self.grid
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn write_grid(&self) -> RwLockWriteGuard<'_, Grid> {
+        self.grid
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    pub fn new(id: u32, template: Arc<WorldTemplate>) -> Self {
+        Self {
+            id,
+            template,
+            grid: RwLock::new(Grid::default()),
+            placement: Mutex::new(()),
+            objects: DashMap::new(),
+            characters: DashMap::new(),
+            slaves: DashMap::new(),
+            player_activity_revision: AtomicU64::new(0),
+            doodad_house_revision: AtomicU64::new(0),
+        }
+    }
+
+    /// Guards a player planting: the final placement check and the doodad's `spawn` both run
+    /// with this guard held, so two plantings at the same spot cannot both pass the check
+    /// before either is in the grid. See
+    /// `systems::npcs::doodad::manager::create_player_doodad_with_labor`.
+    ///
+    /// Lock order: this guard is taken first; the grid and one object's data may be locked
+    /// while it is held (`spawn` does). Nothing locks it while holding the grid, object data,
+    /// a container or an item lock.
+    ///
+    /// The guard protects no data, so a panic under it must not poison every later placement
+    /// in this world: a poisoned lock is taken over.
+    pub fn placement_guard(&self) -> MutexGuard<'_, ()> {
+        self.placement
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Whether another caller holds the placement guard (tests: verify the critical section).
+    #[cfg(test)]
+    pub(crate) fn placement_guard_is_locked(&self) -> bool {
+        self.placement.try_lock().is_err()
+    }
+
+    /// `GetRegionByPos`.
+    pub fn region_by_pos(&self, x: f32, y: f32) -> Option<(i32, i32)> {
+        let sx = (x / REGION_SIZE as f32) as i32;
+        let sy = (y / REGION_SIZE as f32) as i32;
+        self.template.valid_region(sx, sy).then_some((sx, sy))
+    }
+
+    /// `WorldManager.GetZoneId` for an object of this instance.
+    ///
+    /// Inside the sector grid the authored `ZoneKeyByRegions` decides, including sectors the XML
+    /// never assigned (key 0); the instance fallback below must not fill those in.
+    ///
+    /// Outside the grid, a world with a single zone (every instance dungeon:
+    /// `instance_sal_temple`, the mall, ...) has that zone everywhere. Those maps declare
+    /// `cellXCount` x `cellYCount` cells (instance maps are 2x2 = 2048 m) and units can walk a
+    /// little past the east/north edge; the 2026-11-08 bot run logged 8,518 `GetZoneId` errors for
+    /// `instance_sal_temple` at x=2049.3/y=1003.5 and left the object's zone at 0. The single zone
+    /// is position-independent there, so it is returned without a bounds error. The main world
+    /// (instance 0) and multi-zone worlds keep the C# rule (0 and an error for positions outside
+    /// the grid).
+    pub fn zone_id_at(&self, x: f32, y: f32) -> u32 {
+        let sx = (x / REGION_SIZE as f32) as i32;
+        let sy = (y / REGION_SIZE as f32) as i32;
+        if self.template.valid_region(sx, sy) {
+            return self.template.zone_key_at(sx, sy).unwrap_or(0);
+        }
+        if self.id != crate::models::character::DEFAULT_INSTANCE_ID {
+            if let [zone_key] = self.template.zone_keys.as_slice() {
+                return *zone_key;
+            }
+        }
+        self.template.zone_id_at(x, y)
+    }
+
+    /// Visits every valid neighbor sector around `(x, y)` within `radius` (including itself).
+    #[inline]
+    pub fn each_neighbor_within(
+        &self,
+        (x, y): (i32, i32),
+        radius: i32,
+        mut f: impl FnMut((i32, i32)),
+    ) {
+        for a in -radius..=radius {
+            for b in -radius..=radius {
+                if self.template.valid_region(x + a, y + b) {
+                    f((x + a, y + b));
+                }
+            }
+        }
+    }
+
+    /// Visits every valid neighbor sector around `(x, y)` (including itself) without heap allocation.
+    #[inline]
+    pub fn each_neighbor(&self, (x, y): (i32, i32), f: impl FnMut((i32, i32))) {
+        self.each_neighbor_within((x, y), REGION_NEIGHBORHOOD_SIZE, f);
+    }
+
+    /// `WorldManager.GetNeighbors(world, x, y)` (includes the region itself).
+    pub fn neighbors(&self, (x, y): (i32, i32)) -> Vec<(i32, i32)> {
+        let mut out = Vec::with_capacity(25);
+        self.each_neighbor((x, y), |r| out.push(r));
+        out
+    }
+
+    // ----- object tables (`AddObject` / `RemoveObject` / `Get*`) -----
+
+    /// `WorldInstance.AddObject` (`TryAdd`: an existing entry is kept).
+    pub fn add_object(&self, obj: impl Into<WorldObject>) {
+        let obj = obj.into();
+        match &obj {
+            WorldObject::Player(p) => {
+                self.characters.entry(p.obj_id).or_insert_with(|| p.clone());
+            }
+            WorldObject::Slave(s) => {
+                self.slaves.entry(s.obj_id).or_insert_with(|| s.clone());
+            }
+            WorldObject::Doodad(_) | WorldObject::House(_) => {
+                self.doodad_house_revision.fetch_add(1, Ordering::Release);
+            }
+            _ => {}
+        }
+        self.objects.entry(obj.obj_id()).or_insert(obj);
+    }
+
+    /// Reference-safe removal: removes `obj` from this instance only if the currently stored
+    /// entry for `obj.obj_id()` is the exact same `Arc` entity, preventing stale transfer or
+    /// delete cleanup from evicting a newly registered entity (`#393` `#1102`).
+    pub fn remove_object_if_same(&self, obj: &WorldObject) -> bool {
+        let obj_id = obj.obj_id();
+        let matches_objects = self
+            .objects
+            .get(&obj_id)
+            .is_some_and(|existing| existing.same_entity(obj));
+        let matches_char = obj.as_player().is_some_and(|p| {
+            self.characters
+                .get(&obj_id)
+                .is_some_and(|existing| Arc::ptr_eq(existing.value(), p))
+        });
+        if !matches_objects && !matches_char {
+            return false;
+        }
+        if matches_objects {
+            self.detach_children(obj);
+        }
+        let removed = self
+            .objects
+            .remove_if(&obj_id, |_, existing| existing.same_entity(obj));
+        let a = removed.is_some();
+        let b = if let Some(p) = obj.as_player() {
+            self.characters
+                .remove_if(&obj_id, |_, existing| Arc::ptr_eq(existing, p))
+                .is_some()
+        } else {
+            false
+        };
+        if let Some(s) = obj.as_slave() {
+            self.slaves
+                .remove_if(&obj_id, |_, existing| Arc::ptr_eq(existing, s));
+        }
+        match &removed {
+            Some((_, WorldObject::Player(p))) => {
+                if p.region().is_some_and(|(inst, _, _)| inst == self.id) {
+                    self.bump_player_activity();
+                }
+            }
+            Some((_, WorldObject::Doodad(_) | WorldObject::House(_))) => {
+                self.doodad_house_revision.fetch_add(1, Ordering::Release);
+            }
+            _ => {}
+        }
+        a | b
+    }
+
+    /// `WorldInstance.RemoveObject`.
+    pub fn remove_object(&self, obj_id: u32) -> bool {
+        if let Some(obj) = self.object(obj_id) {
+            self.detach_children(&obj);
+        }
+        let removed = self.objects.remove(&obj_id);
+        let a = removed.is_some();
+        let b = self.characters.remove(&obj_id).is_some();
+        self.slaves.remove(&obj_id);
+        // A player removed directly while it still sat in this instance's grid is a presence
+        // change (dungeon `RemovePlayer`); the standard delete path hides first, which already
+        // bumped. Re-removing a missing id stays a no-op.
+        match &removed {
+            Some((_, WorldObject::Player(p))) => {
+                if p.region().is_some_and(|(inst, _, _)| inst == self.id) {
+                    self.bump_player_activity();
+                }
+            }
+            Some((_, WorldObject::Doodad(_) | WorldObject::House(_))) => {
+                self.doodad_house_revision.fetch_add(1, Ordering::Release);
+            }
+            _ => {}
+        }
+        a | b
+    }
+
+    /// `GetGameObject(objId)`.
+    pub fn object(&self, obj_id: u32) -> Option<WorldObject> {
+        self.objects.get(&obj_id).map(|o| o.clone())
+    }
+
+    /// `GetUnit(objId)` (any unit kind).
+    pub fn unit(&self, obj_id: u32) -> Option<WorldObject> {
+        self.object(obj_id).filter(WorldObject::is_unit)
+    }
+
+    /// `GetNpc(objId)`.
+    pub fn npc(&self, obj_id: u32) -> Option<NpcRef> {
+        self.object(obj_id).and_then(|o| o.as_npc().cloned())
+    }
+
+    /// `GetDoodad(objId)`.
+    pub fn doodad(&self, obj_id: u32) -> Option<DoodadRef> {
+        self.object(obj_id).and_then(|o| o.as_doodad().cloned())
+    }
+
+    /// `GetSlaveByObjId(objId)`.
+    pub fn slave(&self, obj_id: u32) -> Option<SlaveRef> {
+        self.object(obj_id).and_then(|o| o.as_slave().cloned())
+    }
+
+    pub fn mate(&self, obj_id: u32) -> Option<MateRef> {
+        self.object(obj_id).and_then(|o| o.as_mate().cloned())
+    }
+
+    pub fn house(&self, obj_id: u32) -> Option<HouseRef> {
+        self.object(obj_id).and_then(|o| o.as_house().cloned())
+    }
+
+    pub fn transfer(&self, obj_id: u32) -> Option<TransferRef> {
+        self.object(obj_id).and_then(|o| o.as_transfer().cloned())
+    }
+
+    pub fn shipyard(&self, obj_id: u32) -> Option<ShipyardRef> {
+        self.object(obj_id).and_then(|o| o.as_shipyard().cloned())
+    }
+
+    pub fn gimmick(&self, obj_id: u32) -> Option<GimmickRef> {
+        self.object(obj_id).and_then(|o| o.as_gimmick().cloned())
+    }
+
+    /// `GetCharacterByObjId(objId)`.
+    pub fn character_by_obj_id(&self, obj_id: u32) -> Option<PlayerRef> {
+        self.characters.get(&obj_id).map(|p| p.clone())
+    }
+
+    /// `GetAllCharacters`.
+    pub fn all_characters(&self) -> Vec<PlayerRef> {
+        self.characters.iter().map(|p| p.clone()).collect()
+    }
+
+    /// Every object of one kind (`GetAllNpcs`, `GetAllDoodads`, `GetAllSlaves`, ...).
+    pub fn all_of_kind(&self, kind: ObjectKind) -> Vec<WorldObject> {
+        self.objects
+            .iter()
+            .filter(|o| o.kind() == kind)
+            .map(|o| o.clone())
+            .collect()
+    }
+
+    /// `GetAllNpcs`.
+    pub fn all_npcs(&self) -> Vec<NpcRef> {
+        self.objects
+            .iter()
+            .filter_map(|o| o.as_npc().cloned())
+            .collect()
+    }
+
+    /// `GetAllDoodads`.
+    pub fn all_doodads(&self) -> Vec<DoodadRef> {
+        self.objects
+            .iter()
+            .filter_map(|o| o.as_doodad().cloned())
+            .collect()
+    }
+
+    /// `GetAllSlaves`.
+    pub fn all_slaves(&self) -> Vec<SlaveRef> {
+        self.slaves.iter().map(|s| s.clone()).collect()
+    }
+
+    /// `WorldInstance.GetUnitsTargeting(target)`: every unit of this instance whose
+    /// `CurrentTarget` is `target` (C# compares the object reference; the Rust model stores the
+    /// target obj id, `0` = no target).
+    pub fn get_units_targeting(&self, target: &WorldObject) -> Vec<WorldObject> {
+        let target_id = target.obj_id();
+        if target_id == 0 {
+            return Vec::new();
+        }
+        let candidates: Vec<WorldObject> = self
+            .objects
+            .iter()
+            .filter_map(|entry| {
+                let obj = entry.value();
+                obj.is_unit().then(|| obj.clone())
+            })
+            .collect();
+        candidates
+            .into_iter()
+            .filter(|unit| {
+                unit.with_unit(|u| u.unit().current_target == target_id)
+                    .unwrap_or(false)
+            })
+            .collect()
+    }
+
+    /// `GetNpcByTemplateId(templateId)` (first match; C# order is unspecified too).
+    pub fn npc_by_template_id(&self, template_id: u32) -> Option<NpcRef> {
+        self.all_npcs()
+            .into_iter()
+            .find(|n| n.data().unit.template_id == template_id)
+    }
+
+    /// `GetDoodadByDbId(dbId)`.
+    pub fn doodad_by_db_id(&self, db_id: u32) -> Option<DoodadRef> {
+        self.all_doodads()
+            .into_iter()
+            .find(|d| d.data().db_id == db_id)
+    }
+
+    /// `GetDoodadByHouseDbId(houseDbId)`.
+    pub fn doodads_by_house_db_id(&self, house_db_id: u32) -> Vec<DoodadRef> {
+        self.all_doodads()
+            .into_iter()
+            .filter(|d| d.data().owner_db_id == house_db_id)
+            .collect()
+    }
+
+    /// Number of objects in the instance (all kinds).
+    pub fn object_count(&self) -> usize {
+        self.objects.len()
+    }
+
+    pub fn player_count(&self) -> usize {
+        self.characters.len()
+    }
+
+    /// Monotonic revision of player presence / proximity in this instance: it changes on player
+    /// spawn / show, on a player's `add_visible_object` position update (including within one
+    /// region, where nothing is notified), on player hide / removal / delete and on
+    /// `transfer_out` (leaving the instance). NPC, doodad and other object movement never change
+    /// it, and revisions are per instance.
+    ///
+    /// Invalidation token, not a clock: compare snapshots (an unchanged value means no player
+    /// proximity change in between); the exact delta between two loads is not guaranteed.
+    pub fn player_activity_revision(&self) -> u64 {
+        self.player_activity_revision.load(Ordering::Acquire)
+    }
+
+    /// Monotonic revision of doodads/houses in this instance (used by physics collider sync).
+    pub fn doodad_house_revision(&self) -> u64 {
+        self.doodad_house_revision.load(Ordering::Acquire)
+    }
+
+    /// Marks doodad/house state changed (e.g., phase or construction state update).
+    pub fn bump_doodad_house_revision(&self) {
+        self.doodad_house_revision.fetch_add(1, Ordering::Release);
+    }
+
+    /// Bumps [`Self::player_activity_revision`]. `Release` pairs with the `Acquire` load so a
+    /// reader that observes the new value can rely on the grid state written before the bump;
+    /// the counter itself would only need `Relaxed`.
+    fn bump_player_activity(&self) {
+        self.player_activity_revision
+            .fetch_add(1, Ordering::Release);
+    }
+
+    // ----- transforms -----
+
+    /// `Transform.World` of `obj`: its local transform composed with its parents'
+    /// (`Transform.GetWorldPosition`). A parent that is not in this instance ends the chain.
+    pub fn world_pos_rot(&self, obj: &WorldObject) -> PositionAndRotation {
+        let t0 = obj.transform();
+        // Fast path: 99.9% of world objects have no parent — avoid any Vec allocation.
+        if t0.parent_obj_id == 0 {
+            return t0.local();
+        }
+        let mut chain = Vec::with_capacity(4);
+        chain.push(t0);
+        let mut scales = Vec::with_capacity(3);
+        let mut parent_id = chain[0].parent_obj_id;
+        while parent_id != 0 && chain.len() <= MAX_PARENT_DEPTH {
+            let Some(parent) = self.object(parent_id) else {
+                break;
+            };
+            let t = parent.transform();
+            scales.push(parent.scale());
+            parent_id = t.parent_obj_id;
+            chain.push(t);
+        }
+        // chain = [obj, parent, grandparent, ...]; compose from the root down.
+        let mut world = chain.last().expect("non-empty").local();
+        for i in (0..chain.len() - 1).rev() {
+            world = PositionAndRotation::compose(&world, scales[i], &chain[i].local());
+        }
+        world
+    }
+
+    /// `WorldManager.GetRootObj(obj)`.
+    pub fn root_object(&self, obj: &WorldObject) -> WorldObject {
+        let mut cur = obj.clone();
+        for _ in 0..MAX_PARENT_DEPTH {
+            let parent_id = cur.transform().parent_obj_id;
+            match (parent_id != 0).then(|| self.object(parent_id)).flatten() {
+                Some(p) => cur = p,
+                None => break,
+            }
+        }
+        cur
+    }
+
+    /// `WorldManager.GetRegion(obj)`: the sector of the root object's world position.
+    pub fn region_of(&self, obj: &WorldObject) -> Option<(i32, i32)> {
+        let root = self.root_object(obj);
+        let p = self.world_pos_rot(&root);
+        self.region_by_pos(p.x, p.y)
+    }
+
+    /// Attaches `child` to `parent` (`Transform.Parent = parent.Transform`): the child's
+    /// transform becomes relative to the parent (`local` is kept as given) and it follows the
+    /// parent's visibility (`Transform.Children`).
+    pub fn attach_child(&self, parent: &WorldObject, child: &WorldObject) {
+        child.with_transform(|t| t.parent_obj_id = parent.obj_id());
+        parent.core().add_child(child.clone());
+    }
+
+    /// Detaches `child` from its parent (`Transform.Parent = null`), keeping its current world
+    /// position as the new local one.
+    pub fn detach_child(&self, child: &WorldObject) {
+        let parent_id = child.transform().parent_obj_id;
+        if parent_id == 0 {
+            return;
+        }
+        let world = self.world_pos_rot(child);
+        child.with_transform(|t| {
+            t.parent_obj_id = 0;
+            t.set_position(
+                world.x,
+                world.y,
+                world.z,
+                world.rot_x,
+                world.rot_y,
+                world.rot_z,
+            );
+        });
+        if let Some(parent) = self.object(parent_id) {
+            parent.core().remove_child(child.obj_id());
+        }
+    }
+
+    /// Detaches all direct children while their world transforms can still be composed.
+    pub(crate) fn detach_children(&self, parent: &WorldObject) {
+        for child in parent.core().take_children() {
+            if child.transform().parent_obj_id == parent.obj_id() {
+                self.detach_child(&child);
+                if child.core().sticky_parent() == parent.obj_id() {
+                    child.core().set_sticky_parent_id(0);
+                }
+            }
+        }
+    }
+
+    /// `Transform.StickyParent = parent?.Transform` (`SetStickyParent`): detaches the object
+    /// from its parent (`Parent = null`), records the sticky parent and, when there is one,
+    /// makes it the real parent too (`Parent = stickyParent`, world position kept). The C#
+    /// never fills `StickyChildren` (`AttachStickyTransform` has no caller), so sticky parents
+    /// carry no delta movement of their own.
+    pub fn set_sticky_parent(&self, child: &WorldObject, parent: Option<&WorldObject>) {
+        let new_id = parent.map_or(0, WorldObject::obj_id);
+        if child.core().sticky_parent() == new_id {
+            return;
+        }
+        self.detach_child(child);
+        child.core().set_sticky_parent_id(new_id);
+        if let Some(parent) = parent {
+            crate::systems::npcs::doodad::funcs::world::attach_keeping_world(self, parent, child);
+        }
+    }
+
+    /// `Transform.StickyParent?.GameObject` (when it is still in this world).
+    pub fn sticky_parent(&self, obj: &WorldObject) -> Option<WorldObject> {
+        match obj.core().sticky_parent() {
+            0 => None,
+            id => self.object(id),
+        }
+    }
+
+    // ----- visibility (`WorldManager.AddVisibleObject` / `RemoveVisibleObject`, `Region`) -----
+
+    /// `Region.AddToCharacters(obj)`.
+    fn add_to_characters(
+        &self,
+        grid: &Grid,
+        region: (i32, i32),
+        obj: &WorldObject,
+        ctx: &ViewCtx<'_>,
+    ) {
+        let objects = grid.objects(region);
+        if objects.is_empty() {
+            return;
+        }
+        let id = obj.obj_id();
+        if let WorldObject::Player(me) = obj {
+            let others = objects.iter().filter(|o| o.obj_id() != id);
+            for go in others.clone() {
+                match go {
+                    // Doodads and gimmicks have their own batch packets below.
+                    WorldObject::Doodad(_) | WorldObject::Gimmick(_) => continue,
+                    WorldObject::Npc(n) => {
+                        let mut d = n.data();
+                        if d.has_ai {
+                            d.ai_should_tick = true; // "turn on the motion of the visible NPC"
+                        }
+                    }
+                    _ => {}
+                }
+                visibility::add_visible_object(self, go, me, ctx);
+            }
+            let doodads: Vec<Vec<u8>> = others
+                .clone()
+                .filter_map(WorldObject::as_doodad)
+                .map(|d| visibility::doodad_body(self, d, ctx.now_ms))
+                .collect();
+            for chunk in doodads.chunks(SCDoodadsCreatedPacket::MAX_COUNT_PER_PACKET) {
+                me.send(SCDoodadsCreatedPacket {
+                    bodies: chunk.to_vec(),
+                });
+            }
+            let gimmicks: Vec<Vec<u8>> = others
+                .filter_map(WorldObject::as_gimmick)
+                .map(|g| visibility::gimmick_body(self, g))
+                .collect();
+            for chunk in gimmicks.chunks(SCGimmicksCreatedPacket::MAX_COUNT_PER_PACKET) {
+                me.send(SCGimmicksCreatedPacket {
+                    bodies: chunk.to_vec(),
+                });
+            }
+            if !gimmicks.is_empty() {
+                me.send(SCGimmickJointsBrokenPacket::default());
+            }
+        }
+        if let WorldObject::Player(me) = obj {
+            let recipients: Vec<&PlayerRef> = objects
+                .iter()
+                .filter(|o| o.obj_id() != id)
+                .filter_map(WorldObject::as_player)
+                .collect();
+            visibility::add_player_to_many(self, obj, me, &recipients, ctx);
+        } else {
+            for other in objects.iter().filter(|o| o.obj_id() != id) {
+                if let Some(p) = other.as_player() {
+                    visibility::add_visible_object(self, obj, p, ctx);
+                }
+            }
+        }
+    }
+
+    /// `Region.RemoveFromCharacters(obj)`.
+    fn remove_from_characters(&self, grid: &Grid, region: (i32, i32), obj: &WorldObject) {
+        let objects = grid.objects(region);
+        if objects.is_empty() {
+            return;
+        }
+        let id = obj.obj_id();
+        match obj {
+            WorldObject::Player(me) => {
+                let others: Vec<&WorldObject> =
+                    objects.iter().filter(|o| o.obj_id() != id).collect();
+                let unit_ids: Vec<u32> = others
+                    .iter()
+                    .filter(|o| o.is_unit() && !visibility::hidden_from(o, me))
+                    .map(|o| o.obj_id())
+                    .collect();
+                for o in &others {
+                    if let WorldObject::Npc(n) = o {
+                        // The batch below removes this unit from the client; a system that
+                        // streamed it outside the region grid must learn that it is gone.
+                        me.note_region_removed_npc(o.obj_id());
+                        let mut d = n.data();
+                        if d.has_ai {
+                            d.ai_should_tick = false;
+                        }
+                    }
+                }
+                for chunk in unit_ids.chunks(SCUnitsRemovedPacket::MAX_COUNT_PER_PACKET) {
+                    me.send(SCUnitsRemovedPacket {
+                        ids: chunk.to_vec(),
+                    });
+                }
+                let doodad_ids: Vec<u32> = others
+                    .iter()
+                    .filter(|o| o.kind() == ObjectKind::Doodad)
+                    .map(|o| o.obj_id())
+                    .collect();
+                let max = SCDoodadsRemovedPacket::MAX_COUNT_PER_PACKET;
+                for (i, chunk) in doodad_ids.chunks(max).enumerate() {
+                    me.send(SCDoodadsRemovedPacket {
+                        last: doodad_ids.len() - i * max <= max,
+                        ids: chunk.to_vec(),
+                    });
+                }
+                // Note (C#): gimmicks are units too, so they are in both packets.
+                let gimmick_ids: Vec<u32> = others
+                    .iter()
+                    .filter(|o| o.kind() == ObjectKind::Gimmick)
+                    .map(|o| o.obj_id())
+                    .collect();
+                for chunk in gimmick_ids.chunks(SCGimmicksRemovedPacket::MAX_COUNT_PER_PACKET) {
+                    me.send(SCGimmicksRemovedPacket {
+                        ids: chunk.to_vec(),
+                    });
+                }
+                let reset = {
+                    let mut c = me.data();
+                    let t = c.unit.current_target;
+                    if t != 0 && unit_ids.contains(&t) {
+                        c.unit.current_target = 0;
+                        true
+                    } else {
+                        false
+                    }
+                };
+                if reset {
+                    me.send(SCTargetChangedPacket {
+                        obj_id: me.obj_id,
+                        target_obj_id: 0,
+                    });
+                }
+                for other in others {
+                    if let Some(p) = other.as_player() {
+                        if !visibility::hidden_from(obj, p) {
+                            visibility::remove_visible_object(self, obj, p);
+                        }
+                    }
+                }
+            }
+            _ => {
+                // Only players outside the object's (new) neighbourhood lose it.
+                let obj_region = obj.is_visible().then(|| self.region_of(obj)).flatten();
+                let obj_neighbors = obj_region.map(|r| self.neighbors(r)).unwrap_or_default();
+                for other in objects.iter().filter(|o| o.obj_id() != id) {
+                    let Some(p) = other.as_player() else {
+                        continue;
+                    };
+                    if obj_region.is_some() {
+                        if let Some(cr) = self.region_of(other) {
+                            if Some(cr) == obj_region || obj_neighbors.contains(&cr) {
+                                continue;
+                            }
+                        }
+                    }
+                    visibility::remove_visible_object(self, obj, p);
+                }
+            }
+        }
+    }
+
+    /// `WorldManager.AddVisibleObject(obj)`: place the object in its region (first spawn) or move
+    /// it between regions, updating who sees it; children follow. Returns the zone changes
+    /// caused by `Region.AddObject`.
+    pub fn add_visible_object(
+        &self,
+        obj: impl Into<WorldObject>,
+        ctx: &ViewCtx<'_>,
+    ) -> Vec<ZoneChange> {
+        let obj = obj.into();
+        // Lock-free fast path for same-region movement of unparented objects (95%+ of
+        // `CSMoveUnitPacket` traffic): avoids acquiring the grid write lock when nothing in the
+        // grid changes.
+        let t = obj.transform();
+        if t.parent_obj_id == 0 && obj.core().children().is_empty() {
+            if let Some(region) = self.region_by_pos(t.x, t.y) {
+                if obj.region() == Some((self.id, region.0, region.1)) {
+                    if let WorldObject::Player(_) = &obj {
+                        self.bump_player_activity();
+                    }
+                    return Vec::new();
+                }
+            }
+        }
+        let mut out = Vec::new();
+        let mut grid = self.write_grid();
+        self.add_visible_locked(&mut grid, &obj, ctx, &mut out, 0);
+        out
+    }
+
+    fn add_visible_locked(
+        &self,
+        grid: &mut Grid,
+        obj: &WorldObject,
+        ctx: &ViewCtx<'_>,
+        out: &mut Vec<ZoneChange>,
+        depth: usize,
+    ) {
+        if depth > MAX_PARENT_DEPTH {
+            return;
+        }
+        let Some(region) = self.region_of(obj) else {
+            return;
+        };
+        let current = obj
+            .region()
+            .filter(|(inst, _, _)| *inst == self.id)
+            .map(|(_, x, y)| (x, y));
+        if current == Some(region) {
+            // Player movement within one region: the caller already moved the transform, but
+            // nothing in the grid changes; publish the bump before this early return.
+            if let WorldObject::Player(_) = obj {
+                self.bump_player_activity();
+            }
+            return;
+        }
+        if grid.krakens.contains_key(&obj.obj_id()) || (current.is_none() && kraken::is_kraken(obj))
+        {
+            self.move_kraken_visibility(grid, obj, current, region, ctx, out);
+            for child in obj.core().children() {
+                self.add_visible_locked(grid, &child, ctx, out, depth + 1);
+            }
+            return;
+        }
+        match current {
+            None => {
+                self.region_add_object(grid, region, obj, out);
+                obj.core().set_region(Some((self.id, region.0, region.1)));
+                self.each_neighbor(region, |n| {
+                    self.add_to_characters(grid, n, obj, ctx);
+                });
+            }
+            Some(cur) => {
+                let old_n = self.neighbors(cur);
+                let new_n = self.neighbors(region);
+                for d in old_n.iter().filter(|r| !new_n.contains(r)) {
+                    self.remove_from_characters(grid, *d, obj);
+                }
+                for d in new_n.iter().filter(|r| !old_n.contains(r)) {
+                    if obj.is_visible() {
+                        self.add_to_characters(grid, *d, obj, ctx);
+                    }
+                }
+                self.region_add_object(grid, region, obj, out);
+                obj.core().set_region(Some((self.id, region.0, region.1)));
+                Self::region_remove_object(grid, cur, obj.obj_id());
+                for child in obj.core().children() {
+                    self.add_visible_locked(grid, &child, ctx, out, depth + 1);
+                }
+            }
+        }
+        if let Some(player) = obj.as_player() {
+            self.update_player_kraken_visibility(grid, player, current, Some(region), Some(ctx));
+        }
+        // "Ensure children are added on initial spawn" (runs after a move too, as in C#).
+        for child in obj.core().children() {
+            self.add_visible_locked(grid, &child, ctx, out, depth + 1);
+        }
+        // Publish a player presence / position change only after the grid and `ObjectCore`
+        // updates above (new arrival and cross-region move); never for NPC / doodad movement.
+        match obj {
+            WorldObject::Player(_) => self.bump_player_activity(),
+            WorldObject::Doodad(_) | WorldObject::House(_) => self.bump_doodad_house_revision(),
+            _ => {}
+        }
+    }
+
+    /// `Region.AddObject`: appends the object and updates `Transform.InstanceId` / `ZoneId`.
+    fn region_add_object(
+        &self,
+        grid: &mut Grid,
+        region: (i32, i32),
+        obj: &WorldObject,
+        out: &mut Vec<ZoneChange>,
+    ) {
+        grid.regions.entry(region).or_default().push(obj.clone());
+        let world = self.world_pos_rot(obj);
+        let zone = self.zone_id_at(world.x, world.y);
+        if zone == 0 {
+            let local = obj.transform();
+            tracing::debug!(
+                obj_id = obj.obj_id(),
+                kind = ?obj.kind(),
+                parent_obj_id = local.parent_obj_id,
+                local_x = local.x,
+                local_y = local.y,
+                local_z = local.z,
+                world_x = world.x,
+                world_y = world.y,
+                world_z = world.z,
+                "Object position has no zone"
+            );
+        }
+        let id = self.id;
+        let changed = obj.with_transform(|t| {
+            t.instance_id = id;
+            if zone > 0 && zone != t.zone_id {
+                let old = t.zone_id;
+                t.zone_id = zone;
+                Some(old)
+            } else {
+                None
+            }
+        });
+        if let Some(old_zone) = changed {
+            out.push(ZoneChange {
+                object: obj.clone(),
+                old_zone,
+                new_zone: zone,
+            });
+        }
+    }
+
+    /// `Region.RemoveObject` (swap with the last entry, like the C# array).
+    fn region_remove_object(grid: &mut Grid, region: (i32, i32), obj_id: u32) {
+        if let Some(list) = grid.regions.get_mut(&region) {
+            if let Some(i) = list.iter().position(|o| o.obj_id() == obj_id) {
+                list.swap_remove(i);
+            }
+            if list.is_empty() {
+                grid.regions.remove(&region);
+            }
+        }
+    }
+
+    /// `WorldManager.RemoveVisibleObject(obj)` (children follow). Note (C#): the object's own
+    /// region is notified twice — once directly and once as part of `GetNeighbors()`, which
+    /// includes the region itself — so players in the same sector receive the removal packets
+    /// twice. Mirrored.
+    pub fn remove_visible_object(&self, obj: impl Into<WorldObject>) {
+        let obj = obj.into();
+        let mut grid = self.write_grid();
+        self.remove_visible_locked(&mut grid, &obj, 0);
+    }
+
+    fn remove_visible_locked(&self, grid: &mut Grid, obj: &WorldObject, depth: usize) {
+        if depth > MAX_PARENT_DEPTH {
+            return;
+        }
+        let Some((inst, rx, ry)) = obj.region() else {
+            return;
+        };
+        if inst != self.id {
+            return;
+        }
+        let region = (rx, ry);
+        Self::region_remove_object(grid, region, obj.obj_id());
+        if grid.krakens.remove(&obj.obj_id()).is_some() {
+            self.remove_kraken_observers(grid, obj, region, None);
+        } else {
+            self.remove_from_characters(grid, region, obj);
+            self.each_neighbor(region, |n| {
+                self.remove_from_characters(grid, n, obj);
+            });
+            if let Some(player) = obj.as_player() {
+                self.update_player_kraken_visibility(grid, player, Some(region), None, None);
+            }
+        }
+        obj.core().set_region(None);
+        for child in obj.core().children() {
+            self.remove_visible_locked(grid, &child, depth + 1);
+        }
+        // Publish the player departure after it left the grid (children followed).
+        match obj {
+            WorldObject::Player(_) => self.bump_player_activity(),
+            WorldObject::Doodad(_) | WorldObject::House(_) => self.bump_doodad_house_revision(),
+            _ => {}
+        }
+    }
+
+    /// The old-instance half of the C# region change to a region of another instance
+    /// (`currentRegion.FindDifferenceBetweenRegions(region)` is every old neighbour then):
+    /// every player around stops seeing the object (and a player stops seeing them), the object
+    /// leaves its region; children follow.
+    pub fn transfer_out(&self, obj: &WorldObject) {
+        let mut grid = self.write_grid();
+        self.transfer_out_locked(&mut grid, obj, 0);
+    }
+
+    fn transfer_out_locked(&self, grid: &mut Grid, obj: &WorldObject, depth: usize) {
+        if depth > MAX_PARENT_DEPTH {
+            return;
+        }
+        let Some((inst, rx, ry)) = obj.region() else {
+            return;
+        };
+        if inst != self.id {
+            return;
+        }
+        let region = (rx, ry);
+        if grid.krakens.remove(&obj.obj_id()).is_some() {
+            self.remove_kraken_observers(grid, obj, region, None);
+        } else {
+            self.each_neighbor(region, |n| {
+                self.remove_from_characters(grid, n, obj);
+            });
+            if let Some(player) = obj.as_player() {
+                self.update_player_kraken_visibility(grid, player, Some(region), None, None);
+            }
+        }
+        Self::region_remove_object(grid, (rx, ry), obj.obj_id());
+        obj.core().set_region(None);
+        for child in obj.core().children() {
+            self.transfer_out_locked(grid, &child, depth + 1);
+        }
+        // Publish the player leaving the instance after it left the grid (children followed).
+        match obj {
+            WorldObject::Player(_) => self.bump_player_activity(),
+            WorldObject::Doodad(_) | WorldObject::House(_) => self.bump_doodad_house_revision(),
+            _ => {}
+        }
+    }
+
+    /// `GameObject.Show()` (`IsVisible = true; AddVisibleObject`).
+    pub fn show(&self, obj: impl Into<WorldObject>, ctx: &ViewCtx<'_>) -> Vec<ZoneChange> {
+        let obj = obj.into();
+        obj.core().set_visible(true);
+        self.add_visible_object(obj, ctx)
+    }
+
+    /// `GameObject.Hide()` (`IsVisible = false; RemoveVisibleObject`).
+    pub fn hide(&self, obj: impl Into<WorldObject>) {
+        let obj = obj.into();
+        obj.core().set_visible(false);
+        self.remove_visible_object(obj);
+    }
+
+    /// `GameObject.Spawn()` (`ParentWorld.AddObject(this); Show()`).
+    pub fn spawn(&self, obj: impl Into<WorldObject>, ctx: &ViewCtx<'_>) -> Vec<ZoneChange> {
+        let obj = obj.into();
+        obj.with_unit(|u| {
+            u.unit_mut()
+                .bonuses
+                .bind_attribute_limits(&ctx.data.characters.unit_attribute_limits)
+        });
+        self.add_object(&obj);
+        self.show(obj, ctx)
+    }
+
+    /// `GameObject.Delete()` (`Hide(); Transform.DetachAll(); ParentWorld.RemoveObject(this)`).
+    /// Kind-specific cleanup (spawners, DB rows, AI) is the owning subsystem's job.
+    ///
+    /// `Transform.DetachAll()` leaves every remaining child where it is in the world: its world
+    /// position becomes its new local one (as [`Self::detach_child`] and the slave despawn's
+    /// `DetachAll` do). It runs before the hide, while the parent can still be composed, and
+    /// the hide no longer takes the detached children out of the grid with it. Clearing only
+    /// the parent id kept the child's offset in the parent's frame as a world position: a rider
+    /// left in its seat (local 0, 0, 0) was held at the world origin, and the in-place
+    /// resurrection ("Respawn: Blessings", `ui_texts` `grace_revive`,
+    /// `CSResurrectCharacter(in_place = true)`) answered `SCCharacterResurrected` at
+    /// (0, 0, ground). The client never saw its unit move: it stayed at the mount's spot until
+    /// that packet (live, 2026-11-29).
+    pub fn delete(&self, obj: impl Into<WorldObject>) {
+        let obj = obj.into();
+        self.detach_children(&obj);
+        self.hide(&obj);
+        self.detach_child(&obj);
+        self.remove_object_if_same(&obj);
+    }
+
+    // ----- neighbourhood queries (`GetAround<T>`) -----
+
+    /// `WorldManager.GetAround<GameObject>(obj)`: the objects in the neighbouring regions (own
+    /// region included), excluding `obj` itself.
+    pub fn objects_around(&self, obj: &WorldObject) -> Vec<WorldObject> {
+        self.around(obj, |o| Some(o.clone()))
+    }
+
+    /// `GetAround<T>(obj)` with a kind filter, e.g. `world.around(&obj, |o| o.as_npc().cloned())`.
+    pub fn around<T>(
+        &self,
+        obj: &WorldObject,
+        mut f: impl FnMut(&WorldObject) -> Option<T>,
+    ) -> Vec<T> {
+        let mut out = Vec::new();
+        self.for_each_around(obj, |o| {
+            if let Some(v) = f(o) {
+                out.push(v);
+            }
+        });
+        out
+    }
+
+    fn for_each_around(&self, obj: &WorldObject, visit: impl FnMut(&WorldObject)) {
+        self.for_each_around_in_regions(obj, false, visit);
+    }
+
+    fn for_each_around_in_regions(
+        &self,
+        obj: &WorldObject,
+        for_visibility: bool,
+        mut visit: impl FnMut(&WorldObject),
+    ) {
+        let grid = self.read_grid();
+        let Some((inst, rx, ry)) = obj.region() else {
+            return;
+        };
+        if inst != self.id {
+            return;
+        }
+        let id = obj.obj_id();
+        let radius = if for_visibility && grid.krakens.contains_key(&id) {
+            kraken::REGIONS
+        } else {
+            REGION_NEIGHBORHOOD_SIZE
+        };
+        self.each_neighbor_within((rx, ry), radius, |n| {
+            for o in grid.objects(n) {
+                if o.obj_id() != id {
+                    visit(o);
+                }
+            }
+        });
+    }
+
+    /// `WorldManager.GetAround<Character>(obj)`.
+    pub fn players_around(&self, obj: impl Into<WorldObject>) -> Vec<PlayerRef> {
+        self.around(&obj.into(), |o| o.as_player().cloned())
+    }
+
+    /// The objects of one sector, in list order.
+    pub fn objects_in_region(&self, region: (i32, i32)) -> Vec<WorldObject> {
+        let grid = self.read_grid();
+        grid.objects(region).to_vec()
+    }
+
+    /// True when at least one player sits in `region` (read-locked, zero allocations).
+    pub fn has_players_in_region(&self, region: (i32, i32)) -> bool {
+        let grid = self.read_grid();
+        grid.objects(region).iter().any(|o| o.as_player().is_some())
+    }
+
+    /// Every player in `region` and its valid neighbor sectors (single read lock, zero doodad cloning).
+    pub fn players_around_region(&self, region: (i32, i32)) -> Vec<PlayerRef> {
+        let grid = self.read_grid();
+        let mut out: Vec<PlayerRef> = Vec::new();
+        self.each_neighbor(region, |n| {
+            for o in grid.objects(n) {
+                if let Some(p) = o.as_player() {
+                    if !out.iter().any(|x| x.character_id == p.character_id) {
+                        out.push(p.clone());
+                    }
+                }
+            }
+        });
+        out
+    }
+
+    /// All NPCs sitting in any sector of `regions` (single grid read lock, skipping non-NPCs).
+    pub fn npcs_in_regions(&self, regions: &HashSet<(i32, i32)>) -> Vec<NpcRef> {
+        let grid = self.read_grid();
+        let mut out = Vec::new();
+        for &region in regions {
+            for o in grid.objects(region) {
+                if let Some(npc) = o.as_npc() {
+                    out.push(npc.clone());
+                }
+            }
+        }
+        out
+    }
+
+    /// Deduplicated units sitting in any sector of `regions` (single grid read lock).
+    pub fn units_in_regions(&self, regions: &HashSet<(i32, i32)>) -> Vec<WorldObject> {
+        let grid = self.read_grid();
+        let mut seen = HashSet::new();
+        let mut out = Vec::new();
+        for &region in regions {
+            for o in grid.objects(region) {
+                if o.is_unit() && seen.insert(o.obj_id()) {
+                    out.push(o.clone());
+                }
+            }
+        }
+        out
+    }
+
+    /// `GetInCell<GameObject>(x, y)`: the objects of every sector of a cell, sector by sector.
+    pub fn objects_in_cell(&self, x: i32, y: i32) -> Vec<WorldObject> {
+        let grid = self.read_grid();
+        let mut out = Vec::new();
+        for a in x * SECTORS_PER_CELL..(x + 1) * SECTORS_PER_CELL {
+            for b in y * SECTORS_PER_CELL..(y + 1) * SECTORS_PER_CELL {
+                if self.template.valid_region(a, b) {
+                    out.extend(grid.objects((a, b)).iter().cloned());
+                }
+            }
+        }
+        out
+    }
+
+    /// Batched version of [`Self::objects_in_cell`] across multiple cells under a single read lock.
+    pub fn objects_in_cells(&self, cells: &[(i32, i32)]) -> Vec<WorldObject> {
+        let grid = self.read_grid();
+        let mut out = Vec::new();
+        for &(x, y) in cells {
+            for a in x * SECTORS_PER_CELL..(x + 1) * SECTORS_PER_CELL {
+                for b in y * SECTORS_PER_CELL..(y + 1) * SECTORS_PER_CELL {
+                    if self.template.valid_region(a, b) {
+                        out.extend(grid.objects((a, b)).iter().cloned());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// `WorldInstance.GetUnitsWithinRadius(source, radius)` (`GetObjectsWithinRadius` with the
+    /// `_units` index): every unit of this instance whose world position is closer than
+    /// `radius` to `source` (strict `<`), excluding `source` itself. The sector box is clamped
+    /// to this world's grid; when it spans more than 25 sectors and more sectors than the
+    /// populated index, the index is scanned instead (the C# sparse-map branch).
+    pub fn units_within_radius(&self, source: &WorldObject, radius: f32) -> Vec<WorldObject> {
+        self.objects_within_radius(source, radius, WorldObject::is_unit)
+    }
+
+    /// `WorldInstance.GetDoodadsWithinRadius(source, radius)` (`GetObjectsWithinRadius` with the
+    /// `_doodads` index).
+    pub fn doodads_within_radius(&self, source: &WorldObject, radius: f32) -> Vec<DoodadRef> {
+        self.objects_within_radius(source, radius, |o| matches!(o, WorldObject::Doodad(_)))
+            .into_iter()
+            .filter_map(|o| o.as_doodad().cloned())
+            .collect()
+    }
+
+    /// `GetDoodadsWithinRadius` around an arbitrary world position (a `Skill.GetInitialTarget`
+    /// position unit, whose region is derived from the point); `exclude_id` is the source
+    /// object's `ObjId` (`u32::MAX` for a position unit).
+    pub fn doodads_within_radius_at(
+        &self,
+        position: PositionAndRotation,
+        exclude_id: u32,
+        radius: f32,
+    ) -> Vec<DoodadRef> {
+        self.objects_within_radius_at(position, exclude_id, radius, |o| {
+            matches!(o, WorldObject::Doodad(_))
+        })
+        .into_iter()
+        .filter_map(|o| o.as_doodad().cloned())
+        .collect()
+    }
+
+    fn objects_within_radius(
+        &self,
+        source: &WorldObject,
+        radius: f32,
+        include: impl Fn(&WorldObject) -> bool,
+    ) -> Vec<WorldObject> {
+        let position = self.world_pos_rot(source);
+        self.objects_within_radius_at(position, source.obj_id(), radius, include)
+    }
+
+    fn objects_within_radius_at(
+        &self,
+        position: PositionAndRotation,
+        source_id: u32,
+        radius: f32,
+        include: impl Fn(&WorldObject) -> bool,
+    ) -> Vec<WorldObject> {
+        let mut result = Vec::new();
+        if radius <= 0.0 {
+            return result;
+        }
+        let regions_x = self.template.regions_x();
+        let regions_y = self.template.regions_y();
+        if regions_x <= 0 || regions_y <= 0 {
+            return result;
+        }
+        let last_x = regions_x - 1;
+        let last_y = regions_y - 1;
+        let sector = |v: f32, last: i32| (v / REGION_SIZE as f32).clamp(0.0, last as f32) as i32;
+        let min_x = sector(position.x - radius, last_x);
+        let max_x = sector(position.x + radius, last_x);
+        let min_y = sector(position.y - radius, last_y);
+        let max_y = sector(position.y + radius, last_y);
+        let radius_squared = radius * radius;
+        let region_count = i64::from(max_x - min_x + 1) * i64::from(max_y - min_y + 1);
+        if region_count > 25 {
+            let index_count = self
+                .objects
+                .iter()
+                .filter(|entry| include(entry.value()))
+                .count() as i64;
+            if region_count > index_count {
+                // Collect the handles first: `world_pos_rot` reads parent transforms from the
+                // object table, which must not be queried while its shards are being iterated.
+                let candidates: Vec<WorldObject> = self
+                    .objects
+                    .iter()
+                    .filter(|entry| {
+                        let obj = entry.value();
+                        include(obj) && obj.obj_id() != source_id && obj.region().is_some()
+                    })
+                    .map(|entry| entry.value().clone())
+                    .collect();
+                for obj in candidates {
+                    let p = self.world_pos_rot(&obj);
+                    let dx = p.x - position.x;
+                    let dy = p.y - position.y;
+                    if dx * dx + dy * dy < radius_squared {
+                        result.push(obj);
+                    }
+                }
+                return result;
+            }
+        }
+        let grid = self.read_grid();
+        for x in min_x..=max_x {
+            for y in min_y..=max_y {
+                for obj in grid.objects((x, y)) {
+                    if obj.obj_id() == source_id || !include(obj) {
+                        continue;
+                    }
+                    let p = self.world_pos_rot(obj);
+                    let dx = p.x - position.x;
+                    let dx = dx * dx;
+                    if dx > radius_squared {
+                        continue;
+                    }
+                    let dy = p.y - position.y;
+                    let dy = dy * dy;
+                    if dx + dy < radius_squared {
+                        result.push(obj.clone());
+                    }
+                }
+            }
+        }
+        result
+    }
+
+    /// The obj ids of one sector, in list order (tests / debugging).
+    pub fn region_object_ids(&self, region: (i32, i32)) -> Vec<u32> {
+        let grid = self.read_grid();
+        grid.objects(region)
+            .iter()
+            .map(WorldObject::obj_id)
+            .collect()
+    }
+}
+
+/// `WorldManager` (player / instance bookkeeping).
+#[derive(Debug, Default)]
+pub struct WorldManager {
+    worlds: DashMap<u32, Arc<WorldInstance>>,
+    /// `_characters` (server-wide players by obj id).
+    characters: DashMap<u32, PlayerRef>,
+    /// O(1) secondary index: character db id -> live player.
+    by_character_id: DashMap<u32, PlayerRef>,
+    /// O(1) secondary index: game connection id -> live player.
+    by_connection_id: DashMap<u32, PlayerRef>,
+    /// O(1) secondary index: lowercase character name -> live player.
+    by_name_lower: DashMap<String, PlayerRef>,
+    /// `Character.UsedCharacterObjIds` (character id -> obj id, kept across sessions).
+    used_character_obj_ids: Mutex<HashMap<u32, u32>>,
+    /// `IsSnowing`.
+    pub is_snowing: AtomicBool,
+    /// `ZoneManager._conflicts` runtime state (`ZoneConflict.CurrentZoneState`, timers).
+    pub zone_conflicts: zone_conflicts::ZoneConflicts,
+    /// `GetWorld` misses by instance id (cleared when the id is created again). Only the first
+    /// miss of an id is logged; whatever keeps asking for a removed instance cannot flood the
+    /// log (a destroyed dungeon's tick once logged 17 errors a second for hours).
+    missing_lookups: DashMap<u32, u64>,
+}
+
+impl WorldManager {
+    /// `CreateWorldInstance(template, channel, overrideInstanceId: true, fixedInstanceId)`.
+    pub fn create_world_instance(
+        &self,
+        template: Arc<WorldTemplate>,
+        id: u32,
+    ) -> Arc<WorldInstance> {
+        if let Some(w) = self.worlds.get(&id) {
+            return w.clone();
+        }
+        let w = Arc::new(WorldInstance::new(id, template));
+        self.worlds.insert(id, w.clone());
+        // Instance ids are recycled: a new instance with this id may be missed (and logged) again.
+        self.missing_lookups.remove(&id);
+        w
+    }
+
+    /// Whether an instance with this id exists (`_worlds.ContainsKey`).
+    pub fn has_world(&self, id: u32) -> bool {
+        self.worlds.contains_key(&id)
+    }
+
+    /// `RemoveWorld(worldInstanceId)` (`false` = no such instance).
+    pub fn remove_world(&self, id: u32) -> bool {
+        self.worlds.remove(&id).is_some()
+    }
+
+    /// The cross-instance part of `AddVisibleObject`: an object whose transform names another
+    /// instance than the one its region belongs to (a player moved by `SCLoadInstancePacket`)
+    /// leaves the old instance's region grid first (see [`WorldInstance::transfer_out`]).
+    pub fn leave_other_instance(&self, obj: &WorldObject, new_instance: u32) {
+        let Some((old, _, _)) = obj.region() else {
+            return;
+        };
+        if old == new_instance {
+            return;
+        }
+        match self.worlds.get(&old).map(|w| w.clone()) {
+            Some(w) => w.transfer_out(obj),
+            // The old instance is gone (destroyed dungeon): only the region link remains.
+            None => obj.core().set_region(None),
+        }
+    }
+
+    /// `GetWorld(instanceId)`. A miss is counted ([`Self::missing_lookups`]) and logged once per
+    /// instance id, not on every call.
+    pub fn world(&self, id: u32) -> Option<Arc<WorldInstance>> {
+        let w = self.worlds.get(&id).map(|w| w.clone());
+        if w.is_none() {
+            let misses = {
+                let mut n = self.missing_lookups.entry(id).or_insert(0);
+                *n += 1;
+                *n
+            };
+            if misses == 1 {
+                tracing::warn!(
+                    "GetWorld: No such World Instance {id} (further lookups of it are counted, not logged)"
+                );
+            }
+        }
+        w
+    }
+
+    /// `_worlds.TryGetValue(id)`: the instance if it exists, without the `GetWorld` miss
+    /// accounting. For the periodic walks over a per-instance registry, which have to tell a
+    /// removed instance from a live one without counting every pass as a miss.
+    pub fn world_if_exists(&self, id: u32) -> Option<Arc<WorldInstance>> {
+        self.worlds.get(&id).map(|w| w.clone())
+    }
+
+    /// How often `GetWorld` was asked for the non-existing instance `id` since it last existed
+    /// (tests: nothing may keep asking for a destroyed instance).
+    pub fn missing_lookups(&self, id: u32) -> u64 {
+        self.missing_lookups.get(&id).map_or(0, |n| *n)
+    }
+
+    /// Every instance id `GetWorld` missed, with its miss count (tests / diagnostics).
+    pub fn all_missing_lookups(&self) -> Vec<(u32, u64)> {
+        let mut v: Vec<_> = self
+            .missing_lookups
+            .iter()
+            .map(|e| (*e.key(), *e.value()))
+            .collect();
+        v.sort_unstable();
+        v
+    }
+
+    pub fn worlds(&self) -> Vec<Arc<WorldInstance>> {
+        self.worlds.iter().map(|w| w.clone()).collect()
+    }
+
+    /// The instance an object is registered in (`obj.ParentWorld`, by its region or transform).
+    pub fn world_of(&self, obj: &WorldObject) -> Option<Arc<WorldInstance>> {
+        let inst = obj
+            .region()
+            .map(|(i, _, _)| i)
+            .unwrap_or_else(|| obj.transform().instance_id);
+        self.worlds.get(&inst).map(|w| w.clone())
+    }
+
+    /// `GetGameObject(objId)` across all instances.
+    pub fn object(&self, obj_id: u32) -> Option<WorldObject> {
+        self.worlds.iter().find_map(|w| w.object(obj_id))
+    }
+
+    /// `Character.UsedCharacterObjIds.TryGetValue`.
+    pub fn used_obj_id(&self, character_id: u32) -> Option<u32> {
+        self.used_character_obj_ids
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&character_id)
+            .copied()
+    }
+
+    /// `Character.UsedCharacterObjIds.TryAdd`.
+    pub fn remember_obj_id(&self, character_id: u32, obj_id: u32) {
+        self.used_character_obj_ids
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(character_id)
+            .or_insert(obj_id);
+    }
+
+    /// `TryAddCharacter`.
+    pub fn try_add_character(&self, p: &PlayerRef) -> bool {
+        match self.characters.entry(p.obj_id) {
+            dashmap::mapref::entry::Entry::Occupied(_) => false,
+            dashmap::mapref::entry::Entry::Vacant(v) => {
+                drop(v.insert(p.clone()));
+                self.by_character_id.insert(p.character_id, p.clone());
+                self.by_connection_id.insert(p.conn.id, p.clone());
+                let name_lower = p.data().unit.name.to_lowercase();
+                if !name_lower.is_empty() {
+                    self.by_name_lower.insert(name_lower, p.clone());
+                }
+                true
+            }
+        }
+    }
+
+    /// `TryRemoveCharacter`.
+    pub fn try_remove_character(&self, obj_id: u32) -> bool {
+        let Some((_, p)) = self.characters.remove(&obj_id) else {
+            return false;
+        };
+        self.by_character_id
+            .remove_if(&p.character_id, |_, cur| Arc::ptr_eq(cur, &p));
+        self.by_connection_id
+            .remove_if(&p.conn.id, |_, cur| Arc::ptr_eq(cur, &p));
+        let name_lower = p.data().unit.name.to_lowercase();
+        let removed_by_name = !name_lower.is_empty()
+            && self
+                .by_name_lower
+                .remove_if(&name_lower, |_, cur| Arc::ptr_eq(cur, &p))
+                .is_some();
+        // Only scan `by_name_lower` if the character was renamed while online and missed above.
+        if !removed_by_name {
+            self.by_name_lower.retain(|_, cur| !Arc::ptr_eq(cur, &p));
+        }
+        true
+    }
+
+    /// `GetCharacterByObjId`.
+    pub fn character_by_obj_id(&self, obj_id: u32) -> Option<PlayerRef> {
+        self.characters.get(&obj_id).map(|p| p.clone())
+    }
+
+    /// `GetCharacterById`.
+    pub fn character_by_id(&self, id: u32) -> Option<PlayerRef> {
+        self.by_character_id.get(&id).map(|p| p.clone())
+    }
+
+    /// `GetCharacter(name)` (case-insensitive, O(1) via secondary index with rename fallback).
+    pub fn character_by_name(&self, name: &str) -> Option<PlayerRef> {
+        let name_lower = name.to_lowercase();
+        if let Some(p) = self.by_name_lower.get(&name_lower).map(|p| p.clone()) {
+            if p.data().unit.name.to_lowercase() == name_lower {
+                return Some(p);
+            }
+            // Stale entry after an in-place rename: evict and fall through to linear heal.
+            self.by_name_lower
+                .remove_if(&name_lower, |_, cur| Arc::ptr_eq(cur, &p));
+        }
+        let found = self
+            .characters
+            .iter()
+            .find(|p| p.data().unit.name.to_lowercase() == name_lower)
+            .map(|p| p.clone());
+        if let Some(p) = &found {
+            self.by_name_lower.insert(name_lower, p.clone());
+        }
+        found
+    }
+
+    /// The active character of a game connection.
+    pub fn character_by_connection(&self, connection_id: u32) -> Option<PlayerRef> {
+        self.by_connection_id.get(&connection_id).map(|p| p.clone())
+    }
+
+    /// `GetAllCharacters`.
+    pub fn all_characters(&self) -> Vec<PlayerRef> {
+        self.characters.iter().map(|p| p.clone()).collect()
+    }
+
+    /// `GetWorldsByTemplate(templateId)`.
+    pub fn worlds_by_template(&self, template_id: u32) -> Vec<Arc<WorldInstance>> {
+        self.worlds
+            .iter()
+            .filter(|w| w.template.id == template_id)
+            .map(|w| w.clone())
+            .collect()
+    }
+
+    /// `GetAllNpcsFromWorld(worldInstanceId)`: empty for an unknown instance.
+    pub fn all_npcs_from_world(&self, world_instance_id: u32) -> Vec<NpcRef> {
+        self.worlds
+            .get(&world_instance_id)
+            .map_or_else(Vec::new, |w| w.all_npcs())
+    }
+
+    /// `GetAllDoodadsFromWorld(worldId)`: empty for an unknown instance.
+    pub fn all_doodads_from_world(&self, world_id: u32) -> Vec<DoodadRef> {
+        self.worlds
+            .get(&world_id)
+            .map_or_else(Vec::new, |w| w.all_doodads())
+    }
+
+    /// `GetAllSlavesFromWorld(worldId)`: empty for an unknown instance.
+    pub fn all_slaves_from_world(&self, world_id: u32) -> Vec<SlaveRef> {
+        self.worlds
+            .get(&world_id)
+            .map_or_else(Vec::new, |w| w.all_slaves())
+    }
+
+    /// `GetTargetOrSelf(character, targetName, out firstNonNameArgument)`: the online character
+    /// named `target_name` (and 1), else the character's current target when it is a player,
+    /// else `character` itself (both with 0). `None` is the C# `null` name.
+    pub fn target_or_self(
+        &self,
+        character: &PlayerRef,
+        target_name: Option<&str>,
+    ) -> (PlayerRef, i32) {
+        if let Some(name) = target_name.filter(|n| !n.trim().is_empty()) {
+            if let Some(player) = self.character_by_name(name) {
+                return (player, 1);
+            }
+        }
+        // `character.CurrentTarget is Character targetCharacter` (lock dropped before lookup).
+        let target = character.data().unit.current_target;
+        if target != 0 {
+            if let Some(t) = self.character_by_obj_id(target) {
+                return (t, 0);
+            }
+        }
+        (character.clone(), 0)
+    }
+
+    /// `BroadcastPacketToServer`.
+    pub fn broadcast_to_server(&self, packet: &dyn ServerPacket) {
+        let mut out = crate::net::connection::Fanout::new(packet);
+        for p in self.all_characters() {
+            out.send(&p.conn);
+        }
+    }
+
+    /// Sends `packet` to every online character whose current zone is `zone_key`.
+    ///
+    /// Rust only: the C# had no zone broadcast. The 1.2 `SCDoodadPhaseMsg` handler accepts a
+    /// zone-wide message without a local doodad (`is_msg_to_zone`, WP-UI1), so its recipients
+    /// cannot come from the doodad's viewer set. A zone key belongs to one world template
+    /// (`WorldTemplates::get_world_id_by_zone_key`), so filtering by `Transform.ZoneId` is the
+    /// same as filtering the doodad's world instance.
+    pub fn broadcast_to_zone(&self, zone_key: u32, packet: &dyn ServerPacket) {
+        if zone_key == 0 {
+            return;
+        }
+        let mut out = crate::net::connection::Fanout::new(packet);
+        for p in self.all_characters() {
+            if p.data().unit.transform.zone_id == zone_key {
+                out.send(&p.conn);
+            }
+        }
+    }
+}
+
+/// `GameObject.BroadcastPacket(packet, self)`: every player around `obj`, plus `obj` itself
+/// when `include_self` and it is a player (`Doodad.BroadcastPacket` never includes self).
+pub fn broadcast(
+    world: &WorldInstance,
+    obj: impl Into<WorldObject>,
+    packet: &dyn ServerPacket,
+    include_self: bool,
+) {
+    broadcast_with_subject(world, &obj.into(), None, packet, include_self);
+}
+
+/// Broadcasts around the anchor, also respecting the visibility of a second unit in the packet.
+pub(crate) fn broadcast_with_subject(
+    world: &WorldInstance,
+    anchor: &WorldObject,
+    subject: Option<&WorldObject>,
+    packet: &dyn ServerPacket,
+    include_self: bool,
+) {
+    let mut out = crate::net::connection::Fanout::new(packet);
+    world.for_each_around_in_regions(anchor, true, |obj| {
+        if let Some(p) = obj.as_player() {
+            if !visibility::hidden_from(anchor, p)
+                && !subject.is_some_and(|subject| visibility::hidden_from(subject, p))
+            {
+                out.send(&p.conn);
+            }
+        }
+    });
+    if let Some(p) = anchor.as_player().filter(|_| include_self) {
+        if !subject.is_some_and(|subject| visibility::hidden_from(subject, p)) {
+            out.send(&p.conn);
+        }
+    }
+}

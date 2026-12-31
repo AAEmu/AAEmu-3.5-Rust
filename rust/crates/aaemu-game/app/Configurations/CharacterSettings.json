@@ -1,0 +1,67 @@
+﻿{
+	"Characters": {
+		"MaxPerAccount": 6, // base slots; must equal the login server's Login:MaxCharactersPerAccount
+		"PreSelectPeriod": false // fallback for Login:PreSelectCharacterPeriod; the login's value is applied at registration
+	},
+	"Account": {
+		"DefaultPayment": "premium",
+		"AccessLevelDefault": 0,
+		"AccessLevelFirstAccount": 100, // first account on a loopback connection
+		"AccessLevelFirstCharacter": 100, // first character on a loopback connection
+		"DeleteReleaseName": true,
+		"DeleteTimings": [
+			{
+				"Delay": 1,
+				"Level": 0
+			},
+			{
+				"Delay": 5,
+				"Level": 2
+			},
+			{
+				"Delay": 30,
+				"Level": 5
+			},
+			{
+				"Delay": 240,
+				"Level": 10
+			},
+			{
+				"Delay": 1440,
+				"Level": 30
+			},
+			{
+				"Delay": 10080,
+				"Level": 40
+			}
+		]
+	},
+	"Credits": {
+		"DailyLogin": 0,
+		"Default": 0,
+		"TickAmount": 0,
+		"TickAmountPremium": 100,
+		"TickMinutes": 5
+	},
+	"Labor": {
+		"DailyLogin": 0,
+		"Default": 50,
+		"TickAmount": 5,
+		"TickAmountPremium": 10,
+		"TickMinutes": 5
+	},
+	"LaborOffline": {
+		"DailyLogin": 0, // unused
+		"Default": 0, // unused
+		"TickAmount": 0,
+		"TickAmountPremium": 5,
+		"TickMinutes": 5
+	},
+	"Loyalty": {
+		"DailyLogin": 5,
+		"Default": 0,
+		"HourlyAmount": 1, // EU 1.2: one Loyalty Token per full HourlyMinutes of play
+		"HourlyMinutes": 60, // per account, in-world only
+		"HourlyDailyMax": 3 // per account per UTC day
+	}
+}

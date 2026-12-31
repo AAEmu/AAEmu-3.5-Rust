@@ -1,0 +1,27 @@
+[package]
+name = "aaemu-commons"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+bytes.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+rand.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+pbkdf2.workspace = true
+sha1.workspace = true
+base64.workspace = true
+subtle.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+aes.workspace = true
+roxmltree.workspace = true
+sqlx.workspace = true
+md-5 = "0.10"

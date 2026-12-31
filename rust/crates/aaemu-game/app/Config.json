@@ -1,0 +1,51 @@
+{
+    "Id": 1,
+    "AdditionalesId": [],
+    "SecretKey": "test",
+    "Network": {
+        "Host": "*",
+        "Port": 1239,
+        "NumConnections": 10
+    },
+    "StreamNetwork": {
+        "Host": "*",
+        "Port": 1250
+    },
+    "WebApiNetwork": {
+        "Host": "127.0.0.1",
+        "Port": 1280,
+        "Enabled": true,
+        "ApiKey": null
+    },
+    "LoginNetwork": {
+        "Host": "%login_host%",
+        "Port": "%login_port%"
+    },
+    "Connections": {
+        "MySQLProvider": {
+            "Host": "%db_host%",
+            "Port": "%db_port%",
+            "User": "%db_user%",
+            "Password": "%db_password%",
+            "Database": "aaemu_game"
+        }
+    },
+    "CharacterNameRegex": "^[a-zA-Z0-9а-яА-Я]{1,18}$",
+    "CharacterNameUseAllowedChars": false,
+    "MaxConcurencyThreadPool": 8,
+    "HeightMapsEnable": true,
+    "DebugInfo": true,
+    "DebugInfoLevel": 100,
+	"DefaultLanguage" : "en_us",
+    "Events": {
+        "Halloween": {
+            "Enabled": true,
+            "Start": "",
+            "End": ""
+        },
+        "ScheduledEvents": {
+            "Enabled": false,
+            "Events": []
+        }
+    }
+}

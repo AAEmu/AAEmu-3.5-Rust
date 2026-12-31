@@ -1,0 +1,169 @@
+<Objects>
+ <Entity Name="LevelDesignShape3" Pos="1302.6729,1874.65,120.5494" EntityClass="AreaShape" EntityId="5448" EntityGuid="4ad9950cf8381404" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="1" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-9.2783203,-23.897949,9.1583939"/>
+    <Point Pos="13.427246,-91.973511,20.087334"/>
+    <Point Pos="55.816528,-117.32166,11.243279"/>
+    <Point Pos="114.78699,-101.11353,6.0379181"/>
+    <Point Pos="146.35364,-73.913208,-13.587845"/>
+    <Point Pos="156.30591,-63.505127,-22.372734"/>
+    <Point Pos="140.578,27.944092,-22.466476"/>
+    <Point Pos="105.7406,35.368286,-18.789757"/>
+    <Point Pos="83.396973,39.011719,-23.271896"/>
+    <Point Pos="62.807373,30.217896,-21.509018"/>
+    <Point Pos="10.921631,16.31311,0.8538208"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_anne_3" Pos="1206.121,2127.5625,120.35757" EntityClass="AreaShape" EntityId="5449" EntityGuid="4f5814ba4fc82c17" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="343" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-32.713257,-93.031006,14.377022"/>
+    <Point Pos="62.618896,-131.11243,25.602669"/>
+    <Point Pos="72.986084,-101.53955,15.333656"/>
+    <Point Pos="68.242065,-69.520752,14.16671"/>
+    <Point Pos="79.293823,-36.850098,11.658562"/>
+    <Point Pos="28.595825,12.70459,-9.7560883"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_jsw2u_2" Pos="1305,2111,108" EntityClass="AreaShape" EntityId="5450" EntityGuid="4f46644c321c3c22" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="70" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-71.930176,62.876953,-17.847633"/>
+    <Point Pos="-285.91797,56.730957,-18.6101"/>
+    <Point Pos="-348.31714,-37.836914,-11.890892"/>
+    <Point Pos="-387.27148,-200.14111,13.712257"/>
+    <Point Pos="-427.63763,-252.72302,10.017998"/>
+    <Point Pos="-486.04248,-353.75439,24.740631"/>
+    <Point Pos="-450.07574,-406.48743,29.714722"/>
+    <Point Pos="-430.55713,-436.31519,34.552338"/>
+    <Point Pos="-433.94604,-489.2699,32.392593"/>
+    <Point Pos="-425.23199,-587.77209,48.408401"/>
+    <Point Pos="-347.0376,-606.89539,70.427216"/>
+    <Point Pos="-274.50696,-618.67578,80.673126"/>
+    <Point Pos="-217.07239,-612.83923,69.813934"/>
+    <Point Pos="-177.80945,-680.31396,78.606598"/>
+    <Point Pos="-136.49878,-714.03577,74.909515"/>
+    <Point Pos="-22.103271,-740.6178,54.977295"/>
+    <Point Pos="108.84241,-782.84692,-14.577667"/>
+    <Point Pos="209.94336,-587.3335,-11.528824"/>
+    <Point Pos="154.07837,-189.54712,-15.82151"/>
+    <Point Pos="26.087402,-69.5448,-13.085846"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_anne_4" Pos="1204.9587,2126.4446,120.89127" EntityClass="AreaShape" EntityId="5451" EntityGuid="47d2a51eb2223128" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="342" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-32.713257,-93.031006,14.377022"/>
+    <Point Pos="62.618896,-131.11243,25.602669"/>
+    <Point Pos="72.986084,-101.53955,15.333656"/>
+    <Point Pos="68.242065,-69.520752,14.16671"/>
+    <Point Pos="79.293823,-36.850098,11.658562"/>
+    <Point Pos="28.595825,12.70459,-9.7560883"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_jsw2u_3" Pos="868.70154,1681.8125,140.67961" EntityClass="AreaShape" EntityId="5452" EntityGuid="48e31058eba11a3b" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="71" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="0.37060547,-83.690552,5.8551331"/>
+    <Point Pos="7.1051025,-151.40356,15.895493"/>
+    <Point Pos="88.670898,-254.83459,48.921005"/>
+    <Point Pos="0.59240723,-326.39404,27.648087"/>
+    <Point Pos="-98.546448,-354.16418,26.044266"/>
+    <Point Pos="-230.02582,-325.24463,0.11904907"/>
+    <Point Pos="-339.41315,-296.33618,5.6591034"/>
+    <Point Pos="-362.53394,-177.34961,0.026260376"/>
+    <Point Pos="-373.50131,13.858276,-18.201904"/>
+    <Point Pos="-132.05237,126.75745,5.3323822"/>
+    <Point Pos="-45.208862,53.401855,-5.7546082"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape4" Pos="471.263,1044.4384,116.82172" EntityClass="AreaShape" EntityId="5453" EntityGuid="419a22806a38977f" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="2" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-27.144897,-1.3942871,1.2345352"/>
+    <Point Pos="-38.237427,-8.3071289,0.98949432"/>
+    <Point Pos="-55.537292,-39.499451,1.2393112"/>
+    <Point Pos="-52.885315,-57.217346,0.65291595"/>
+    <Point Pos="14.037262,-100.78699,-0.81154633"/>
+    <Point Pos="23.992645,-101.96008,-0.45908356"/>
+    <Point Pos="28.238922,-90.716187,0.47999573"/>
+    <Point Pos="33.329651,-55.499817,2.0022812"/>
+    <Point Pos="45.392273,-5.7418213,-0.45598602"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_jsw2u_4" Pos="789.95837,1793.5914,145.87445" EntityClass="AreaShape" EntityId="5454" EntityGuid="4f71530c743a5b98" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="72" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="49.470398,20.299683,-19.156227"/>
+    <Point Pos="122.93243,124.38867,-25.578484"/>
+    <Point Pos="119.32501,220.27808,-27.893532"/>
+    <Point Pos="88.098999,265.60461,-48.174171"/>
+    <Point Pos="-172.48865,190.35132,-47.962524"/>
+    <Point Pos="-392.42914,108.58252,-49.421951"/>
+    <Point Pos="-616.94873,118.23352,-48.847588"/>
+    <Point Pos="-670.62585,83.921143,-37.107979"/>
+    <Point Pos="-684.27954,6.5532227,-29.099602"/>
+    <Point Pos="-593.45972,-84.4198,-22.917961"/>
+    <Point Pos="-438.40103,-79.609497,-10.734467"/>
+    <Point Pos="-196.27258,-26.421875,-12.178802"/>
+    <Point Pos="-59.135132,36.518188,-4.1718292"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_jsw2u_5" Pos="514.51373,1359.036,130.93924" EntityClass="AreaShape" EntityId="5455" EntityGuid="407563fc7f9304a4" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="73" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-263.85138,-2.6022949,-6.1035156e-005"/>
+    <Point Pos="-463.01306,-102.20203,-6.1035156e-005"/>
+    <Point Pos="-459.72131,-390.32263,0"/>
+    <Point Pos="-305.76929,-380.32294,-6.1035156e-005"/>
+    <Point Pos="-131.66046,-382.4165,-6.1035156e-005"/>
+    <Point Pos="-106.01404,-454.47412,-6.1035156e-005"/>
+    <Point Pos="43.592285,-474.44574,0"/>
+    <Point Pos="213.23901,-489.44421,-6.1035156e-005"/>
+    <Point Pos="357.17084,-304.92017,-6.1035156e-005"/>
+    <Point Pos="371.34143,-169.04858,-6.1035156e-005"/>
+    <Point Pos="341.85156,-54.956909,-6.1035156e-005"/>
+    <Point Pos="156.88379,-59.301758,-6.1035156e-005"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_179_moang_9" Pos="615.60803,1019.8054,122.23709" EntityClass="AreaShape" EntityId="5456" EntityGuid="4f63d7d9ae5ae6af" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="362" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.11175537,-61.293274,-0.27477264"/>
+    <Point Pos="1.6697388,-119.7511,2.9296036"/>
+    <Point Pos="70.21814,-119.41937,1.1751022"/>
+    <Point Pos="152.05438,-119.61871,4.2499542"/>
+    <Point Pos="151.09827,-48.832825,5.1259003"/>
+    <Point Pos="151.64014,0.42016602,2.38134"/>
+    <Point Pos="48.826599,0.34643555,-1.3427277"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

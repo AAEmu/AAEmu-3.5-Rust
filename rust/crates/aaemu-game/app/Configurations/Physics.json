@@ -1,0 +1,19 @@
+{
+    "Physics": {
+        "Enable": true,
+        "Geometry": "Full",
+        "VisAreas": true,
+        "Voxels": true,
+        "ObjectVegetation": true,
+        "LoadRadiusCells": 1,
+        "LoadOnQuery": true,
+        "UnloadAfterSeconds": 600,
+        "SyncPeriodMs": 1000,
+        "DoodadColliders": true,
+        "PreloadAllCells": false,
+        "MovementVerifyEnable": false,
+        "FallDamageZoneCap": true,
+        "FallDamageEnforceServerEstimate": false,
+        "CryPhysicsShips": true
+    }
+}

@@ -1,0 +1,187 @@
+//! `Models/Game/Units/Slave` (vehicles / ships / siege): identity and the state the visibility
+//! packets read. Templates, spawning, physics, ship control and persistence belong to the
+//! slave subsystem.
+
+use crate::impl_unit_data;
+use crate::models::item::Item;
+use crate::models::npc::UNIT_EQUIPMENT_SLOTS;
+use crate::models::unit::{unit_type_flag, BaseUnitType, ModelPostureType, UnitBase};
+
+/// `Slave`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Slave {
+    pub unit: UnitBase,
+    /// `Id` (BaseUnit.Id: the slaves table id).
+    pub id: u32,
+    /// `Summoner?.Id ?? 0` (character id).
+    pub summoner_id: u32,
+    /// `Summoner?.ObjId ?? 0`.
+    pub summoner_obj_id: u32,
+    /// `Summoner?.Name ?? ""`.
+    pub summoner_name: String,
+    /// `OwnerType`.
+    pub owner_type: BaseUnitType,
+    /// `AttachPointId` (-1 = not attached to its owner).
+    pub attach_point_id: i8,
+    /// `OwnerObjId` (the unit this slave is attached to).
+    pub owner_obj_id: u32,
+    /// `BondingObjId`.
+    pub bonding_obj_id: u32,
+    /// `AttachedCharacters` (attach point -> character obj id), in insertion order.
+    pub attached_characters: Vec<(u8, u32)>,
+    /// `AttachedDoodads` / `AttachedSlaves` (obj ids; the objects are transform children).
+    pub attached_doodads: Vec<u32>,
+    pub attached_slaves: Vec<u32>,
+    /// `Equipment` (28 slots).
+    pub equipment: Vec<Option<Item>>,
+    /// `SpawnTime` (unix ms).
+    pub spawn_time_ms: i64,
+    /// `SummoningItem?.Id ?? 0`.
+    pub summoning_item_id: u64,
+    /// `Spawner` (the vehicles subsystem's slave spawner id, 0 = none).
+    pub spawner_id: u32,
+    /// `Spawner?.DespawnTime` (`None` = no spawner).
+    pub spawner_despawn_time: Option<i32>,
+    /// `ThrottleRequest` / `SteeringRequest` (`ShipRequestMoveType`, read by the physics).
+    pub throttle_request: i8,
+    pub steering_request: i8,
+    /// `Throttle` / `Steering` (physics output).
+    pub throttle: i8,
+    pub steering: i8,
+    /// Newest `CSTurretState` aim, in radians in the slave model's frame (the frame the 1.2
+    /// client's model aim uses; relayed unchanged in posture type 8). Late viewers read it in
+    /// `SCUnitState`.
+    pub turret_pitch: f32,
+    pub turret_yaw: f32,
+    /// The aim the players around last received (an unchanged aim is never relayed again).
+    pub turret_relayed_pitch: f32,
+    pub turret_relayed_yaw: f32,
+    /// Unix ms of the last relayed turret aim (the server-side 150 ms throttle).
+    pub turret_last_update_ms: i64,
+    /// A newer stored aim waits for the throttle window to end; the 1 s slave tick
+    /// ([`regen_tick`], `systems::vehicles::slaves`) relays it.
+    ///
+    /// [`regen_tick`]: crate::systems::vehicles::slaves::regen_tick
+    pub turret_relay_pending: bool,
+    /// The character whose pending aim the slave tick will relay (never echoed back).
+    pub turret_pending_sender_obj_id: u32,
+    /// `Slave.HideSpawnEffect` (`SCUnitStatePacket(slave, hideSpawnEffect)`): the 0x800
+    /// flag is omitted for a slave spawned through `CSSpawnSlave`.
+    pub hide_spawn_effect: bool,
+    /// `HarpoonRope` (`ShipHarpoonRopeState`).
+    pub harpoon_rope: ShipHarpoonRopeState,
+    /// `LeaveTask` / `CancelTokenSource` (generation of the pending despawn task, 0 = none).
+    pub leave_task: u64,
+    /// Monotonic revision incremented whenever the hull is explicitly relocated (e.g. Rider's
+    /// Escape) so older queued physics movement ticks cannot snap the hull back.
+    pub hull_position_revision: u64,
+    /// Unix ms when the summoner last lost visibility of this hull (`None` while visible to the
+    /// summoner). Used by `CSDestroySlavePacket` to enforce r208022's 300-second absence rule
+    /// (`#144`).
+    pub owner_visibility_lost_at_ms: Option<i64>,
+    /// Last accepted land-vehicle linear velocity in m/s (`#159` `NotOnMovingPhysicalVehicle`).
+    pub vehicle_velocity: [f32; 3],
+    /// Pre-escape world position recorded by Rider's Escape (`#359`) so stale client
+    /// `VehicleMove` frames from the old location are dropped until a post-escape frame arrives.
+    pub driver_escape_departure: Option<[f32; 3]>,
+}
+
+/// `ShipHarpoonRopeState`.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct ShipHarpoonRopeState {
+    pub is_engaged: bool,
+    /// `HookWorld` (world hook when `hook_basis_obj_id` is 0).
+    pub hook_world: [f32; 3],
+    pub hook_basis_obj_id: u32,
+    pub hook_local_in_basis: [f32; 3],
+    pub rope_length: f32,
+    pub last_teared: bool,
+    pub last_cutout: bool,
+    pub max_launch_range: f32,
+    pub hook_attached_to_terrain: bool,
+    /// `ControllerExpireAtUtc` (unix ms).
+    pub controller_expire_at_ms: Option<i64>,
+}
+
+impl ShipHarpoonRopeState {
+    /// `Clear()`.
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+}
+
+impl Slave {
+    pub fn new(id: u32, template_id: u32) -> Self {
+        Self {
+            unit: UnitBase {
+                template_id,
+                // `HpTriggerPointsPercent` (constructor)
+                hp_trigger_points_percent: vec![0, 25, 50, 75, 100],
+                ..UnitBase::default()
+            },
+            id,
+            summoner_id: 0,
+            summoner_obj_id: 0,
+            summoner_name: String::new(),
+            owner_type: BaseUnitType::Character,
+            attach_point_id: -1,
+            owner_obj_id: 0,
+            bonding_obj_id: 0,
+            attached_characters: Vec::new(),
+            attached_doodads: Vec::new(),
+            attached_slaves: Vec::new(),
+            equipment: vec![None; UNIT_EQUIPMENT_SLOTS],
+            spawn_time_ms: 0,
+            summoning_item_id: 0,
+            spawner_id: 0,
+            spawner_despawn_time: None,
+            throttle_request: 0,
+            steering_request: 0,
+            throttle: 0,
+            steering: 0,
+            turret_pitch: 0.0,
+            turret_yaw: 0.0,
+            turret_relayed_pitch: 0.0,
+            turret_relayed_yaw: 0.0,
+            turret_last_update_ms: 0,
+            turret_relay_pending: false,
+            turret_pending_sender_obj_id: 0,
+            hide_spawn_effect: false,
+            harpoon_rope: ShipHarpoonRopeState::default(),
+            leave_task: 0,
+            hull_position_revision: 0,
+            owner_visibility_lost_at_ms: None,
+            vehicle_velocity: [0.0; 3],
+            driver_escape_departure: None,
+        }
+    }
+
+    /// Record whether `viewer_char_id` (if it is the summoner) currently sees this vehicle.
+    pub fn record_owner_visibility(&mut self, viewer_char_id: u32, visible: bool, now_ms: i64) {
+        if self.summoner_id == 0 || self.summoner_id != viewer_char_id {
+            return;
+        }
+        if visible {
+            self.owner_visibility_lost_at_ms = None;
+        } else if self.owner_visibility_lost_at_ms.is_none() {
+            self.owner_visibility_lost_at_ms = Some(now_ms);
+        }
+    }
+
+    /// True once the summoner has been out of visibility for at least 300 seconds (`#144`).
+    pub fn has_expired_owner_visibility(&self, now_ms: i64) -> bool {
+        self.owner_visibility_lost_at_ms
+            .is_some_and(|lost_at| now_ms.saturating_sub(lost_at) >= 300_000)
+    }
+
+    /// `AttachedCharacters.ContainsKey(point)`.
+    pub fn has_attached_at(&self, point: u8) -> bool {
+        self.attached_characters.iter().any(|(p, _)| *p == point)
+    }
+}
+
+impl_unit_data!(Slave, BaseUnitType::Slave, unit_type_flag::SLAVE, {
+    fn model_posture_type(&self) -> ModelPostureType {
+        ModelPostureType::TurretState
+    }
+});

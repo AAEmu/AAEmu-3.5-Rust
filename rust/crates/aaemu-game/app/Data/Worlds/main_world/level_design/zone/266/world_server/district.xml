@@ -1,0 +1,29 @@
+<Objects>
+ <Entity Name="LevelDesignShape_266_wish1_1" Pos="1494.9199,707.4679,29.650681" EntityClass="AreaShape" EntityId="6288" EntityGuid="4a0f2cdea17efd57" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="384" value2="0" flags="0" Height="100">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-36.667847,-146.49268,-1"/>
+    <Point Pos="-126.10095,-245.66791,6.5762863"/>
+    <Point Pos="-270.68286,-174.22644,7.2466583"/>
+    <Point Pos="-347.23242,-47.871887,6.2551727"/>
+    <Point Pos="-279.3446,87.456543,3.8962021"/>
+    <Point Pos="-119.94958,112.18896,0"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_266_wish1_5" Pos="2897.9104,3014.7205,84.097931" EntityClass="AreaShape" EntityId="6289" EntityGuid="47e9e72615f5e3c2" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="385" value2="0" flags="0" Height="100">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-2701.7148,-13.443115,-0.31189728"/>
+    <Point Pos="-2720.7178,-2837.2842,3.0839767"/>
+    <Point Pos="-27.45874,-2839.2646,8.7475281"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

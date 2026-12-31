@@ -1,0 +1,3 @@
+<Objects>
+ <Object Type="LevelDesignAreaSphere" Layer="Main" Id="{9CF5CE59-3FF4-42AA-8E7B-A9FF9719150D}" Name="spawn_" Pos="433.39163,300.16629,153" Rotate="0.70710683,0,0,-0.70710677" ColorRGB="16711680" MatLayersMask="0" AreaId="-1" FadeInZone="0" Radius="3" Priority="0" Filled="0" Value1="0" Value2="0" Value3="0" GroupId="10" EntityClass="AreaSphere"/>
+</Objects>

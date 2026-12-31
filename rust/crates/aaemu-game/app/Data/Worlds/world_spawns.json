@@ -1,0 +1,366 @@
+[
+    // Arrival coordinates for instanced worlds and their zones, derived from the 3.5 client
+    // level_design/zone/<key>/world_server/spawn_point.g (or return_point.g for the Heart
+    // entrance), shifted by the zone's origin cell from world.xml. A missing entry makes
+    // dungeon::queue_player refuse every entrance with NO_SERVER_INSTANCE_RESOURCE (253).
+    { // from arche_mall_world/zone/260/spawn_point.g (spawn_)
+        "Name": "arche_mall",
+        "SpawnPosition": {
+            "ZoneId": 260,
+            "X": 3680.518,
+            "Y": 4572.221,
+            "Z": 156.0,
+            "Yaw": 200.0
+        }
+    },
+    { // template spawn alias for arche_mall_world (arche_mall)
+        "Name": "arche_mall_world",
+        "SpawnPosition": {
+            "ZoneId": 260,
+            "X": 3680.518,
+            "Y": 4572.221,
+            "Z": 156.0,
+            "Yaw": 200.0
+        }
+    },
+    { // from instance_battle_field/zone/313/spawn_point.g (spawn_)
+        "Name": "instance_battle_field",
+        "SpawnPosition": {
+            "ZoneId": 313,
+            "X": 1217.78,
+            "Y": 1226.16,
+            "Z": 224.347,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_burntcastle_armory/zone/236/spawn_point.g (spawn_)
+        "Name": "instance_burntcastle_armory",
+        "SpawnPosition": {
+            "ZoneId": 236,
+            "X": 170.6,
+            "Y": 98.7,
+            "Z": 20.5,
+            "Yaw": -84.4
+        }
+    },
+    { // from instance_burntcastle_armory_hard/zone/316/spawn_point.g (spawn_)
+        "Name": "instance_burntcastle_armory_hard",
+        "SpawnPosition": {
+            "ZoneId": 316,
+            "X": 170.0,
+            "Y": 99.0,
+            "Z": 21.0,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_cradle_of_destruction/zone/264/spawn_point.g (spawn_)
+        "Name": "instance_cradle_of_destruction",
+        "SpawnPosition": {
+            "ZoneId": 264,
+            "X": 898.942,
+            "Y": 837.212,
+            "Z": 194.87,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_cradle_of_destruction_hard/zone/320/spawn_point.g (spawn_)
+        "Name": "instance_cradle_of_destruction_hard",
+        "SpawnPosition": {
+            "ZoneId": 320,
+            "X": 900.778,
+            "Y": 838.001,
+            "Z": 193.592,
+            "Yaw": 93.0
+        }
+    },
+    { // from instance_cuttingwind_deadmine/zone/262/spawn_point.g (spawn_)
+        "Name": "instance_cuttingwind_deadmine",
+        "SpawnPosition": {
+            "ZoneId": 262,
+            "X": 778.111,
+            "Y": 325.837,
+            "Z": 247.744,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_cuttingwind_deadmine_hard/zone/318/spawn_point.g (spawn_)
+        "Name": "instance_cuttingwind_deadmine_hard",
+        "SpawnPosition": {
+            "ZoneId": 318,
+            "X": 778.111,
+            "Y": 325.837,
+            "Z": 247.744,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_feast_garden/zone/321/spawn_point.g (spawn_)
+        "Name": "instance_feast_garden",
+        "SpawnPosition": {
+            "ZoneId": 321,
+            "X": 1031.3,
+            "Y": 1008.86,
+            "Z": 386.3,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_hadir_farm/zone/241/spawn_point.g (spawn_)
+        "Name": "instance_hadir_farm",
+        "SpawnPosition": {
+            "ZoneId": 241,
+            "X": 575.28,
+            "Y": 482.01,
+            "Z": 136.755,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_hadir_farm_hard/zone/317/spawn_point.g (spawn_)
+        "Name": "instance_hadir_farm_hard",
+        "SpawnPosition": {
+            "ZoneId": 317,
+            "X": 574.492,
+            "Y": 484.568,
+            "Z": 136.747,
+            "Yaw": 60.0
+        }
+    },
+    { // from instance_howling_abyss/zone/265/spawn_point.g (spawn_)
+        "Name": "instance_howling_abyss",
+        "SpawnPosition": {
+            "ZoneId": 265,
+            "X": 693.7,
+            "Y": 727.3,
+            "Z": 185.4,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_howling_abyss_2/zone/280/spawn_point.g (spawn_)
+        "Name": "instance_howling_abyss_2",
+        "SpawnPosition": {
+            "ZoneId": 280,
+            "X": 693.7,
+            "Y": 727.3,
+            "Z": 185.4,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_immortal_isle/zone/285/spawn_point.g (spawn_)
+        "Name": "instance_immortal_isle",
+        "SpawnPosition": {
+            "ZoneId": 285,
+            "X": 1712.18,
+            "Y": 1324.28,
+            "Z": 167.018,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_immortal_isle_easy/zone/290/spawn_point.g (spawn_)
+        "Name": "instance_immortal_isle_easy",
+        "SpawnPosition": {
+            "ZoneId": 290,
+            "X": 1712.18,
+            "Y": 1324.28,
+            "Z": 167.018,
+            "Yaw": 0.0
+        }
+    },
+    { // template spawn alias for instance_library (instance_library_1)
+        "Name": "instance_library",
+        "SpawnPosition": {
+            "ZoneId": 296,
+            "X": 626.14,
+            "Y": 641.982,
+            "Z": 133.303,
+            "Yaw": -86.0
+        }
+    },
+    { // from instance_library/zone/296/spawn_point.g (spawn_)
+        "Name": "instance_library_1",
+        "SpawnPosition": {
+            "ZoneId": 296,
+            "X": 626.14,
+            "Y": 641.982,
+            "Z": 133.303,
+            "Yaw": -86.0
+        }
+    },
+    { // from instance_library/zone/297/spawn_point.g (spawn_)
+        "Name": "instance_library_2",
+        "SpawnPosition": {
+            "ZoneId": 297,
+            "X": 510.981,
+            "Y": 2548.038,
+            "Z": 128.265,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_library/zone/298/spawn_point.g ()
+        "Name": "instance_library_3",
+        "SpawnPosition": {
+            "ZoneId": 298,
+            "X": 518.036,
+            "Y": 4607.668,
+            "Z": 255.661,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_library/zone/303/spawn_point.g (spawn_)
+        "Name": "instance_library_boss_1",
+        "SpawnPosition": {
+            "ZoneId": 303,
+            "X": 2498.277,
+            "Y": 187.427,
+            "Z": 130.548,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_library/zone/304/spawn_point.g (spawn_)
+        "Name": "instance_library_boss_2",
+        "SpawnPosition": {
+            "ZoneId": 304,
+            "X": 2860.5,
+            "Y": 1645.7,
+            "Z": 136.9,
+            "Yaw": 90.0
+        }
+    },
+    { // from instance_library/zone/305/spawn_point.g ()
+        "Name": "instance_library_boss_3",
+        "SpawnPosition": {
+            "ZoneId": 305,
+            "X": 2624.0,
+            "Y": 2421.749,
+            "Z": 129.0,
+            "Yaw": 0.0
+        }
+    },
+    { // from instance_library/zone/315/return_point.g (ReturnPoint_portal_heart_of_eanad)
+        "Name": "instance_library_heart",
+        "SpawnPosition": {
+            "ZoneId": 315,
+            "X": 4629.704,
+            "Y": 587.176,
+            "Z": 389.741,
+            "Yaw": 180.0
+        }
+    },
+    { // from instance_library/zone/306/spawn_point.g ()
+        "Name": "instance_library_tower_defense",
+        "SpawnPosition": {
+            "ZoneId": 306,
+            "X": 3697.65,
+            "Y": 630.937,
+            "Z": 211.288,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_nachashgar/zone/278/spawn_point.g (spawn_)
+        "Name": "instance_nachashgar",
+        "SpawnPosition": {
+            "ZoneId": 278,
+            "X": 344.3,
+            "Y": 379.8,
+            "Z": 152.0,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_nachashgar_easy/zone/292/spawn_point.g (spawn_)
+        "Name": "instance_nachashgar_easy",
+        "SpawnPosition": {
+            "ZoneId": 292,
+            "X": 344.3,
+            "Y": 379.8,
+            "Z": 152.0,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_prologue/zone/300/spawn_point.g (spawn_)
+        "Name": "instance_prologue",
+        "SpawnPosition": {
+            "ZoneId": 300,
+            "X": 111.733,
+            "Y": 543.433,
+            "Z": 103.816,
+            "Yaw": 117.0
+        }
+    },
+    { // from instance_prologue_izuna/zone/327/spawn_point.g (server_spawn)
+        "Name": "instance_prologue_izuna",
+        "SpawnPosition": {
+            "ZoneId": 327,
+            "X": 1077.0,
+            "Y": 1230.0,
+            "Z": 164.3,
+            "Yaw": 33.0
+        }
+    },
+    { // from instance_sal_temple/zone/240/spawn_point.g (spawn_)
+        "Name": "instance_sal_temple",
+        "SpawnPosition": {
+            "ZoneId": 240,
+            "X": 431.406,
+            "Y": 300.08,
+            "Z": 154.036,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_sal_temple_hard/zone/319/spawn_point.g (spawn_)
+        "Name": "instance_sal_temple_hard",
+        "SpawnPosition": {
+            "ZoneId": 319,
+            "X": 433.392,
+            "Y": 300.166,
+            "Z": 153.0,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_training_camp/zone/198/spawn_point.g (server_spawn)
+        "Name": "instance_training_camp",
+        "SpawnPosition": {
+            "ZoneId": 198,
+            "X": 431.406,
+            "Y": 300.08,
+            "Z": 154.036,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_training_camp_1on1/zone/302/spawn_point.g (server_spawn)
+        "Name": "instance_training_camp_1on1",
+        "SpawnPosition": {
+            "ZoneId": 302,
+            "X": 431.406,
+            "Y": 300.08,
+            "Z": 154.036,
+            "Yaw": -90.0
+        }
+    },
+    { // from instance_prologue/zone/348/spawn_point.g (spawn_)
+        "Name": "promotion",
+        "SpawnPosition": {
+            "ZoneId": 348,
+            "X": 111.733,
+            "Y": 1567.433,
+            "Z": 103.816,
+            "Yaw": 117.0
+        }
+    },
+    { // from racing_test_world/zone/291/spawn_point.g (spawn_)
+        "Name": "racing_test",
+        "SpawnPosition": {
+            "ZoneId": 291,
+            "X": 3655.01,
+            "Y": 4610.03,
+            "Z": 155.782,
+            "Yaw": -145.0
+        }
+    },
+    { // template spawn alias for racing_test_world (racing_test)
+        "Name": "racing_test_world",
+        "SpawnPosition": {
+            "ZoneId": 291,
+            "X": 3655.01,
+            "Y": 4610.03,
+            "Z": 155.782,
+            "Yaw": -145.0
+        }
+    }
+]

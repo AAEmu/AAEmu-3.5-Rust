@@ -1,0 +1,201 @@
+//! Behaviour the economy needs from other subsystems (and the events it raises for them). Each
+//! trait is installed by its owning subsystem in its `System::start`:
+//!
+//! ```text
+//! server.systems.economy.hooks.quests.install(Arc::new(MyQuestHooks));
+//! ```
+//!
+//! Every method defaults to the "not ported yet" behaviour (no-op / permissive / `None`), so the
+//! economy works stand-alone. All hooks are called without any item container or character
+//! lock held.
+
+use crate::models::item::Item;
+use crate::server::GameServer;
+use crate::systems::HookSlot;
+use crate::world::{NpcRef, PlayerRef, WorldObject};
+
+/// Quest events (`systems::quests`): `Inventory.OnAcquiredItem` / `OnConsumedItem` /
+/// `OnItemManuallyDestroyed`, `Character.ItemUse` (`Events.OnItemUse`).
+pub trait QuestItemHooks: Send + Sync {
+    /// `QuestManager.DoItemsAcquiredEvents(owner, templateId, count)`.
+    fn on_items_acquired(
+        &self,
+        _server: &GameServer,
+        _player: &PlayerRef,
+        _template_id: u32,
+        _count: i32,
+    ) {
+    }
+
+    /// `QuestManager.DoItemsConsumedEvents(owner, templateId, count)`.
+    fn on_items_consumed(
+        &self,
+        _server: &GameServer,
+        _player: &PlayerRef,
+        _template_id: u32,
+        _count: i32,
+    ) {
+    }
+
+    /// `Inventory.OnItemManuallyDestroyed` -> `Owner.Quests.OnQuestItemManuallyDestroyed(item)`
+    /// for items whose template has a `LootQuestId` the player has.
+    fn on_quest_item_manually_destroyed(
+        &self,
+        _server: &GameServer,
+        _player: &PlayerRef,
+        _item: &Item,
+        _loot_quest_id: u32,
+    ) {
+    }
+
+    /// `Character.ItemUse(item)` -> `Events.OnItemUse(templateId)`.
+    fn on_item_use(&self, _server: &GameServer, _player: &PlayerRef, _template_id: u32) {}
+}
+
+/// Gear / stat behaviour (`systems::skills`).
+pub trait GearHooks: Send + Sync {
+    /// `Unit.UpdateGearBonuses(equipped, unequipped)` (item buffs, set bonuses, stat caches).
+    fn update_gear_bonuses(
+        &self,
+        _server: &GameServer,
+        _unit: &WorldObject,
+        _equipped: Option<&Item>,
+        _unequipped: Option<&Item>,
+    ) {
+    }
+
+    /// `Unit.RebuildGearBonuses()`: recompute the gear unit modifiers only (without re-applying
+    /// equip effects, weapon wield / armor grade / set buffs). Default: a full gear update.
+    fn rebuild_gear_bonuses(&self, server: &GameServer, unit: &WorldObject) {
+        self.update_gear_bonuses(server, unit, None, None);
+    }
+}
+
+/// Character progression (whoever ports `Character.AddExp`, probably `systems::quests`).
+pub trait ProgressionHooks: Send + Sync {
+    /// `Character.AddExp(exp, shouldAddAbilityExp)`.
+    fn add_exp(
+        &self,
+        _server: &GameServer,
+        _player: &PlayerRef,
+        _exp: i32,
+        _should_add_ability_exp: bool,
+    ) {
+    }
+}
+
+/// The NPC template facts the shops / repair / auction / mail checks read
+/// (`npc.Template.Merchant`, `MerchantPackId`, `Blacksmith`, `Auctioneer`, ...).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NpcShopInfo {
+    pub merchant: bool,
+    /// Every `merchants` row of the NPC; the 1.2 client unions all of its packs.
+    pub merchant_pack_ids: Vec<u32>,
+    pub blacksmith: bool,
+    pub auctioneer: bool,
+    pub banker: bool,
+    pub specialty: bool,
+    pub stabler: bool,
+    pub priest: bool,
+    /// `npc_templates.repairman`: the NPC repairs destroyed slave summon items
+    /// (`CSRepairSlaveItemsPacket`; the client's `IsRepairmanNpc` reads this flag).
+    pub repairman: bool,
+}
+
+/// NPC data (`systems::npcs`: `NpcTemplate`, `NpcManager.GetGoods`).
+pub trait NpcEconomyHooks: Send + Sync {
+    /// The shop flags of `npc`'s template (`None` = unknown template).
+    fn shop_info(&self, _server: &GameServer, _npc: &NpcRef) -> Option<NpcShopInfo> {
+        None
+    }
+
+    /// Whether any of the NPC's catalogs offers this item at the grade sent by the 1.2
+    /// client. `buyer` and `npc` are the interacting player and, for an NPC shop, that NPC;
+    /// a pack can additionally depend on the buyer's siege participation (packs 224/225).
+    fn merchant_sells(
+        &self,
+        _server: &GameServer,
+        _buyer: &PlayerRef,
+        _npc: Option<&NpcRef>,
+        _pack_ids: &[u32],
+        _item_id: u32,
+        _grade: u8,
+    ) -> bool {
+        false
+    }
+
+    /// Currency-validated merchant pack check (`#172`: validates `merchant_packs.kind_id`).
+    #[allow(clippy::too_many_arguments)]
+    fn merchant_sells_with_currency(
+        &self,
+        server: &GameServer,
+        buyer: &PlayerRef,
+        npc: Option<&NpcRef>,
+        pack_ids: &[u32],
+        item_id: u32,
+        grade: u8,
+        _currency: u8,
+    ) -> bool {
+        self.merchant_sells(server, buyer, npc, pack_ids, item_id, grade)
+    }
+
+    /// `npc.Template.SpecialtyCoinId` (trade pack payout currency; 0 = gold).
+    fn specialty_coin_id(&self, _server: &GameServer, _npc: &NpcRef) -> u32 {
+        0
+    }
+
+    /// `NpcManager.GetMerchantPriceRatio(npc.TemplateId)` (`CSBuyItemsPacket` money price).
+    fn merchant_price_ratio(&self, _server: &GameServer, _npc: &NpcRef) -> f32 {
+        1.0
+    }
+
+    /// The rest of `CSBuyCoinItemPacket` after the doodad lookup: `DoodadManager.GetFunc(id)`,
+    /// `GetFuncTemplate(func.FuncId, func.FuncType)`, `funcTemplate.Use(character, doodad, 0)`.
+    fn buy_coin_item(
+        &self,
+        _server: &GameServer,
+        _player: &PlayerRef,
+        doodad: &crate::world::DoodadRef,
+        id: u32,
+    ) {
+        tracing::warn!(
+            "BuyCoinItem, no doodadFunc for objId: {}, id: {id}",
+            doodad.obj_id
+        );
+    }
+}
+
+/// Slave / mate items (`SlaveManager` / `MateManager`, owned by whoever ports them).
+pub trait SummonItemHooks: Send + Sync {
+    /// `SummonSlave.CanDestroy()` (refuses while the slave of the item is summoned; sends
+    /// `SlaveSpawnItemLocked`). `true` = may be destroyed.
+    fn can_destroy_summon_slave(&self, _server: &GameServer, _item: &Item) -> bool {
+        true
+    }
+
+    /// `SummonSlave.OnManuallyDestroyingItem` (`SlaveManager.OnDeleteSlaveItem`).
+    fn on_slave_item_destroyed(&self, _server: &GameServer, _item: &Item) {}
+
+    /// `MateEquipmentContainer.OnEnter/LeaveContainer` (`SCMateEquipmentChangedPacket` +
+    /// `SCUnitEquipmentsChanged` of the mate): `entered` = `Some(slot)` on enter.
+    fn on_mate_equipment_changed(
+        &self,
+        _server: &GameServer,
+        _owner: &PlayerRef,
+        _mate_id: u32,
+        _item: &Item,
+        _slot: u8,
+        _entered: bool,
+    ) {
+    }
+}
+
+/// The economy's hook slots (`server.systems.economy.hooks`).
+#[derive(Debug, Default)]
+pub struct EconomyHooks {
+    pub quests: HookSlot<dyn QuestItemHooks>,
+    pub gear: HookSlot<dyn GearHooks>,
+    pub progression: HookSlot<dyn ProgressionHooks>,
+    pub npcs: HookSlot<dyn NpcEconomyHooks>,
+    pub summons: HookSlot<dyn SummonItemHooks>,
+}

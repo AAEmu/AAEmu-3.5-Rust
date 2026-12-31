@@ -1,0 +1,23 @@
+<Objects>
+ <Entity Name="LevelDesignShape_213_wish1_1" Pos="2174.8577,515.27203,70.740677" EntityClass="AreaShape" EntityId="4990" EntityGuid="4255ad72ee1b1e51" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="383" value2="0" flags="0" Height="200">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-1278.0405,0.71539307,-38.0588"/>
+    <Point Pos="-1277.7833,4794.8843,-18.39216"/>
+    <Point Pos="-450.48718,4793.8042,-14.436663"/>
+    <Point Pos="-449.70593,4732.0737,19.026733"/>
+    <Point Pos="-388.08459,4730.7305,9.9666061"/>
+    <Point Pos="-385.4386,4478.5049,-31.197067"/>
+    <Point Pos="3071.3523,4472.6895,-38.0588"/>
+    <Point Pos="3069.5925,4409.3799,-38.0588"/>
+    <Point Pos="3516.9636,4411.5239,-37.24194"/>
+    <Point Pos="3520.9729,-0.28887939,-38.0588"/>
+    <Point Pos="2824.3694,0.49908447,-7.6101971"/>
+    <Point Pos="2821.1228,1408.0627,-6.6531734"/>
+    <Point Pos="-4.2770996,1405.1992,-15.20323"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

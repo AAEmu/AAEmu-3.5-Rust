@@ -1,0 +1,26 @@
+[
+    {
+        "Id": 0,
+        "UnitId": 5409,
+        "Position": {
+            "X": 564.407,
+            "Y": 679.82,
+            "Z": 194.182,
+            "Yaw": -35.0
+        },
+        "Scale": 1.0,
+        "RandomSpawnGroupId": 2655409
+    },
+    {
+        "Id": 0,
+        "UnitId": 5409,
+        "Position": {
+            "X": 591.301,
+            "Y": 717.762,
+            "Z": 194.154,
+            "Yaw": 145.0
+        },
+        "Scale": 1.0,
+        "RandomSpawnGroupId": 2655409
+    }
+]

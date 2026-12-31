@@ -1,0 +1,1685 @@
+//! `Core/Managers/CrimeManager` + `Models/Game/Crime/{CrimeEvent,CrimeKind,BountyDescription}`
+//! and the crime members of `Character` (`AddCrime`, `GetCrimeState`, the `CrimePoint` /
+//! `InfamyPoint` / `JuryPoint` setters) and `CharacterManager.AddOfflineCrimePoints`.
+//!
+//! Locking: the manager's state mutex is a leaf for everything but player data: it is never held
+//! while a player's data is locked, and the code releases it before calling into the trial
+//! manager (`TrialManager.AddNewEvidence`) or the hooks that create / change doodads. The trial
+//! manager may take this mutex while holding its own (order: trials -> crimes -> player data).
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::{Arc, Mutex, Weak};
+
+use aaemu_commons::PacketStream;
+use sqlx::Row;
+
+use crate::data::skills::BuffKind;
+use crate::db::{dt, from_unix, unix};
+use crate::db_character::CrimeFactionChange;
+use crate::models::buff::{Buff, SkillCaster};
+use crate::models::character::Character;
+use crate::models::doodad::doodad_owner_type;
+use crate::models::transform::convert_long;
+use crate::server::GameServer;
+use crate::systems::skills::geometry::{self, Target};
+use crate::systems::social::achievement::char_record_kind;
+use crate::systems::social::achievement_hooks::{AchievementInput, RecordMatch};
+use crate::systems::social::packets::trial::{
+    CrimeRecordEntry, SCCrimeChangedPacket, SCJuryPointChangedPacket,
+};
+use crate::systems::social::util;
+use crate::world::{DoodadRef, PlayerRef, WorldObject};
+
+/// `CrimeManager.WantedCrimePointThreshold`.
+pub const WANTED_CRIME_POINT_THRESHOLD: i16 = 50;
+/// `CrimeManager.PirateCrimePointThreshold`.
+pub const PIRATE_CRIME_POINT_THRESHOLD: i32 = 3000;
+
+/// `CrimeKind`.
+pub mod crime_kind {
+    pub const INVALID: u8 = 0;
+    pub const NONE: u8 = 1;
+    pub const ASSAULT: u8 = 2;
+    pub const MURDER: u8 = 3;
+    pub const THEFT: u8 = 4;
+    pub const BOT_REPORT: u8 = 5;
+    pub const FALSE_BOT_REPORT: u8 = 6;
+}
+
+/// The `BuffConstants` used by the crime / trial system.
+pub mod buff {
+    pub const PRISONER_NUIAN: u32 = 631;
+    pub const PRISONER_HARANYAN: u32 = 2028;
+    pub const FORCIBLY_AWAITING_TRIAL: u32 = 3619;
+    pub const JURY: u32 = 3621;
+    pub const TRIAL_DEFENDANT: u32 = 3623;
+    pub const WANTED: u32 = 3710;
+    pub const SUSPECTED_USER: u32 = 4862;
+    pub const TRANSFORMING_INTO_PRIME_SUSPECT: u32 = 4947;
+    pub const COURT_HOUSE: u32 = 4970;
+    pub const CANNOT_ESCAPE: u32 = 6729;
+    /// Buff tags (`BuffConstants.Tag*`).
+    pub const TAG_PRISONER: u32 = 344;
+    pub const TAG_WANTED: u32 = 894;
+    pub const TAG_OFFENDER: u32 = 1008;
+    pub const TAG_SUSPECTS: u32 = 1035;
+}
+
+/// `DoodadConstants` (crime evidence).
+pub mod evidence_doodad {
+    pub const SMALL_BLOODSTAIN: u32 = 877;
+    pub const LARGE_BLOODSTAIN: u32 = 878;
+    /// 3.5 `DoodadConstants.SmallWaterBloodstain` / `LargeWaterBloodstain`.
+    pub const SMALL_WATER_BLOODSTAIN: u32 = 5912;
+    pub const LARGE_WATER_BLOODSTAIN: u32 = 5911;
+    pub const FOOTPRINT_MALE: u32 = 3313;
+    pub const FOOTPRINT_FEMALE: u32 = 3314;
+}
+
+/// `Gender.Female`.
+const GENDER_FEMALE: u8 = 2;
+
+/// `CrimeEvent`. Times are unix seconds (`0` = `DateTime.MinValue`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CrimeEvent {
+    pub id: u32,
+    pub criminal: u32,
+    pub victim: u32,
+    pub reporter: u32,
+    /// Source template of the stolen doodad.
+    pub doodad_template: u32,
+    /// [`crime_kind`].
+    pub crime_kind: u8,
+    pub zone_key: u32,
+    pub position: (f32, f32, f32),
+    pub crime_time: i64,
+    pub report_time: i64,
+    pub used_skill_id: u32,
+    pub doodad_next_func_group: u32,
+    pub doodad_func_id: u32,
+    pub msg: String,
+    /// `JudgementTime` (`0` = `DateTime.MinValue`: not judged yet).
+    pub judgement_time: i64,
+}
+
+impl Default for CrimeEvent {
+    fn default() -> Self {
+        let now = util::now_secs();
+        Self {
+            id: 0,
+            criminal: 0,
+            victim: 0,
+            reporter: 0,
+            doodad_template: 0,
+            crime_kind: crime_kind::INVALID,
+            zone_key: 0,
+            position: (0.0, 0.0, 0.0),
+            crime_time: now,
+            report_time: now,
+            used_skill_id: 0,
+            doodad_next_func_group: 0,
+            doodad_func_id: 0,
+            msg: String::new(),
+            judgement_time: 0,
+        }
+    }
+}
+
+/// `BountyDescription`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct BountyDescription {
+    pub player_id: u32,
+    pub player_name: String,
+    pub player_level: u8,
+    pub zone_id: u32,
+    pub pos: (f32, f32, f32),
+    pub bounty_amount: u64,
+    pub crime_points: i16,
+    pub is_live: bool,
+    pub player_race: u8,
+    /// The character's faction id. The client's `GetBountyData` builds Lua record field 9 (the
+    /// left frame's faction name) with `FUN_392f8120(id, 1)` (`FUN_39080c00` @ 0x39080c00); the
+    /// same call fills the field literally named `"faction"` in `FUN_3907e830`. The row offset
+    /// (+0xb8, reader `FUN_397bebf0`) was called `Type184` in the C# server, whose dummy row sent
+    /// 1.
+    pub faction_id: u32,
+    pub arrest_count: i32,
+    pub accept_guilty_count: i32,
+    pub accept_trial_count: i32,
+    pub guilty_count: i32,
+    pub not_guilty_count: i32,
+    pub seconds: i32,
+}
+
+impl BountyDescription {
+    /// One entry of `SCBountyListPacket.Write` (`ConvertLongX` for both x and y; guilty is
+    /// written after notGuilty: the 1.2 client row reader 397bebf0 reads notGuilty first; the C# order
+    /// was swapped). The `faction_id` is the u32 the client's faction-name lookup consumes.
+    pub fn write(&self, s: &mut PacketStream) {
+        s.write_u32(self.player_id)
+            .write_str(&self.player_name)
+            .write_u8(self.player_level)
+            .write_u32(self.zone_id)
+            .write_i64(convert_long(self.pos.0))
+            .write_i64(convert_long(self.pos.1))
+            .write_f32(self.pos.2)
+            .write_u64(self.bounty_amount)
+            .write_i16(self.crime_points)
+            .write_bool(self.is_live)
+            .write_u8(self.player_race)
+            .write_u32(self.faction_id)
+            .write_i32(self.arrest_count)
+            .write_i32(self.accept_guilty_count)
+            .write_i32(self.accept_trial_count)
+            .write_i32(self.not_guilty_count)
+            .write_i32(self.guilty_count)
+            .write_i32(self.seconds);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Character members
+// ---------------------------------------------------------------------------------------------
+
+/// `Buffs.AddBuff(buffId, caster, forcedDuration)` with an explicit caster (`caster_obj_id`,
+/// `caster` = (`Caster.Id`, `Caster.Level`)). Logs and skips unknown templates.
+pub fn add_buff_from(
+    server: &GameServer,
+    c: &mut Character,
+    buff_id: u32,
+    caster_obj_id: u32,
+    caster: Option<(u32, u8)>,
+    forced_duration: i32,
+    now_ms: i64,
+) {
+    let Some(t) = server.game_data.skills.buff(buff_id) else {
+        tracing::error!("AddBuff: no buff template {buff_id}");
+        return;
+    };
+    let sc = SkillCaster {
+        kind: 0,
+        obj_id: caster_obj_id,
+    };
+    let b = Buff::new(t.clone(), sc, caster, now_ms);
+    c.unit.buffs.add_buff(b, 0, forced_duration, now_ms);
+}
+
+/// `Buffs.AddBuff(buffId, self, forcedDuration)`.
+pub fn add_own_buff(
+    server: &GameServer,
+    c: &mut Character,
+    buff_id: u32,
+    forced_duration: i32,
+    now_ms: i64,
+) {
+    let (obj, id, level) = (c.obj_id, c.id, c.unit.level);
+    add_buff_from(
+        server,
+        c,
+        buff_id,
+        obj,
+        Some((id, level)),
+        forced_duration,
+        now_ms,
+    );
+}
+
+/// `Character.CrimePoint` setter (`value != field`: clamp to >= 0, `CheckWantedThreshold`).
+/// Returns the [`Character::check_wanted_threshold`] signal: the caller must run
+/// [`crate::systems::social::faction::apply_crime_faction_change`] once the character's data
+/// lock is released.
+pub fn set_crime_point(
+    server: &GameServer,
+    c: &mut Character,
+    value: i16,
+    now_ms: i64,
+) -> CrimeFactionChange {
+    if value != c.crime_point {
+        c.crime_point = value.max(0);
+        c.check_wanted_threshold(server, now_ms)
+    } else {
+        CrimeFactionChange::default()
+    }
+}
+
+/// `Character.InfamyPoint` setter (`value != field`: clamp to >= 0, `CheckWantedThreshold`).
+/// Returns the [`Character::check_wanted_threshold`] signal (see [`set_crime_point`]).
+pub fn set_infamy_point(
+    server: &GameServer,
+    c: &mut Character,
+    value: i32,
+    now_ms: i64,
+) -> CrimeFactionChange {
+    if value != c.infamy_point {
+        c.infamy_point = value.max(0);
+        c.check_wanted_threshold(server, now_ms)
+    } else {
+        CrimeFactionChange::default()
+    }
+}
+
+/// `Character.JuryPoint` setter: returns the `SCJuryPointChangedPacket` to send when the value
+/// changed.
+pub fn set_jury_point(c: &mut Character, value: i32) -> Option<SCJuryPointChangedPacket> {
+    if c.jury_point == value {
+        return None;
+    }
+    c.jury_point = value;
+    Some(SCJuryPointChangedPacket { jury_point: value })
+}
+
+/// `Character.GetCrimeState()`.
+pub fn crime_state(c: &Character) -> i16 {
+    if c.unit.buffs.check_buff(buff::FORCIBLY_AWAITING_TRIAL) {
+        return 2;
+    }
+    if c.unit.buffs.check_buff(buff::WANTED) {
+        return 1;
+    }
+    0
+}
+
+/// Add crime and infamy points without wrapping away the wanted status. The second value is the
+/// `CheckWantedThreshold` signal: the caller must run
+/// [`crate::systems::social::faction::apply_crime_faction_change`] after it releases the
+/// character's data lock. Negative amounts are the quest / trial / item reductions that can
+/// pardon a pirate (infamy 0).
+pub fn add_crime(
+    server: &GameServer,
+    c: &mut Character,
+    amount: i16,
+    now_ms: i64,
+) -> (SCCrimeChangedPacket, CrimeFactionChange) {
+    let new_amount = i32::from(c.crime_point) + i32::from(amount);
+    let mut change = set_crime_point(
+        server,
+        c,
+        new_amount.clamp(0, i32::from(i16::MAX)) as i16,
+        now_ms,
+    );
+    let infamy = c.infamy_point.saturating_add(i32::from(amount));
+    change = change.merge(set_infamy_point(server, c, infamy, now_ms));
+    if c.infamy_point < 0 {
+        change = change.merge(set_infamy_point(server, c, 0, now_ms));
+    }
+    let packet = SCCrimeChangedPacket {
+        points: i32::from(amount),
+        crime_points: c.crime_point,
+        infamy_points: c.infamy_point,
+        crime_state: crime_state(c),
+    };
+    (packet, change)
+}
+
+/// `CharacterManager.AddOfflineCrimePoints(playerId, crimePointsToAdd)`.
+pub async fn add_offline_crime_points(server: &GameServer, player_id: u32, points: i16) {
+    let res = sqlx::query(
+        "UPDATE characters SET `crime_point` = LEAST(32767, GREATEST(0, CAST(`crime_point` AS SIGNED) + ?)), \
+         `crime_record` = LEAST(2147483647, GREATEST(0, CAST(`crime_record` AS SIGNED) + ?)) WHERE `id` = ?",
+    )
+    .bind(points)
+    .bind(points)
+    .bind(player_id)
+    .execute(&server.db)
+    .await;
+    match res {
+        Ok(r) if r.rows_affected() == 1 => {}
+        Ok(_) => tracing::warn!(
+            "Failed to update offline crime points for player {player_id}! (Add {points})"
+        ),
+        Err(e) => tracing::error!(
+            "Failed to update offline crime points for player {player_id}! (Add {points}): {e}"
+        ),
+    }
+}
+
+/// `SusManager.LogActivity(category, character, description)` (`systems::services::sus`; the
+/// `audit_char_sus` insert runs as a task).
+pub(crate) fn sus_log(server: &GameServer, category: &str, character_id: u32, msg: &str) {
+    tracing::warn!("[Sus:{category}] ({character_id}) {msg}");
+    let (Some(srv), Ok(rt)) = (server.self_arc(), tokio::runtime::Handle::try_current()) else {
+        return;
+    };
+    let player = server.world.character_by_id(character_id);
+    let (category, msg) = (category.to_string(), msg.to_string());
+    rt.spawn(async move {
+        srv.systems
+            .services
+            .sus
+            .log_activity_player(&srv, &category, player.as_ref(), &msg)
+            .await;
+    });
+}
+
+// ---------------------------------------------------------------------------------------------
+// CrimeManager
+// ---------------------------------------------------------------------------------------------
+
+/// The victim values `SCCrimeRecordsPacket` reads from an offline victim (`Character.Load`),
+/// prefetched from MySQL.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct VictimInfo {
+    pub name: String,
+    pub faction_id: u32,
+    pub expedition_id: u32,
+}
+
+#[derive(Debug, Default)]
+struct State {
+    /// `CrimeEvents` (a `ConcurrentDictionary`: iterated here in id order).
+    events: BTreeMap<u32, CrimeEvent>,
+    deleted: Vec<u32>,
+    /// `UpdatedEventIds` (never cleared, as in C#).
+    updated: Vec<u32>,
+    /// `ReportedSuspects` (bot id -> reporter ids).
+    reported_suspects: HashMap<u32, Vec<u32>>,
+    /// Offline victims (see [`VictimInfo`]).
+    victims: HashMap<u32, VictimInfo>,
+    /// Claims are tied to the live evidence handle, so reused object ids remain reportable.
+    reported_evidence: Vec<Weak<crate::world::Entity<crate::models::doodad::Doodad>>>,
+}
+
+/// Snapshot of dirty/deleted crime rows written inside a save transaction and acknowledged
+/// only after the transaction commits.
+#[derive(Debug, Default)]
+pub(crate) struct CrimeSaveBatch {
+    updated: Vec<CrimeEvent>,
+    deleted: Vec<u32>,
+}
+
+impl CrimeSaveBatch {
+    pub(crate) async fn persist(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::MySql>,
+    ) -> crate::Result<(usize, usize)> {
+        let mut delete_count = 0usize;
+        if !self.deleted.is_empty() {
+            let list = self
+                .deleted
+                .iter()
+                .map(u32::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            let r = sqlx::query(&format!("DELETE FROM crime WHERE `id` IN({list})"))
+                .execute(&mut **tx)
+                .await?;
+            delete_count = r.rows_affected() as usize;
+        }
+        let mut update_count = 0usize;
+        for e in &self.updated {
+            let r = sqlx::query(
+                "REPLACE INTO crime (`id`,`criminal`,`victim`,`reporter`,`doodad_template`,`crime_type`,`zone_key`,`x`,`y`,`z`,\
+                 `crime_time`,`report_time`,`skill_id`,`next_func_group`,`func_id`,`msg`,`judgement_time`\
+                 ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            )
+            .bind(e.id)
+            .bind(e.criminal)
+            .bind(e.victim)
+            .bind(e.reporter)
+            .bind(e.doodad_template)
+            .bind(e.crime_kind)
+            .bind(e.zone_key)
+            .bind(e.position.0)
+            .bind(e.position.1)
+            .bind(e.position.2)
+            .bind(from_unix(e.crime_time))
+            .bind(from_unix(e.report_time))
+            .bind(e.used_skill_id)
+            .bind(e.doodad_next_func_group)
+            .bind(e.doodad_func_id)
+            .bind(crate::db::utf8mb4_column(&e.msg, crate::db::MYSQL_TEXT_BYTES).as_ref())
+            .bind(from_unix(e.judgement_time))
+            .execute(&mut **tx)
+            .await?;
+            update_count += r.rows_affected() as usize;
+        }
+        Ok((update_count, delete_count))
+    }
+}
+
+/// `CrimeManager`.
+#[derive(Debug, Default)]
+pub struct CrimeManager {
+    state: Mutex<State>,
+    /// Tests: exact fake-trial evidence kinds consumed before the random roll.
+    #[cfg(test)]
+    forced_fake_trial_rng: Mutex<std::collections::VecDeque<u32>>,
+}
+
+impl CrimeManager {
+    fn st(&self) -> std::sync::MutexGuard<'_, State> {
+        self.state
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Tests: queue exact fake-trial evidence kinds (`0` damage, `1` kill, `2` fake pine).
+    #[cfg(test)]
+    pub fn queue_fake_trial_rng(&self, kinds: &[u32]) {
+        self.forced_fake_trial_rng
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .extend(kinds.iter().copied());
+    }
+
+    /// Tests: the next queued fake-trial evidence kind.
+    #[cfg(test)]
+    pub fn next_forced_fake_trial_rng(&self) -> Option<u32> {
+        self.forced_fake_trial_rng
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .pop_front()
+    }
+
+    /// `GetCrimesOfPlayer(playerId, includeOld)`.
+    pub fn crimes_of_player(&self, player_id: u32, include_old: bool) -> Vec<CrimeEvent> {
+        self.st()
+            .events
+            .values()
+            .filter(|e| e.criminal == player_id && (include_old || e.judgement_time <= 0))
+            .cloned()
+            .collect()
+    }
+
+    /// Number of a player's judged (archived) crime records: the `crime` table rows whose
+    /// `judgement_time` was set by `TrialData.ArchiveEvidence` when a trial ends and
+    /// `Justice.KeepHistory` keeps them.
+    pub fn archived_evidence_count(&self, player_id: u32) -> usize {
+        self.st()
+            .events
+            .values()
+            .filter(|e| e.criminal == player_id && e.judgement_time > 0)
+            .count()
+    }
+
+    /// A crime event by id.
+    pub fn get(&self, id: u32) -> Option<CrimeEvent> {
+        self.st().events.get(&id).cloned()
+    }
+
+    /// Adds a loaded / created event (tests and tools; `CrimeEvents.TryAdd`).
+    pub fn insert(&self, e: CrimeEvent) -> bool {
+        let mut st = self.st();
+        if st.events.contains_key(&e.id) {
+            return false;
+        }
+        st.events.insert(e.id, e);
+        true
+    }
+
+    /// `UpdatedEventIds` / `DeletedEventIds` (tests).
+    pub fn pending_ids(&self) -> (Vec<u32>, Vec<u32>) {
+        let st = self.st();
+        (st.updated.clone(), st.deleted.clone())
+    }
+
+    /// `Load()`: `SELECT * FROM crime` (+ prefetches the offline victims of the records).
+    pub async fn load(&self, server: &GameServer) -> crate::Result<()> {
+        tracing::info!("Loading crime events...");
+        {
+            let mut st = self.st();
+            st.events.clear();
+            st.deleted.clear();
+            st.updated.clear();
+        }
+        let rows = sqlx::query("SELECT * FROM crime")
+            .fetch_all(&server.db)
+            .await?;
+        let mut victims = Vec::new();
+        for r in &rows {
+            let u = |c: &str| -> u32 {
+                r.try_get::<Option<u32>, _>(c)
+                    .ok()
+                    .flatten()
+                    .unwrap_or_default()
+            };
+            let f = |c: &str| -> f32 {
+                r.try_get::<Option<f32>, _>(c)
+                    .ok()
+                    .flatten()
+                    .unwrap_or_default()
+            };
+            let e = CrimeEvent {
+                id: u("id"),
+                criminal: u("criminal"),
+                victim: u("victim"),
+                reporter: u("reporter"),
+                doodad_template: u("doodad_template"),
+                crime_kind: u("crime_type") as u8,
+                zone_key: u("zone_key"),
+                position: (f("x"), f("y"), f("z")),
+                crime_time: unix(dt(r, "crime_time")),
+                report_time: unix(dt(r, "report_time")),
+                used_skill_id: u("skill_id"),
+                doodad_next_func_group: u("next_func_group"),
+                doodad_func_id: u("func_id"),
+                msg: r
+                    .try_get::<Option<String>, _>("msg")
+                    .ok()
+                    .flatten()
+                    .unwrap_or_default(),
+                judgement_time: unix(dt(r, "judgement_time")),
+            };
+            victims.push(e.victim);
+            let id = e.id;
+            if !self.insert(e) {
+                tracing::warn!("Was not able to load Crime Event {id}");
+            }
+        }
+        self.prefetch_victims(server, &victims).await;
+        Ok(())
+    }
+
+    /// Captures dirty and deleted crime rows before a financial save writes to MySQL.
+    pub(crate) fn prepare_save(&self) -> CrimeSaveBatch {
+        let st = self.st();
+        let distinct: BTreeSet<u32> = st.updated.iter().copied().collect();
+        CrimeSaveBatch {
+            updated: distinct
+                .into_iter()
+                .filter_map(|id| st.events.get(&id).cloned())
+                .collect(),
+            deleted: st.deleted.clone(),
+        }
+    }
+
+    /// Acknowledges a committed [`CrimeSaveBatch`], clearing only rows unchanged since capture.
+    pub(crate) fn confirm_save(&self, batch: CrimeSaveBatch) {
+        let mut st = self.st();
+        let written: BTreeSet<u32> = batch
+            .updated
+            .iter()
+            .filter(|event| st.events.get(&event.id) == Some(*event))
+            .map(|event| event.id)
+            .chain(batch.deleted.iter().copied())
+            .collect();
+        st.updated.retain(|id| !written.contains(id));
+        st.deleted.retain(|id| !batch.deleted.contains(id));
+    }
+
+    /// `Save(connection, transaction)`: returns (updated rows, deleted rows).
+    pub async fn save(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::MySql>,
+    ) -> crate::Result<(usize, usize)> {
+        self.prepare_save().persist(tx).await
+    }
+
+    /// Loads the `SCCrimeRecordsPacket` values of offline victims that are not cached yet
+    /// (`Character.Load(victim)` in the C# `Write`; done ahead because packets are built
+    /// synchronously). Errors are logged.
+    pub async fn prefetch_victims(&self, server: &GameServer, ids: &[u32]) {
+        let mut missing: Vec<u32> = Vec::new();
+        {
+            let st = self.st();
+            for &id in ids {
+                if id != 0
+                    && !st.victims.contains_key(&id)
+                    && !missing.contains(&id)
+                    && server.world.character_by_id(id).is_none()
+                {
+                    missing.push(id);
+                }
+            }
+        }
+        if missing.is_empty() {
+            return;
+        }
+        let marks = vec!["?"; missing.len()].join(",");
+        let sql = format!(
+            "SELECT CAST(id AS SIGNED) AS id, name, CAST(faction_id AS SIGNED) AS faction_id, \
+             CAST(expedition_id AS SIGNED) AS expedition_id FROM characters WHERE `id` IN ({marks}) and `deleted`=0"
+        );
+        let mut q = sqlx::query(&sql);
+        for id in &missing {
+            q = q.bind(*id);
+        }
+        match q.fetch_all(&server.db).await {
+            Ok(rows) => {
+                let mut st = self.st();
+                for r in rows {
+                    let id = r.try_get::<i64, _>("id").unwrap_or_default() as u32;
+                    st.victims.insert(
+                        id,
+                        VictimInfo {
+                            name: r.try_get::<String, _>("name").unwrap_or_default(),
+                            faction_id: r.try_get::<i64, _>("faction_id").unwrap_or_default()
+                                as u32,
+                            expedition_id: r.try_get::<i64, _>("expedition_id").unwrap_or_default()
+                                as u32,
+                        },
+                    );
+                }
+            }
+            Err(e) => tracing::error!("Failed to load crime victims {missing:?}: {e}"),
+        }
+    }
+
+    /// Caches an offline victim's values (tests / tools).
+    pub fn set_victim_info(&self, id: u32, info: VictimInfo) {
+        self.st().victims.insert(id, info);
+    }
+
+    /// Updates the prefetched offline-victim name cache (character rename). Crime rows store
+    /// ids only; the name is not persisted. Returns the number of changed caches.
+    pub fn rename_character(&self, character_id: u32, new_name: &str) -> usize {
+        let mut st = self.st();
+        match st.victims.get_mut(&character_id) {
+            Some(info) if info.name != new_name => {
+                info.name = new_name.to_string();
+                1
+            }
+            _ => 0,
+        }
+    }
+
+    /// The values one `SCCrimeRecordsPacket` entry reads: the victim from the world
+    /// (`GetCharacterById`) or the prefetched offline values, the reporter's name from the
+    /// `NameManager`. Must be called without any player data lock held.
+    pub fn record_entry(&self, server: &GameServer, e: &CrimeEvent) -> CrimeRecordEntry {
+        let (victim_name, faction, expedition) = match server.world.character_by_id(e.victim) {
+            Some(v) => {
+                let c = v.data();
+                (c.unit.name.clone(), c.unit.faction_id, c.unit.expedition_id)
+            }
+            None => match self.st().victims.get(&e.victim) {
+                Some(i) => (i.name.clone(), i.faction_id, i.expedition_id),
+                None => (String::new(), 0, 0),
+            },
+        };
+        // `victim?.Faction?.Id`, `victim?.Expedition?.Id`: unknown objects are null.
+        let victim_faction = if crate::systems::social::nation::faction_exists(server, faction) {
+            faction
+        } else {
+            0
+        };
+        let victim_expedition = if expedition != 0 && server.expeditions.get(expedition).is_some() {
+            expedition
+        } else {
+            0
+        };
+        CrimeRecordEntry {
+            id: e.id,
+            victim: e.victim,
+            victim_name,
+            reporter: e.reporter,
+            reporter_name: server.names.get_character_name(e.reporter),
+            victim_faction,
+            victim_expedition,
+            crime_kind: e.crime_kind,
+            doodad_template: e.doodad_template,
+            used_skill_id: e.used_skill_id,
+            position: e.position,
+            msg: e.msg.clone(),
+            report_time: e.report_time,
+        }
+    }
+
+    /// `ReportCrime(reporter, evidence, usedSkillId, doodadNextFuncGroup, doodadFuncId,
+    /// message)`. Returns the new event (`None` when the report failed).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn report_crime(
+        &self,
+        server: &GameServer,
+        reporter: &PlayerRef,
+        evidence: &DoodadRef,
+        used_skill_id: u32,
+        doodad_next_func_group: i32,
+        doodad_func_id: u32,
+        message: &str,
+    ) -> Option<CrimeEvent> {
+        self.report_crime_inner(
+            server,
+            reporter,
+            evidence,
+            used_skill_id,
+            doodad_next_func_group,
+            doodad_func_id,
+            message,
+            true,
+        )
+        .await
+    }
+
+    /// GM helper for `/crime fake`: reports generated evidence on behalf of an online victim
+    /// without requiring the witness to stand within 4 m of the evidence doodad.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn report_crime_gm(
+        &self,
+        server: &GameServer,
+        reporter: &PlayerRef,
+        evidence: &DoodadRef,
+        used_skill_id: u32,
+        doodad_next_func_group: i32,
+        doodad_func_id: u32,
+        message: &str,
+    ) -> Option<CrimeEvent> {
+        self.report_crime_inner(
+            server,
+            reporter,
+            evidence,
+            used_skill_id,
+            doodad_next_func_group,
+            doodad_func_id,
+            message,
+            false,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn report_crime_inner(
+        &self,
+        server: &GameServer,
+        reporter: &PlayerRef,
+        evidence: &DoodadRef,
+        used_skill_id: u32,
+        doodad_next_func_group: i32,
+        doodad_func_id: u32,
+        message: &str,
+        enforce_witness_reach: bool,
+    ) -> Option<CrimeEvent> {
+        if !crate::db::valid_utf8mb4_text(message, crate::db::MYSQL_TEXT_BYTES) {
+            return None;
+        }
+        let _checkpoint = server.save.transaction_lock().await;
+        if enforce_witness_reach {
+            let dead = {
+                let u = &reporter.data().unit;
+                u.max_hp > 0 && u.hp <= 0
+            };
+            if dead {
+                return None;
+            }
+        }
+        let witness = WorldObject::from(reporter);
+        let evidence_obj = WorldObject::from(evidence);
+        let world = server.world.world_of(&witness)?;
+        if enforce_witness_reach
+            && (!world
+                .character_by_obj_id(reporter.obj_id)
+                .is_some_and(|current| Arc::ptr_eq(&current, reporter))
+                || !world
+                    .doodad(evidence.obj_id)
+                    .is_some_and(|current| Arc::ptr_eq(&current, evidence))
+                || reporter.data().unit.transform.instance_id
+                    != evidence.data().transform.instance_id
+                || !(0.0..=4.0).contains(&geometry::distance_to(
+                    server,
+                    &Target::Obj(witness),
+                    &Target::Obj(evidence_obj.clone()),
+                    true,
+                )))
+        {
+            return None;
+        }
+        let (owner_type, owner_id, data, item_template_id, plant_time, zone_id, template_id) = {
+            let d = evidence.data();
+            // 3.5 `Doodad.TryClaimCrimeReport` preconditions (the claim bit is set below).
+            if d.phase.deleted
+                || d.phase.crime_report_claimed
+                || d.phase.despawn_ms != 0
+                || d.owner_type != doodad_owner_type::CHARACTER
+                || d.owner_id == 0
+            {
+                return None;
+            }
+            (
+                d.owner_type,
+                d.owner_id,
+                d.data,
+                d.item_template_id,
+                d.plant_time,
+                d.transform.zone_id,
+                d.template_id,
+            )
+        };
+        let pr = world.world_pos_rot(&evidence_obj);
+        let pos = (pr.x, pr.y, pr.z);
+        if owner_type == doodad_owner_type::CHARACTER && owner_id == reporter.character_id {
+            let name = reporter.data().unit.name.clone();
+            tracing::warn!(
+                "{name} ({}) tried to somehow report their own crimes at {}",
+                reporter.character_id,
+                fmt_vec3(pos)
+            );
+            sus_log(
+                server,
+                crate::systems::services::sus::CATEGORY_CHEATING,
+                reporter.character_id,
+                &format!(
+                    "Reported own crime at {} (type={template_id}",
+                    fmt_vec3(pos)
+                ),
+            );
+            return None;
+        }
+        let hooks = server.systems.social.hooks.get();
+        let (crime_type, crime_value, next_phase) = match hooks.evidence_func(server, evidence) {
+            Some(f) => (f.crime_kind, f.crime_value, f.next_phase),
+            None => return None,
+        };
+        if owner_type != doodad_owner_type::CHARACTER || owner_id == 0 {
+            return None;
+        }
+        // Altered evidence has an authored zero-point transition: consume/advance it without
+        // creating invalid history, awarding an achievement, or charging crime points (`#141`).
+        if crime_type == 0 && crime_value == 0 {
+            if next_phase > 0 {
+                hooks.doodad_change_phase(server, evidence, reporter, next_phase);
+            }
+            return None;
+        }
+        if !matches!(
+            crime_type,
+            crime_kind::ASSAULT | crime_kind::MURDER | crime_kind::THEFT
+        ) || crime_value <= 0
+        {
+            return None;
+        }
+        // Check duplicate claim before allocating a new crime id.
+        {
+            let mut st = self.st();
+            st.reported_evidence.retain(|d| d.strong_count() > 0);
+            if st
+                .reported_evidence
+                .iter()
+                .filter_map(Weak::upgrade)
+                .any(|d| Arc::ptr_eq(&d, evidence))
+            {
+                return None;
+            }
+        }
+        // Retail stores `evidence.Transform.ZoneId` directly (`#141`).
+        let zone_key = if zone_id != 0 {
+            zone_id
+        } else {
+            server
+                .game_data
+                .zones
+                .zone_by_key(zone_id)
+                .map_or(0, |z| z.id)
+        };
+        // Claim the evidence before allocating the id (released on every failure below).
+        {
+            let mut d = evidence.data();
+            if d.phase.crime_report_claimed {
+                return None;
+            }
+            d.phase.crime_report_claimed = true;
+        }
+        let release_claim = || evidence.data().phase.crime_report_claimed = false;
+        let claimed_phase = evidence.data().func_group_id;
+        let new_id = match server.ids.crime.get_next_id() {
+            Ok(id) => id,
+            Err(e) => {
+                release_claim();
+                tracing::error!("ReportCrime: {e:?}");
+                return None;
+            }
+        };
+        let new_event = CrimeEvent {
+            id: new_id,
+            criminal: owner_id,
+            victim: data as u32,
+            reporter: reporter.character_id,
+            doodad_template: item_template_id,
+            crime_kind: crime_type,
+            crime_time: plant_time,
+            report_time: util::now_secs(),
+            position: pos,
+            zone_key,
+            used_skill_id,
+            doodad_next_func_group: doodad_next_func_group as u32,
+            doodad_func_id,
+            msg: message.to_string(),
+            judgement_time: 0,
+        };
+        {
+            let mut st = self.st();
+            st.reported_evidence.retain(|d| d.strong_count() > 0);
+            if st
+                .reported_evidence
+                .iter()
+                .filter_map(Weak::upgrade)
+                .any(|d| Arc::ptr_eq(&d, evidence))
+            {
+                drop(st);
+                release_claim();
+                server.ids.crime.release_id(new_id);
+                return None;
+            }
+            if st.events.contains_key(&new_id) {
+                drop(st);
+                release_claim();
+                server.ids.crime.release_id(new_id);
+                tracing::warn!(
+                    "Unable to report crime at {} with message {}",
+                    fmt_vec3(new_event.position),
+                    new_event.msg
+                );
+                return None;
+            }
+            st.events.insert(new_id, new_event.clone());
+            st.updated.push(new_id);
+            st.reported_evidence.push(Arc::downgrade(evidence));
+        }
+        // Add crime points to the criminal.
+        self.add_crime_points(server, new_event.criminal, crime_type, crime_value)
+            .await;
+        // Try to add this to ongoing trials.
+        self.prefetch_victims(server, &[new_event.victim]).await;
+        server
+            .systems
+            .social
+            .trials
+            .add_new_evidence(server, &new_event);
+        // `AdvanceReportedEvidence`: only while the doodad is still in the claimed phase.
+        if next_phase > 0 && evidence.data().func_group_id == claimed_phase {
+            {
+                let mut d = evidence.data();
+                d.phase.list_group_id.clear();
+                d.phase.to_next_phase = false;
+            }
+            hooks.doodad_change_phase(server, evidence, reporter, next_phase);
+        }
+        // REPORT_CRIME: one accepted report, credited to the reporter (value1 = the crime kind).
+        crate::systems::report_achievement(
+            server,
+            reporter,
+            AchievementInput::Increment {
+                kind_id: char_record_kind::REPORT_CRIME,
+                amount: 1,
+                matcher: RecordMatch::Value1(u32::from(crime_type)),
+            },
+        );
+        Some(new_event)
+    }
+
+    /// `AddCrimePoints(criminalId, crimeType, crimePoints)`.
+    async fn add_crime_points(&self, server: &GameServer, criminal_id: u32, kind: u8, points: i16) {
+        tracing::debug!("Adding {points} crime points to player {criminal_id} for {kind} ({kind})");
+        let criminal = server.world.character_by_id(criminal_id);
+        let online = criminal.as_ref().is_some_and(|p| p.data().is_online);
+        match criminal {
+            Some(p) if online => {
+                let (pkt, change) = {
+                    let mut c = p.data();
+                    let (pkt, change) = add_crime(server, &mut c, points, util::now_ms());
+                    c.evidence_reported_count += 1;
+                    (pkt, change)
+                };
+                // `Character.AddCrime` -> `InfamyPoint` setter -> `CheckWantedThreshold` ->
+                // `SetFaction(Pirate)` / pardon: the broadcast and the house / guild / party
+                // effects need the world, so they run here, after the character's data lock is
+                // released.
+                if !change.is_empty() {
+                    crate::systems::social::faction::apply_crime_faction_change(server, &p, change);
+                }
+                p.send(pkt);
+                crate::systems::dispatch_buff_events(server, &WorldObject::from(&p));
+                // GET_FACTION: crossing the infamy threshold made the criminal a pirate.
+                let faction_id = p.data().unit.faction_id;
+                if faction_id == crate::data::world_data::factions::PIRATE {
+                    crate::systems::report_achievement(
+                        server,
+                        &p,
+                        AchievementInput::Absolute {
+                            kind_id: char_record_kind::GET_FACTION,
+                            value: 1,
+                            matcher: RecordMatch::Value1(faction_id),
+                        },
+                    );
+                }
+            }
+            _ => add_offline_crime_points(server, criminal_id, points).await,
+        }
+    }
+
+    /// `GenerateEvidence(criminal, evidenceDoodadTemplateId, targetLocation, targetRotation,
+    /// victimPlayerId, sourceDoodadTemplateId)` through `SocialHooks::create_player_doodad`. A
+    /// missing owner character (the C# passes `null` on) creates nothing.
+    #[allow(clippy::too_many_arguments)]
+    fn generate_evidence(
+        &self,
+        server: &GameServer,
+        criminal: Option<&PlayerRef>,
+        template_id: u32,
+        pos: (f32, f32, f32),
+        rot_z: f32,
+        victim_player_id: u32,
+        source_template_id: u32,
+    ) -> Option<DoodadRef> {
+        let Some(criminal) = criminal else {
+            tracing::warn!("GenerateEvidence: no owner character for evidence {template_id}");
+            return None;
+        };
+        server.systems.social.hooks.get().create_player_doodad(
+            server,
+            criminal,
+            template_id,
+            pos,
+            rot_z,
+            source_template_id,
+            victim_player_id as i32,
+        )
+    }
+
+    /// `GenerateEvidenceFromDamage(criminal, victim)` (small bloodstain). `criminal_owner` /
+    /// `victim_owner` are the units' `GetOwnerCharacter()`. C# 3.5 first checks for an existing
+    /// `SmallBloodstain` within `GetAround<Doodad>(victim, 1.5f)` owned by the criminal and
+    /// carrying the victim's character id in `Data`; if found, no second stain is created.
+    pub fn generate_evidence_from_damage(
+        &self,
+        server: &GameServer,
+        criminal: &WorldObject,
+        victim: &WorldObject,
+        criminal_owner: Option<&PlayerRef>,
+        victim_owner: Option<&PlayerRef>,
+    ) -> Option<DoodadRef> {
+        let victim_id = victim_owner.map_or(0, |v| v.data().id);
+        if let Some(criminal_player) = criminal_owner {
+            let criminal_id = criminal_player.data().id;
+            let duplicate =
+                geometry::around_radius(server, &Target::Obj(victim.clone()), 1.5, false)
+                    .into_iter()
+                    .any(|o| {
+                        o.as_doodad().is_some_and(|d| {
+                            let d = d.data();
+                            d.template_id == evidence_doodad::SMALL_BLOODSTAIN
+                                && d.owner_id == criminal_id
+                                && i64::from(d.data) == i64::from(victim_id)
+                        })
+                    });
+            if duplicate {
+                return None;
+            }
+        }
+        let (pos, rot_z, victim_id) = bloodstain_position(server, criminal, victim_owner);
+        let template_id = if is_water_at(server, criminal, pos) {
+            evidence_doodad::SMALL_WATER_BLOODSTAIN
+        } else {
+            evidence_doodad::SMALL_BLOODSTAIN
+        };
+        self.generate_evidence(
+            server,
+            criminal_owner,
+            template_id,
+            pos,
+            rot_z,
+            victim_id,
+            0,
+        )
+    }
+
+    /// `GenerateEvidenceFromKill(criminal, victim)` (large bloodstain; water variant on water).
+    pub fn generate_evidence_from_kill(
+        &self,
+        server: &GameServer,
+        criminal: &WorldObject,
+        criminal_owner: Option<&PlayerRef>,
+        victim_owner: Option<&PlayerRef>,
+    ) -> Option<DoodadRef> {
+        let (pos, rot_z, victim_id) = bloodstain_position(server, criminal, victim_owner);
+        let template_id = if is_water_at(server, criminal, pos) {
+            evidence_doodad::LARGE_WATER_BLOODSTAIN
+        } else {
+            evidence_doodad::LARGE_BLOODSTAIN
+        };
+        self.generate_evidence(
+            server,
+            criminal_owner,
+            template_id,
+            pos,
+            rot_z,
+            victim_id,
+            0,
+        )
+    }
+
+    /// `GenerateEvidenceFromTheft(criminal, stolenDoodad)` (footprints).
+    pub fn generate_evidence_from_theft(
+        &self,
+        server: &GameServer,
+        criminal: Option<&PlayerRef>,
+        stolen: &DoodadRef,
+    ) -> Option<DoodadRef> {
+        let criminal = criminal?;
+        let (owner_type, owner_id, owner_db_id, template_id, group) = {
+            let d = stolen.data();
+            (
+                d.owner_type,
+                d.owner_id,
+                d.owner_db_id,
+                d.template_id,
+                d.func_group_id,
+            )
+        };
+        // Evidence doodads are public to investigate even when owned by a character.
+        if matches!(
+            template_id,
+            evidence_doodad::SMALL_BLOODSTAIN
+                | evidence_doodad::LARGE_BLOODSTAIN
+                | evidence_doodad::SMALL_WATER_BLOODSTAIN
+                | evidence_doodad::LARGE_WATER_BLOODSTAIN
+                | evidence_doodad::FOOTPRINT_MALE
+                | evidence_doodad::FOOTPRINT_FEMALE
+        ) || server
+            .game_data
+            .systems
+            .npcs
+            .doodad
+            .funcs_for_group(group)
+            .iter()
+            .any(|func| func.func_type == "DoodadFuncEvidenceItemLoot")
+        {
+            return None;
+        }
+        // A garden plant is owned by its house. The caller only reaches this branch inside the
+        // siege larceny window with `Housing.SiegeLarcenyCrime` on (see `phase::theft_evidence`);
+        // the victim is the house owner.
+        let owner_id = match owner_type {
+            doodad_owner_type::CHARACTER => owner_id,
+            doodad_owner_type::HOUSING => crate::systems::housing::house_by_id(server, owner_db_id)
+                .map(|house| house.data().unit.owner_id)
+                .filter(|id| *id != 0)?,
+            _ => return None,
+        };
+        if owner_id == 0 || owner_id == criminal.character_id {
+            return None;
+        }
+        // 3.5 `26232c6`: no theft evidence while the criminal or the (online) owner is in a
+        // duel or an arena instant game.
+        if criminal.data().unit.is_in_duel
+            || server
+                .systems
+                .instances
+                .instant_games
+                .current(criminal)
+                .is_some()
+        {
+            return None;
+        }
+        let owner_player = server.world.character_by_id(owner_id);
+        if owner_player.as_ref().is_some_and(|owner| {
+            owner.data().unit.is_in_duel
+                || server
+                    .systems
+                    .instances
+                    .instant_games
+                    .current(owner)
+                    .is_some()
+        }) {
+            return None;
+        }
+        // Theft generates crime footprints only against a living, politically Friendly owner
+        // (`#148`).
+        let criminal_faction = criminal.data().unit.faction_id;
+        if criminal_faction == 0 {
+            return None;
+        }
+        let owner_faction = if let Some(owner) = owner_player {
+            Some(owner.data().unit.faction_id)
+        } else if owner_type == doodad_owner_type::HOUSING {
+            crate::systems::housing::house_by_id(server, owner_db_id)
+                .map(|house| house.data().unit.faction_id)
+                .filter(|&id| id != 0)
+        } else {
+            offline_owner_faction_sync(server, owner_id)
+        };
+        if let Some(owner_faction) = owner_faction {
+            if owner_faction == 0 {
+                return None;
+            }
+            let relation = crate::systems::social::faction::relation_state_live(
+                server,
+                criminal_faction,
+                owner_faction,
+            );
+            if relation != crate::systems::social::faction::relation_state::FRIENDLY {
+                return None;
+            }
+        } else if tokio::runtime::Handle::try_current()
+            .is_ok_and(|h| h.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread)
+        {
+            // On a live server, an offline owner missing from `characters WHERE deleted = 0`
+            // (or with no faction) cannot yield theft evidence (`#148`).
+            return None;
+        }
+        let gender = criminal.data().gender;
+        let pr = world_pos_rot(server, &WorldObject::from(stolen));
+        self.generate_evidence(
+            server,
+            Some(criminal),
+            if gender == GENDER_FEMALE {
+                evidence_doodad::FOOTPRINT_FEMALE
+            } else {
+                evidence_doodad::FOOTPRINT_MALE
+            },
+            (pr.x, pr.y, pr.z),
+            pr.rot_z,
+            owner_id,
+            template_id,
+        )
+    }
+
+    /// `CrimeManager.RemoveCrimesOfPlayer(playerId)`: queues every crime event where the
+    /// player is the criminal for removal (character deletion).
+    pub fn remove_crimes_of_player(&self, player_id: u32) {
+        let mut st = self.st();
+        let ids: Vec<u32> = st
+            .events
+            .values()
+            .filter(|e| e.criminal == player_id)
+            .map(|e| e.id)
+            .collect();
+        for id in ids {
+            if st.events.remove(&id).is_some() {
+                if !st.deleted.contains(&id) {
+                    st.deleted.push(id);
+                }
+                st.updated.retain(|u| *u != id);
+            }
+        }
+    }
+
+    /// `ArchiveEvidence(crimeEvent, time)` (`time` in unix seconds).
+    pub fn archive_evidence(&self, id: u32, time: i64) {
+        let mut st = self.st();
+        if let Some(e) = st.events.get_mut(&id) {
+            e.judgement_time = time;
+        }
+        st.updated.push(id);
+    }
+
+    /// `RemoveEvidence(crimeEvent)`.
+    pub fn remove_evidence(&self, id: u32) {
+        let mut st = self.st();
+        if st.events.remove(&id).is_some() {
+            st.deleted.push(id);
+        }
+    }
+
+    /// `ReportBot(bot, reporter, message)`: `true` if the report was accepted.
+    pub fn report_bot(
+        &self,
+        server: &GameServer,
+        bot: &PlayerRef,
+        reporter: &PlayerRef,
+        message: &str,
+        now_ms: i64,
+    ) -> bool {
+        let count = {
+            let mut st = self.st();
+            let list = st.reported_suspects.entry(bot.character_id).or_default();
+            if list.contains(&reporter.character_id) {
+                return false;
+            }
+            list.push(reporter.character_id);
+            list.len() as i32
+        };
+        let bot_name = bot.data().unit.name.clone();
+        let (reporter_name, reporter_obj, reporter_level) = {
+            let c = reporter.data();
+            (c.unit.name.clone(), c.obj_id, c.unit.level)
+        };
+        let caster = Some((reporter.character_id, reporter_level));
+        sus_log(
+            server,
+            crate::systems::services::sus::CATEGORY_BOT_REPORT,
+            bot.character_id,
+            &format!(
+                "Possible bot {bot_name} ({}) got reported by {reporter_name} ({}), Msg: {message}",
+                bot.character_id, reporter.character_id
+            ),
+        );
+        {
+            let mut c = bot.data();
+            if !c.unit.buffs.check_buff(buff::SUSPECTED_USER) {
+                add_buff_from(
+                    server,
+                    &mut c,
+                    buff::SUSPECTED_USER,
+                    reporter_obj,
+                    caster,
+                    0,
+                    now_ms,
+                );
+            }
+        }
+        let prime = server.config.justice.bot_report_prime_suspect_count;
+        if count >= prime {
+            let hooks = server.systems.social.hooks.get();
+            if !hooks.check_buff_tag(server, bot, buff::TAG_SUSPECTS) {
+                let mut c = bot.data();
+                add_buff_from(
+                    server,
+                    &mut c,
+                    buff::TRANSFORMING_INTO_PRIME_SUSPECT,
+                    reporter_obj,
+                    caster,
+                    0,
+                    now_ms,
+                );
+            }
+            if count == prime {
+                sus_log(
+                    server,
+                    crate::systems::services::sus::CATEGORY_BOT,
+                    bot.character_id,
+                    &format!(
+                        "Possible bot {bot_name} ({}) has reached the report threshold of {prime}",
+                        bot.character_id
+                    ),
+                );
+            }
+        }
+        reporter.data().bot_reported_count += 1;
+        bot.data().reported_as_bot_count += 1;
+        crate::systems::dispatch_buff_events(server, &WorldObject::from(bot));
+        true
+    }
+
+    /// `ReportBotExpired(bot)`.
+    pub fn report_bot_expired(&self, server: &GameServer, bot: &PlayerRef) -> bool {
+        if !self.st().reported_suspects.contains_key(&bot.character_id) {
+            return true; // Does not have a report list
+        }
+        let hooks = server.systems.social.hooks.get();
+        if hooks.check_buff_tag(server, bot, buff::TAG_SUSPECTS) {
+            hooks.remove_buffs_by_tag(server, bot, BuffKind::Bad, 10, buff::TAG_SUSPECTS);
+            if let Some(l) = self.st().reported_suspects.get_mut(&bot.character_id) {
+                l.clear();
+            }
+            // The C# interpolates the Character object itself (its `ToString()`).
+            sus_log(
+
+                server,
+                crate::systems::services::sus::CATEGORY_BOT,
+                bot.character_id,
+                &format!(
+                    "Possible bot {} ({}) has cleared their Prime Suspect status by talking to a judge.",
+                    "AAEmu.Game.Models.Game.Char.Character", bot.character_id
+                ),
+            );
+            return true;
+        }
+        false
+    }
+}
+
+/// Live-server lookup of an offline crop/doodad owner's `faction_id` (`deleted = 0`) without
+/// caching, so faction changes or deletions take effect immediately (`#148`).
+fn offline_owner_faction_sync(server: &GameServer, owner_id: u32) -> Option<u32> {
+    let handle = tokio::runtime::Handle::try_current().ok()?;
+    if handle.runtime_flavor() != tokio::runtime::RuntimeFlavor::MultiThread {
+        return None;
+    }
+    tokio::task::block_in_place(|| {
+        handle.block_on(async {
+            let row = sqlx::query(
+                "SELECT CAST(faction_id AS UNSIGNED) AS faction_id FROM characters WHERE id = ? AND deleted = 0",
+            )
+            .bind(owner_id)
+            .fetch_optional(&server.db)
+            .await
+            .ok()??;
+            row.try_get::<u64, _>("faction_id").ok().map(|v| v as u32)
+        })
+    })
+}
+
+/// The bloodstain position (`victimPlayer?.Transform.World.Position ??
+/// criminal.Transform.World.Position`), rotation and victim character id.
+fn bloodstain_position(
+    server: &GameServer,
+    criminal: &WorldObject,
+    victim_owner: Option<&PlayerRef>,
+) -> ((f32, f32, f32), f32, u32) {
+    match victim_owner {
+        Some(v) => {
+            let pr = world_pos_rot(server, &WorldObject::from(v));
+            ((pr.x, pr.y, pr.z), pr.rot_z, v.character_id)
+        }
+        None => {
+            let pr = world_pos_rot(server, criminal);
+            ((pr.x, pr.y, pr.z), 0.0, 0)
+        }
+    }
+}
+
+/// `criminal.ParentWorld?.IsWater(position) == true`.
+fn is_water_at(server: &GameServer, criminal: &WorldObject, pos: (f32, f32, f32)) -> bool {
+    let Some(world) = server.world.world_of(criminal) else {
+        return false;
+    };
+    crate::systems::ai::physics::is_water(
+        server,
+        world.id,
+        crate::systems::skills::controllers::Vec3::new(pos.0, pos.1, pos.2),
+    )
+    .is_some()
+}
+
+/// `Transform.World` of any object.
+pub(crate) fn world_pos_rot(
+    server: &GameServer,
+    obj: &WorldObject,
+) -> crate::models::transform::PositionAndRotation {
+    match server.world.world_of(obj) {
+        Some(w) => w.world_pos_rot(obj),
+        None => obj.transform().local(),
+    }
+}
+
+/// `Vector3.ToString()` (`<x, y, z>`).
+pub(crate) fn fmt_vec3(v: (f32, f32, f32)) -> String {
+    format!("<{}, {}, {}>", v.0, v.1, v.2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::skills::BuffTemplate;
+    use crate::data::GameData;
+
+    fn server() -> GameServer {
+        let mut data = GameData::empty();
+        for id in [buff::WANTED, 4832] {
+            data.skills
+                .buffs
+                .insert(id, BuffTemplate::simple(id, BuffKind::Bad));
+        }
+        crate::test_support::test_server_with(data)
+    }
+
+    #[tokio::test]
+    async fn add_crime_saturates_and_keeps_wanted_threshold() {
+        let s = server();
+        let mut c = crate::test_support::test_character(1, "Crook", 0.0, 0.0);
+        let (p, change) = add_crime(&s, &mut c, 30, 0);
+        assert_eq!((c.crime_point, c.infamy_point), (30, 30));
+        assert_eq!(p.crime_state, 0);
+        assert!(change.is_empty());
+        let (p, change) = add_crime(&s, &mut c, 30, 0);
+        assert!(change.is_empty());
+        assert_eq!((c.crime_point, c.infamy_point), (60, 60));
+        // Wanted buff from CheckWantedThreshold -> crime state 1.
+        assert_eq!(p.crime_state, 1);
+        assert_eq!(
+            p,
+            SCCrimeChangedPacket {
+                points: 30,
+                crime_points: 60,
+                infamy_points: 60,
+                crime_state: 1
+            }
+        );
+        // Overflow keeps the criminal wanted.
+        c.crime_point = i16::MAX - 1;
+        let (p, _) = add_crime(&s, &mut c, 10, 0);
+        assert_eq!(c.crime_point, i16::MAX);
+        assert_eq!(p.crime_points, i16::MAX);
+        assert_eq!(p.crime_state, 1);
+        // Negative amounts clamp at 0.
+        c.crime_point = 5;
+        c.infamy_point = 5;
+        let (_, change) = add_crime(&s, &mut c, -10, 0);
+        assert!(change.is_empty());
+        assert_eq!((c.crime_point, c.infamy_point), (0, 0));
+    }
+
+    /// The video's Character Info shows `Crime Points 13 / 50` beside `Infamy Pts 13` (and
+    /// `3 / 3` after another redemption), and the wiki says "for every 1 Crime Point you
+    /// earn, you will gain 1 Infamy Point". They are separate fields: every report and every
+    /// reduction moves both by the same amount; only jail clears crime points while infamy
+    /// stays (asserted in `trial_flow_tests`). This is the real relation, not two values that
+    /// merely happen to be equal.
+    #[tokio::test]
+    async fn crime_points_and_infamy_move_together_on_gain_and_reduction() {
+        let s = server();
+        let mut c = crate::test_support::test_character(1, "Crook", 0.0, 0.0);
+        let (p, _) = add_crime(&s, &mut c, 13, 0);
+        assert_eq!((c.crime_point, c.infamy_point), (13, 13));
+        assert_eq!((p.crime_points, p.infamy_points), (13, 13));
+        let (p, _) = add_crime(&s, &mut c, -3, 0);
+        assert_eq!((c.crime_point, c.infamy_point), (10, 10));
+        assert_eq!((p.crime_points, p.infamy_points), (10, 10));
+        // The redemption message's "Total: 0" is the clamped pair, not crime points alone.
+        let (_, _) = add_crime(&s, &mut c, -30, 0);
+        assert_eq!((c.crime_point, c.infamy_point), (0, 0));
+    }
+
+    /// Infamy 1 keeps a pirate a pirate: the return needs exactly 0 (item 32212's text); and a
+    /// non-pirate whose infamy reaches 0 gets no faction change at all.
+    #[tokio::test]
+    async fn only_zero_infamy_pardons_a_pirate() {
+        use crate::test_support::{spawn_player, test_character, TestClient};
+
+        let s = server();
+        let mut client = TestClient::new(&s, 1, 1001);
+        let mut character = test_character(1, "Pirate", 100.0, 100.0);
+        character.unit.faction_id = crate::db_character::FACTION_PIRATE;
+        character.crime_point = 2;
+        character.infamy_point = 2;
+        character.is_online = true;
+        let p = spawn_player(&s, &client, character, 0x100);
+        client.drain();
+
+        let change = {
+            let mut c = p.data();
+            set_infamy_point(&s, &mut c, 1, 0)
+        };
+        assert!(change.is_empty(), "1 infamy is not 0");
+        crate::systems::social::faction::apply_crime_faction_change(&s, &p, change);
+        assert_eq!(
+            p.data().unit.faction_id,
+            crate::db_character::FACTION_PIRATE
+        );
+        assert!(client.drain().is_empty(), "no faction-change packet at 1");
+
+        {
+            let mut c = p.data();
+            c.unit.faction_id = 101;
+        }
+        let change = {
+            let mut c = p.data();
+            set_infamy_point(&s, &mut c, 0, 0)
+        };
+        assert!(change.is_empty(), "a non-pirate is not pardoned");
+        crate::systems::social::faction::apply_crime_faction_change(&s, &p, change);
+        assert_eq!(p.data().unit.faction_id, 101);
+        assert!(client.drain().is_empty());
+    }
+
+    #[tokio::test]
+    #[ignore = "requires private MySQL3317 via AAEMU_TEST_MYSQL; uses only a temporary table"]
+    async fn private_mysql_offline_crime_points_saturate() {
+        use sqlx::mysql::{MySqlConnectOptions, MySqlPoolOptions};
+        use std::str::FromStr;
+        let Ok(url) = std::env::var("AAEMU_TEST_MYSQL") else {
+            return;
+        };
+        let options = MySqlConnectOptions::from_str(&url).expect("private MySQL URL");
+        assert_eq!(
+            options.get_port(),
+            3317,
+            "only private MySQL3317 is allowed"
+        );
+        let pool = MySqlPoolOptions::new()
+            .max_connections(1)
+            .connect_with(options)
+            .await
+            .unwrap();
+        sqlx::query("CREATE TEMPORARY TABLE characters (id INT PRIMARY KEY, crime_point SMALLINT UNSIGNED, crime_record INT UNSIGNED)")
+            .execute(&pool).await.unwrap();
+        sqlx::query("INSERT INTO characters VALUES (1, 32766, 2147483646), (2, 5, 5)")
+            .execute(&pool)
+            .await
+            .unwrap();
+        let mut server = server();
+        server.db = pool.clone();
+        for (id, points, expected) in [(1, 10, (32767i64, 2147483647i64)), (2, -10, (0, 0))] {
+            add_offline_crime_points(&server, id, points).await;
+            let saved: (i64, i64) = sqlx::query_as("SELECT CAST(crime_point AS SIGNED), CAST(crime_record AS SIGNED) FROM characters WHERE id = ?")
+                .bind(id).fetch_one(&pool).await.unwrap();
+            assert_eq!(saved, expected);
+        }
+        pool.close().await;
+    }
+
+    #[test]
+    fn jury_point_setter_sends_on_change_only() {
+        let mut c = crate::test_support::test_character(1, "J", 0.0, 0.0);
+        assert!(set_jury_point(&mut c, 0).is_none());
+        assert_eq!(
+            set_jury_point(&mut c, 2),
+            Some(SCJuryPointChangedPacket { jury_point: 2 })
+        );
+    }
+
+    #[tokio::test]
+    async fn delete_character_assets_removes_the_characters_crime_events() {
+        let s = server();
+        let c = crate::test_support::test_character(9, "Gone", 0.0, 0.0);
+        for (id, criminal) in [(1, 9), (2, 9), (3, 10)] {
+            assert!(s.systems.social.crimes.insert(CrimeEvent {
+                id,
+                criminal,
+                ..CrimeEvent::default()
+            }));
+        }
+        s.systems.social.crimes.archive_evidence(1, 50);
+        crate::systems::social::session::delete_character_assets(&s, &c).await;
+        assert!(s.systems.social.crimes.get(1).is_none());
+        assert!(s.systems.social.crimes.get(2).is_none());
+        assert!(s.systems.social.crimes.get(3).is_some());
+        let (updated, deleted) = s.systems.social.crimes.pending_ids();
+        assert_eq!(updated, Vec::<u32>::new());
+        assert_eq!(deleted, vec![1, 2]);
+        // Idempotent retry does not duplicate the deletion queue.
+        crate::systems::social::session::delete_character_assets(&s, &c).await;
+        assert_eq!(s.systems.social.crimes.pending_ids().1, vec![1, 2]);
+    }
+
+    #[test]
+    fn crimes_of_player_filters_judged() {
+        let m = CrimeManager::default();
+        for (id, criminal, judged) in [(1, 7, 0), (2, 7, 100), (3, 8, 0)] {
+            assert!(m.insert(CrimeEvent {
+                id,
+                criminal,
+                judgement_time: judged,
+                ..CrimeEvent::default()
+            }));
+        }
+        let ids = |v: Vec<CrimeEvent>| v.iter().map(|e| e.id).collect::<Vec<_>>();
+        assert_eq!(ids(m.crimes_of_player(7, false)), vec![1]);
+        assert_eq!(ids(m.crimes_of_player(7, true)), vec![1, 2]);
+        m.archive_evidence(1, 50);
+        assert_eq!(m.get(1).unwrap().judgement_time, 50);
+        m.remove_evidence(3);
+        m.remove_evidence(3);
+        assert_eq!(m.pending_ids(), (vec![1], vec![3]));
+    }
+}

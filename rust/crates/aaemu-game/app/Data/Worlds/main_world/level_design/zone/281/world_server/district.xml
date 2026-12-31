@@ -1,0 +1,68 @@
+<Objects>
+ <Entity Name="LevelDesignShape_281_clay02_4" Pos="1890.2374,1198.2625,94.665611" Rotate="0.99996191,0,0,-0.0087265354" EntityClass="AreaShape" EntityId="5780" EntityGuid="42a361c8b761080a" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="386" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.0234375,725.48676,145.91937"/>
+    <Point Pos="4.4320068,1161.6323,277.20599"/>
+    <Point Pos="-2.9158936,1270.3237,294.65622"/>
+    <Point Pos="4.907959,1434.4885,308.51044"/>
+    <Point Pos="-377.90198,1446.7019,260.31885"/>
+    <Point Pos="-392.62927,1389.9097,292.53354"/>
+    <Point Pos="-688.05017,1391.3188,208.88501"/>
+    <Point Pos="-705.11523,1266.9739,231.2406"/>
+    <Point Pos="-1085.3766,1255.092,119.58985"/>
+    <Point Pos="-1360.9861,953.0943,97.633369"/>
+    <Point Pos="-1482.568,933.36981,54.480644"/>
+    <Point Pos="-1481.9269,699.94977,73.358315"/>
+    <Point Pos="-1595.5553,677.19281,-41.536423"/>
+    <Point Pos="-1605.6105,360.72516,-72.666588"/>
+    <Point Pos="-1577.6298,-416.11633,-63.980736"/>
+    <Point Pos="17.521362,-405.6814,-56.180454"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_281_dewhap_1" Pos="789.08203,1518.891,106.93398" EntityClass="AreaShape" EntityId="71000" EntityGuid="4cdb47d86fec1857" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="508" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="6.2156982,2.5065918,-0.17068481"/>
+    <Point Pos="14.744751,9.1446533,-1.1864548"/>
+    <Point Pos="19.003113,21.121338,-0.29397583"/>
+    <Point Pos="17.767334,32.102783,-1.6352234"/>
+    <Point Pos="10.181458,36.649292,-0.2394104"/>
+    <Point Pos="-20.609131,27.712891,0.41519165"/>
+    <Point Pos="-13.148132,11.737915,0.42345428"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_281_clay02_5" Pos="924,1892,141.10001" EntityClass="AreaShape" EntityId="5781" EntityGuid="4af961f3162dda7e" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="387" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-4,-15,1"/>
+    <Point Pos="-16,-30,0"/>
+    <Point Pos="-32,-39,0"/>
+    <Point Pos="-49,-41,0"/>
+    <Point Pos="-66,-37,0"/>
+    <Point Pos="-80,-26,0"/>
+    <Point Pos="-88,-12,2"/>
+    <Point Pos="-89,4,6"/>
+    <Point Pos="-88,24,0"/>
+    <Point Pos="-79,37,0"/>
+    <Point Pos="-65,45,0"/>
+    <Point Pos="-47,50,0"/>
+    <Point Pos="-28,42,10"/>
+    <Point Pos="-14,41,3"/>
+    <Point Pos="-3,24,2"/>
+    <Point Pos="-2,8,7"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

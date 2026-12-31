@@ -1,0 +1,28 @@
+<Objects>
+ <Entity Name="LevelDesignShape_307_pidesa_14" Pos="870.70667,1121.8408,167.16876" Scale="1.6416,1.6416,1.6416" EntityClass="AreaShape" EntityId="2379" EntityGuid="485d59cb76854156" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="391" value2="0" flags="0" Height="30">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-15.325195,-24.496582,0"/>
+    <Point Pos="-3.574707,-49.499146,-0.020019531"/>
+    <Point Pos="26.382813,-50.2323,0"/>
+    <Point Pos="40.716675,-30.662354,0"/>
+    <Point Pos="27.22937,0.35522461,-0.34025574"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_307_pidesa_1" Pos="1376.6248,1094.683,193.74677" Scale="1.12,1.12,1.12" EntityClass="AreaShape" EntityId="2381" EntityGuid="4a41d6cc5cf288f5" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="381" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-181.80151,-388.38568,-2.5150452"/>
+    <Point Pos="-686.19128,-379.5376,-4.3657532"/>
+    <Point Pos="-839.54175,20.825073,14.956024"/>
+    <Point Pos="-673.01886,321.66003,21.664108"/>
+    <Point Pos="-224.60974,366.0415,16.735367"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

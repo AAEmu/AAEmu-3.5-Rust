@@ -1,0 +1,47 @@
+<Objects>
+ <Entity Name="LevelDesignShape_240_goliard87_4" Pos="650.32025,450.20123,120.10041" EntityClass="AreaShape" EntityId="616" EntityGuid="40cbe2428c461e2f" Layer="sub zone" cellX="0" cellY="0">
+  <Area Id="981" Group="18" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="70">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-23.309753,-43.98938,0"/>
+    <Point Pos="-63.228027,-29.187744,0"/>
+    <Point Pos="-61.292175,-1.8966675,0"/>
+    <Point Pos="-12.425659,16.996033,0"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_240_goliard87_3" Pos="570.02002,324.95975,120.10041" EntityClass="AreaShape" EntityId="617" EntityGuid="40de14561cd7cd6a" Layer="sub zone" cellX="0" cellY="0">
+  <Area Id="980" Group="18" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="70">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.58831787,46.116547,0"/>
+    <Point Pos="40.116577,45.670319,0"/>
+    <Point Pos="39.592041,0.3883667,0"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_240_goliard87_2" Pos="582.9707,270.20908,120.10041" EntityClass="AreaShape" EntityId="618" EntityGuid="46e583c3a894e79e" Layer="sub zone" cellX="0" cellY="0">
+  <Area Id="979" Group="18" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="70">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-39.984436,-0.3616333,0"/>
+    <Point Pos="-39.990417,-41.239029,0"/>
+    <Point Pos="0.004699707,-40.772812,-7.6293945e-006"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_240_goliard87_1" Pos="539.00122,315.19904,120.10041" EntityClass="AreaShape" EntityId="619" EntityGuid="410373d811d278ef" Layer="sub zone" cellX="0" cellY="0">
+  <Area Id="978" Group="18" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="70">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="0.034484863,-39.412994,0"/>
+    <Point Pos="-50.772949,-39.346558,0"/>
+    <Point Pos="-50.22702,-0.046539307,0"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

@@ -1,0 +1,201 @@
+//! Phase-4 subsystem: NPC AI, AI paths, geodata (navmesh) and physics.
+//!
+//! C# scope: `Models/Game/AI/**` (the v2 framework: `NpcAi`, behaviors, AI characters, params,
+//! `AiPathHandler`, `AiUtils`, A* `PathNode`), `Core/Managers/AIManager`,
+//! `Core/Managers/AiPathsManager` (`Data/Path/*.path`), `Core/Managers/AiGeodataManager` +
+//! `Models/CryEngine` navigation data, `GameData/AiGameData`, `NpcManager.LoadAiParams`, the AI
+//! members of `Npc` (`MoveTowards`, `LookTowards`, `StopMovement`, `SetTarget`,
+//! `CurrentAggroTarget`, `CurrentGameStance`, `BaseMoveSpeed`, `OnDamageReceived`,
+//! `CheckIfEmptyAggroToReturn`, `ClearAllAggro`, `FindPath`), `NpcEvents`,
+//! `Units/Route/Simulation`, `Gimmick.MoveTowards`, the `ModelManager` tables the AI and the
+//! physics read.
+//!
+//! | module | C# |
+//! |---|---|
+//! | [`lua`] | the NLua subset the parameter strings need |
+//! | [`params`] | `Models/Game/AI/v2/Params/**`, AI enums |
+//! | [`data`] | `AiGameData`, `ModelManager` (actor / ship models, stances) |
+//! | [`framework`] | `NpcAi`, `BehaviorKind`, transitions, `AiCharacters/**`, `AiUtils.GetAiByType` |
+//! | [`behaviors`] | `Behavior`, `BaseCombatBehavior` and every behavior |
+//! | [`npc`], [`combat`], [`skills`], [`npc_events`] | the AI members of `Npc` / `Unit`, `NpcEvents` |
+//! | [`path_handler`] | `AiPathHandler`, `AiPathPoint`, `AiPathsManager` |
+//! | [`simulation`] | `Units/Route/Simulation` (+ `Move` / `NpcDeleteTask`) |
+//! | [`gimmick`] | `Gimmick.MoveTowards`, the flytrap gimmick |
+//! | [`geodata`] | `AiGeoDataManager`, `.bai` readers, A* `PathNode` |
+//! | [`manager`] | `AIManager` (registry, 100 ms tick, posting calls to an AI) |
+//! | [`hooks`] | the AI entry points for npcs / skills |
+//! | [`physics`] | `Physics/**`, `PhysicsManager`, `WaterBodies` (ship physics, water) |
+//! | [`collision`] | the zone's collision world on the CryPhysics port + the query service (Rust only) |
+
+pub mod behaviors;
+pub mod collision;
+pub mod combat;
+pub mod config;
+pub mod data;
+pub mod evade;
+pub mod framework;
+pub mod geodata;
+pub mod gimmick;
+pub mod group;
+pub mod hooks;
+pub mod interaction;
+pub mod lua;
+pub mod manager;
+pub mod npc;
+pub mod npc_events;
+pub mod numerics;
+pub mod packets;
+pub mod params;
+pub mod path_handler;
+pub mod physics;
+pub mod profile;
+pub mod simulation;
+pub mod skills;
+pub mod tick_view;
+
+#[cfg(test)]
+mod flow_tests;
+#[cfg(test)]
+mod group_tests;
+#[cfg(test)]
+mod perf_tests;
+#[cfg(test)]
+mod real_data_tests;
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+use dashmap::DashMap;
+
+use crate::net::registry::PacketRegistry;
+use crate::server::GameServer;
+use crate::systems::{DataLoadCtx, SaveStage};
+
+/// Game-data tables of this subsystem (`server.game_data.systems.ai`).
+#[derive(Debug, Default)]
+pub struct Data {
+    pub ai: data::AiData,
+    /// The DB columns of the collision world (`collision::data`).
+    pub collision: collision::data::CollisionData,
+}
+
+impl Data {
+    /// Loads this subsystem's tables (a failing loader aborts startup).
+    pub fn load(ctx: &DataLoadCtx<'_>) -> Result<Self, crate::data::GameDataError> {
+        Ok(Self {
+            ai: data::AiData::load(ctx)?,
+            collision: collision::data::CollisionData::load(ctx.conn).unwrap_or_default(),
+        })
+    }
+}
+
+/// Managers of this subsystem (`server.systems.ai`).
+#[derive(Debug, Default)]
+pub struct System {
+    /// `AIManager`.
+    pub ais: manager::AiManager,
+    /// `AiPathsManager`.
+    pub paths: path_handler::AiPathsManager,
+    /// `npc.Simulation` (NPCs spawned by a spawner).
+    pub simulations: DashMap<u32, simulation::SimRef>,
+    /// `WorldTemplate.GeoData` of every template.
+    pub geodata: geodata::GeoDataStore,
+    /// `Gimmick.Target` / barrel angles of the gimmicks moved by NPCs.
+    pub gimmick_moves: gimmick::GimmickMoves,
+    /// `WorldInstance.Physics` / `WorldInstance.Water`.
+    pub physics: physics::PhysicsSystem,
+    /// The collision world and query service (CryPhysics port).
+    pub collision: collision::CollisionSystem,
+    /// `Data/Path` (set at start).
+    paths_folder: Mutex<Option<PathBuf>>,
+    /// Route file names already reported as missing (see [`System::first_missing_path`]).
+    missing_paths: Mutex<std::collections::HashSet<String>>,
+    /// Last player-victim guard-help scan per `(victim, abuser)` object-id pair, unix ms
+    /// (see `behaviors::update_guard_help`).
+    pub guard_help_scans: Mutex<std::collections::HashMap<(u32, u32), i64>>,
+}
+
+impl System {
+    /// Startup (`ManagerOrchestrator`: `AiPathsManager.Load`, `AIManager.Initialize`, the
+    /// geodata of every world template) and hook installation.
+    pub async fn start(server: &Arc<GameServer>) -> anyhow::Result<()> {
+        let folder = server.config.app_path.join("Data").join("Path");
+        server.systems.ai.set_paths_folder(folder);
+        // Database-authored routes have priority over `Data/Path/*.path` (C# AiPathsManager).
+        let db_paths =
+            if let Some(settings) = server.config.connections.npc_spawn_mysql_provider.as_ref() {
+                match sqlx::mysql::MySqlPoolOptions::new()
+                    .max_connections(2)
+                    .connect_with(settings.connect_options())
+                    .await
+                {
+                    Ok(pool) => path_handler::load_database_paths(&pool).await,
+                    Err(e) => {
+                        tracing::warn!("NPC spawn DB connection for AI paths failed: {e}");
+                        Ok(Vec::new())
+                    }
+                }
+            } else {
+                path_handler::load_database_paths(&server.db).await
+            };
+        match db_paths {
+            Ok(paths) => {
+                if !paths.is_empty() {
+                    tracing::info!("Loaded {} NPC route(s) from database", paths.len());
+                }
+                server.systems.ai.paths.set_database_paths(paths);
+            }
+            Err(e) => tracing::warn!("AI paths database load failed ({e}); using file paths"),
+        }
+        let srv = server.clone();
+        tokio::task::spawn_blocking(move || {
+            srv.systems.ai.paths.load();
+            geodata::start(&srv);
+        })
+        .await?;
+        hooks::install(server);
+        manager::start_tick(server);
+        collision::residency::start(server);
+        geodata::start_bai_prewarm(server);
+        Ok(())
+    }
+
+    /// Sets `Data/Path` for both the AI paths and the simulations.
+    pub fn set_paths_folder(&self, folder: PathBuf) {
+        self.paths.set_folder(&folder);
+        *self
+            .paths_folder
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(folder);
+    }
+
+    /// True the first time route file `name` is reported missing, false afterwards, so the
+    /// warning is logged once per file name instead of on every trigger.
+    pub fn first_missing_path(&self, name: &str) -> bool {
+        self.missing_paths
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(name.to_string())
+    }
+
+    /// `Data/Path`.
+    pub fn paths_folder(&self) -> Option<PathBuf> {
+        self.paths_folder
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Nothing of this subsystem is persisted.
+    pub async fn save(
+        &self,
+        _server: &GameServer,
+        _tx: &mut sqlx::Transaction<'_, sqlx::MySql>,
+        _stage: SaveStage,
+    ) -> crate::Result<usize> {
+        Ok(0)
+    }
+}
+
+/// This subsystem has no C->S packets.
+pub fn register(_reg: &mut PacketRegistry) {}

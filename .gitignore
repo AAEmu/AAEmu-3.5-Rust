@@ -1,0 +1,24 @@
+.vs/
+.vscode/
+.idea/
+publish/
+**/hmap.dat
+**/Config.Local.json
+*.old
+*.bak
+*.packet
+*.aelcf
+# Game server client files (game_pak, extracted client data); only the readme is tracked
+/rust/crates/aaemu-game/app/ClientData/*
+!/rust/crates/aaemu-game/app/ClientData/readme.txt
+# compact.sqlite3 lives in rust/crates/aaemu-game/app/Data/ (never committed)
+*.sqlite3
+.server_files
+.client_files
+.env
+# Ghidra project dirs / scratch for client-binary analysis (see rust/CLIENT-FEATURE-GAPS.md)
+/ghidra-work/
+# Server logs and crash reports (Logs/ under each server's application directory)
+/rust/crates/aaemu-*/app/Logs/
+
+__pycache__/

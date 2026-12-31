@@ -1,0 +1,843 @@
+//! Phase-4 subsystem: vehicles — mates (mounts / pets), slaves (vehicles, ships, siege),
+//! shipyards and transfers (carriages / airships on routes).
+//!
+//! C# scope: `Core/Managers/MateManager`, `SlaveManager`, `ShipyardManager`,
+//! `TransferManager`, `GameData/{Mate,Slave,Transfer}GameData`, `Models/Game/{Mate,Slaves,
+//! Shipyard,Transfers}`, `Models/Game/Units/{Mate,Slave,Transfer}` behaviour,
+//! `Models/Game/Char/CharacterMates`, `ShipHarpoonRopeController`, the vehicle packets and the
+//! vehicle branches of `CSMoveUnitPacket`.
+//!
+//! | module | C# |
+//! |---|---|
+//! | [`data`] | `MateGameData`, `SlaveGameData`, `TransferGameData`, shipyard templates, taxations, vehicle / ship models |
+//! | [`mates`] | `MateManager`, `CharacterMates`, `Mate` (exp, xp task, regen, fall damage) |
+//! | [`slaves`] | `SlaveManager`, `SlaveSpawner`, `Slave` (death, repair points, save) |
+//! | [`transfers`] | `TransferManager`, `TransferSpawner`, `Transfer` route following |
+//! | [`shipyards`] | `ShipyardManager`, `Shipyard` build steps |
+//! | [`harpoon`] | `ShipHarpoonRopeController`, `CSUnhangPacket` |
+//! | [`movement`] | the vehicle branches of `CSMoveUnitPacket` |
+//! | [`effects`] | `RepairSlaveEffect`, the shipyard part of `CraftEffect`, backpack drop |
+//! | [`stats`] | the `Mate` / `Slave` / `Transfer` / `Shipyard` attribute getters |
+//! | [`hooks`] | physics / economy hooks, the skills / social hook wrappers |
+//! | [`packets`] | every vehicle C->S / S->C packet |
+
+pub mod audit;
+pub mod data;
+pub mod effects;
+pub mod harpoon;
+pub mod hooks;
+pub mod mates;
+pub mod movement;
+pub mod packets;
+pub mod ship_physics;
+pub mod shipyards;
+pub mod shipyards_db;
+pub mod slaves;
+pub mod stats;
+pub mod transfers;
+
+#[cfg(test)]
+mod flow_tests;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use crate::net::registry::PacketRegistry;
+use crate::server::GameServer;
+use crate::systems::SaveStage;
+use crate::world::{PlayerRef, WorldInstance, WorldObject};
+
+/// Game-data tables of this subsystem (`server.game_data.systems.vehicles`).
+pub type Data = data::VehiclesData;
+
+/// Managers of this subsystem (`server.systems.vehicles`).
+#[derive(Debug, Default)]
+pub struct System {
+    /// `world.MateManager` of every instance + the characters' `CharacterMates`.
+    pub mates: mates::MateManagers,
+    /// The loaded `SlaveSpawner`s.
+    pub slave_spawners: slaves::SlaveSpawners,
+    /// Summon identity reservations, departure/publication ordering and pending hull saves.
+    pub(crate) slave_summons: slaves::SlaveSummons,
+    /// `world.TransferManager` of every instance + the transfer spawners.
+    pub transfers: transfers::TransferManagers,
+    /// `ShipyardManager`.
+    pub shipyards: shipyards::ShipyardManager,
+    /// Hooks other owners install (physics, economy).
+    pub hooks: hooks::VehicleHooks,
+    /// Land-vehicle collision bounds by model id (`None` = no client geometry), loaded once
+    /// per model by [`slaves::bind_gap`]. The model geometry is immutable, so no invalidation.
+    pub(crate) vehicle_bounds:
+        dashmap::DashMap<u32, Option<aaemu_physics::geometry::primitives::BoxPrim>>,
+    /// `SlaveGameData._attachPoints` after a `/scripts reloadslavepoints` (`None` = the loaded
+    /// game data).
+    reloaded_attach_points: std::sync::RwLock<Option<AttachPoints>>,
+}
+
+/// `SlaveGameData._attachPoints` (model id -> attach point -> location).
+type AttachPoints = std::collections::HashMap<u32, Vec<(u8, data::AttachPointLocation)>>;
+
+impl System {
+    /// `SlaveGameData.LoadSlaveAttachmentPointLocations()` at runtime (GM `scripts
+    /// reloadslavepoints`): re-reads `Data/slave_attach_points*.json`.
+    pub fn reload_slave_attachment_point_locations(&self, server: &GameServer) {
+        let mut d = data::VehiclesData::default();
+        d.load_slave_attachment_point_locations(&server.config.app_path.join("Data"));
+        *self
+            .reloaded_attach_points
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(d.attach_points);
+    }
+
+    /// `SlaveGameData.GetAttachPointsForSlave(modelId)` (the reloaded table when there is one).
+    pub fn attach_points_for_slave(
+        &self,
+        server: &GameServer,
+        model_id: u32,
+    ) -> Option<Vec<(u8, data::AttachPointLocation)>> {
+        if let Some(points) = self
+            .reloaded_attach_points
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .as_ref()
+        {
+            return points.get(&model_id).cloned();
+        }
+        server
+            .game_data
+            .systems
+            .vehicles
+            .attach_points_for_slave(model_id)
+            .map(<[_]>::to_vec)
+    }
+
+    /// Startup: hook installation (skills `NpcSkillHooks`, social `SocialHooks`), the transfer
+    /// tick (100 ms), `SendMySlaveTask` (5 s), `ShipyardTickTask` (1 min) and the mate / slave
+    /// regen tick (`OnActiveRegionTick`, 1 s).
+    pub async fn start(server: &Arc<GameServer>) -> anyhow::Result<()> {
+        install_hooks(server);
+        tracing::info!("TransferTickTask: Started");
+        tracing::info!("Initialising Shipyard Manager...");
+        match shipyards_db::load_all(server).await {
+            Ok(n) => tracing::info!("Restored {n} shipyards"),
+            Err(e) => tracing::error!("Shipyards not restored: {e}"),
+        }
+        tracing::warn!("ShipyardUpdateInfoTick: Started");
+        spawn_ticker_with_elapsed(
+            server,
+            Duration::from_millis(transfers::TICK_MS),
+            Duration::ZERO,
+            transfers::transfer_tick_with_elapsed,
+        );
+        spawn_ticker(server, Duration::from_secs(5), Duration::ZERO, |s| {
+            slaves::send_my_slave_packet_to_all_owners(s)
+        });
+        spawn_ticker(
+            server,
+            shipyards::TICK_INTERVAL,
+            shipyards::TICK_START_DELAY,
+            shipyards::shipyard_tick,
+        );
+        spawn_ticker(server, Duration::from_secs(1), Duration::ZERO, |s| {
+            active_region_tick(s)
+        });
+        Ok(())
+    }
+
+    /// `SaveManager.DoSave` part (`AfterCharacters`): the online characters' mates
+    /// (`Character.Save` -> `Mates.Save`) and every slave of every world. Returns the number of
+    /// slaves saved (the C# commit counter).
+    pub async fn save(
+        &self,
+        server: &GameServer,
+        tx: &mut sqlx::Transaction<'_, sqlx::MySql>,
+        stage: SaveStage,
+    ) -> crate::Result<usize> {
+        if stage != SaveStage::AfterCharacters {
+            return Ok(0);
+        }
+        for p in server.world.all_characters() {
+            let id = p.data().id;
+            if let Err(e) = mates::save_character_mates(server, tx, id).await {
+                tracing::error!("{e}");
+            }
+        }
+        let shipyards = shipyards_db::save_all(server, tx).await?;
+        Ok(slaves::save_all(server, tx).await? + shipyards)
+    }
+}
+
+/// Hook installation of this subsystem: the ship physics hooks
+/// ([`ship_physics::VehicleShipPhysics`]), the economy summon item hooks
+/// ([`VehicleSummonHooks`]), and the services radar ship lists ([`RadarShips`]). The npcs
+/// `NpcSkillHooks` and social `SocialHooks` call `systems::vehicles` directly for the mate /
+/// slave / dismount parts.
+pub fn install_hooks(server: &GameServer) {
+    server
+        .systems
+        .hooks
+        .ship_physics
+        .install(Arc::new(ship_physics::VehicleShipPhysics));
+    server
+        .systems
+        .economy
+        .hooks
+        .summons
+        .install(Arc::new(VehicleSummonHooks));
+    server
+        .systems
+        .services
+        .radar
+        .ships
+        .install(Arc::new(RadarShips));
+}
+
+/// `SummonItemHooks`: blocks destroying a `SummonSlave` certificate while its vessel is live
+/// (reporting loaded cargo first, otherwise `SLAVE_SPAWN_ITEM_LOCKED`), cleans up DB vessel rows
+/// when a `SummonSlave` certificate is destroyed, and forwards mate gear change events.
+pub struct VehicleSummonHooks;
+
+impl crate::systems::economy::hooks::SummonItemHooks for VehicleSummonHooks {
+    fn can_destroy_summon_slave(
+        &self,
+        server: &GameServer,
+        item: &crate::models::item::Item,
+    ) -> bool {
+        if let Some((world, ship)) = slaves::find_live_vessel_for_item(server, item) {
+            if let Some(owner) = server.world.character_by_id(item.owner_id as u32) {
+                if slaves::has_cargo(server, &world, &ship) {
+                    error(&owner, error::SLAVE_EQUIPMENT_LOADED_ITEM);
+                } else {
+                    error(&owner, error::SLAVE_SPAWN_ITEM_LOCKED);
+                }
+            }
+            return false;
+        }
+        true
+    }
+
+    fn on_slave_item_destroyed(&self, server: &GameServer, item: &crate::models::item::Item) {
+        let db_id = item.details.slave_db_id;
+        if db_id == 0 {
+            return;
+        }
+        let owner_id = item.owner_id as u32;
+        let Some(owner) = server.world.character_by_id(owner_id) else {
+            return;
+        };
+        let (Some(server), Ok(rt)) = (server.self_arc(), tokio::runtime::Handle::try_current())
+        else {
+            return;
+        };
+        rt.spawn(async move {
+            slaves::on_delete_slave_item(&server, &owner, db_id).await;
+        });
+    }
+
+    fn on_mate_equipment_changed(
+        &self,
+        server: &GameServer,
+        owner: &PlayerRef,
+        mate_id: u32,
+        item: &crate::models::item::Item,
+        slot: u8,
+        entered: bool,
+    ) {
+        crate::systems::economy::mate_equipment::on_mate_equipment_changed(
+            server, owner, mate_id, item, slot, entered,
+        );
+    }
+}
+
+/// `RadarShipHooks`: `SlaveManager.GetActiveSlavesByKinds(Boat, Fishboat, Speedboat,
+/// MerchantShip, BigSailingShip, SmallSailingShip)` of one world instance.
+pub struct RadarShips;
+
+impl crate::systems::services::radar::RadarShipHooks for RadarShips {
+    fn active_ships(
+        &self,
+        server: &GameServer,
+        world: &Arc<WorldInstance>,
+    ) -> Vec<crate::world::SlaveRef> {
+        use data::slave_kind::*;
+        slaves::get_active_slaves_by_kinds(
+            server,
+            world,
+            &[
+                BOAT,
+                FISHBOAT,
+                SPEEDBOAT,
+                MERCHANT_SHIP,
+                BIG_SAILING_SHIP,
+                SMALL_SAILING_SHIP,
+            ],
+            u32::MAX,
+        )
+    }
+}
+
+pub(crate) fn spawn_ticker(
+    server: &Arc<GameServer>,
+    period: Duration,
+    first_delay: Duration,
+    f: impl Fn(&GameServer) + Send + Sync + 'static,
+) {
+    spawn_ticker_with_elapsed(server, period, first_delay, move |server, _| f(server));
+}
+
+fn spawn_ticker_with_elapsed(
+    server: &Arc<GameServer>,
+    period: Duration,
+    first_delay: Duration,
+    f: impl Fn(&GameServer, Duration) + Send + Sync + 'static,
+) {
+    let f = Arc::new(f);
+    let weak = Arc::downgrade(server);
+    tokio::spawn(async move {
+        if !first_delay.is_zero() {
+            tokio::time::sleep(first_delay).await;
+        }
+        let mut iv = tokio::time::interval(period);
+        let mut previous_tick = None;
+        loop {
+            iv.tick().await;
+            let Some(s) = weak.upgrade() else { break };
+            let tick = tokio::time::Instant::now();
+            let elapsed = previous_tick
+                .replace(tick)
+                .map_or(period, |last| tick - last);
+            let f = f.clone();
+            crate::systems::run_blocking(&s, move |s| f(s, elapsed)).await;
+        }
+    });
+}
+
+/// Registers this subsystem's C->S packets.
+pub fn register(reg: &mut PacketRegistry) {
+    packets::register(reg);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------------------------
+
+/// `DateTime.UtcNow` in unix ms.
+pub fn now_ms() -> i64 {
+    crate::world::now_ms()
+}
+
+/// The world instance of an object (its region's instance, else its transform's).
+pub fn world_of(server: &GameServer, obj: &WorldObject) -> Option<Arc<WorldInstance>> {
+    server.world.world_of(obj)
+}
+
+/// `GameObject.BroadcastPacket(packet, self)`.
+pub fn broadcast(
+    server: &GameServer,
+    obj: &WorldObject,
+    packet: &dyn crate::net::packet::ServerPacket,
+    include_self: bool,
+) {
+    crate::systems::skills::broadcast(server, obj, packet, include_self);
+}
+
+/// `ErrorMessageType` values this subsystem sends.
+pub mod error {
+    pub const NO_PERMISSION_TO_LOOT: i16 = 6;
+    pub const ITEM_FAILED_REPAIR: i16 = 23;
+    pub const NOT_ENOUGH_MONEY: i16 = 26;
+    pub const NOT_ENOUGH_ITEM: i16 = 27;
+    pub const SLAVE_CANNOT_BIND: i16 = 96;
+    /// `SLAVE_ALREADY_HAS_MASTER`: the owners-mark driver refusal and a taken seat. The C# was
+    /// silent for a taken seat; the reply is now required to clear the client's pending bind
+    /// request (the exact original code is capture-pending S11-C2).
+    pub const SLAVE_ALREADY_HAS_MASTER: i16 = 97;
+    /// `TOO_FAR_AWAY`: the client's 0x9a bind / interaction reach refusal.
+    pub const TOO_FAR_AWAY: i16 = 154;
+    /// `SLAVE_SPAWN_SHIP_NEED_MORE_SPACE`: the 1.2 client's summon search found no spot.
+    pub const SLAVE_SPAWN_SHIP_NEED_MORE_SPACE: i16 = 100;
+    pub const SLAVE_SPAWN_ITEM_LOCKED: i16 = 101;
+    /// `MATE_CANNOT_SPAWN_NO_SPACE` (mates; the slave path uses the ship code above).
+    pub const MATE_CANNOT_SPAWN_NO_SPACE: i16 = 108;
+    pub const SLAVE_UNBIND_FIRST: i16 = 102;
+    pub const ITEM_NOT_FOR_PET: i16 = 204;
+    pub const NOT_READY: i16 = 206;
+    pub const SLAVE_SPAWN_ERROR_DESTROYED: i16 =
+        crate::systems::economy::error_message::SLAVE_SPAWN_ERROR_DESTROYED;
+    pub const SLAVE_SPAWN_ERROR_NEED_REPAIR_TIME: i16 = 540;
+    pub const SLAVE_DESPAWN_NEAR_THE_SLAVE: i16 =
+        crate::systems::economy::error_message::SLAVE_DESPAWN_NEAR_THE_SLAVE;
+    pub const SLAVE_CANNOT_REMOVE_WHILE_IN_COMBAT: i16 =
+        crate::systems::economy::error_message::SLAVE_CANNOT_REMOVE_WHILE_IN_COMBAT;
+    pub const INVALID_SUMMON_LOCATION: i16 =
+        crate::systems::economy::error_message::INVALID_LOCATION;
+    pub const SLAVE_EQUIPMENT_LOADED_ITEM: i16 = 801;
+}
+
+/// `Character.SendErrorMessage(type)`.
+pub fn error(p: &PlayerRef, error: i16) {
+    p.send(crate::packets::world::SCErrorMsgPacket::new(error, 0, true));
+}
+
+/// `Character.SendErrorMessage(type)` for a slave bind refusal. The client sets the pending bind
+/// request (local actor `+0x10`) in the `CSBindSlave` builder (`FUN_393464a0`), refuses a repeat
+/// with `already_requested` 0x13 while it is set (`FUN_39346290`), and clears it in
+/// `FUN_393457e0` for codes 0x48/0x60/0x61/0x66/0x9a. `HandleErrorMessage` only reaches that
+/// function when `isNotify` is false: with it true it takes the notify branch
+/// (`FUN_391e5070` -> `FUN_391e4f00`) and returns first. A notify refusal therefore leaves the
+/// client stuck on "already requested", sending nothing (live log 2026-11-01 14:22:50-14:40).
+pub fn bind_error(p: &PlayerRef, error: i16) {
+    p.send(crate::packets::world::SCErrorMsgPacket::new(
+        error, 0, false,
+    ));
+}
+
+/// `Unit.SetPosition(x, y, z, roll, pitch, yaw)` of a world object (+ the region update of
+/// `WorldManager.AddVisibleObject` and, for characters, the skills tail of
+/// `Character.SetPosition`).
+#[allow(clippy::too_many_arguments)]
+pub fn set_unit_position(
+    server: &GameServer,
+    obj: &WorldObject,
+    x: f32,
+    y: f32,
+    z: f32,
+    rx: f32,
+    ry: f32,
+    rz: f32,
+) {
+    let old = {
+        let t = obj.transform();
+        (t.x, t.y, t.z)
+    };
+    obj.with_transform(|t| t.set_position(x, y, z, rx, ry, rz));
+    if let Some(world) = world_of(server, obj) {
+        let changes = world.add_visible_object(obj, &server.view_ctx());
+        crate::world::session::handle_zone_changes(server, changes);
+    }
+    match obj.as_player() {
+        Some(p) => crate::systems::skills::on_moved(server, p, old, 0),
+        None => crate::systems::skills::water::update_unit_under_water(server, obj),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Entry points for shared code
+// ---------------------------------------------------------------------------------------------
+
+/// `Character.ForceDismount(reason)`: off any mate seat, off any slave, out of a doodad seat,
+/// `Transform.DetachAll()`. `true` when a mate / slave dismount happened.
+/// `Character.ForceDismount`: releases a mate mount, a slave seat, a doodad bond and a transfer
+/// passenger seat before a server-side move. Returns `true` when a mate / slave / transfer
+/// attachment was released (a plain doodad bond is unbound but does not set the flag).
+///
+/// Not every same-world `SCTeleportUnit` sender calls this; `world::session::teleport_ended`
+/// releases a remaining transfer seat once for those paths as well.
+pub fn force_dismount(server: &GameServer, player: &PlayerRef, reason: u8) -> bool {
+    let mut res = false;
+    // A transfer seat has no mate / slave record, so release it here too: the instance-change
+    // and command teleports call this before moving the character.
+    res |= transfers::unboard_all(server, player, reason);
+    let instance = player.data().unit.transform.instance_id;
+    if let Some((mate, point)) = server
+        .systems
+        .vehicles
+        .mates
+        .get(instance)
+        .get_is_mounted(player.obj_id)
+    {
+        let tl = u32::from(mate.data().unit.tl_id);
+        mates::unmount_mate(server, player, tl, point, reason);
+        res = true;
+    }
+    if let Some(world) = server.world.world(instance) {
+        if let Some((slave, _)) = slaves::get_is_mounted(&world, player.obj_id) {
+            let tl = u32::from(slave.data().unit.tl_id);
+            slaves::unbind_slave(server, player, tl, reason);
+            res = true;
+        }
+    }
+    // If they are still sitting down, detach them first
+    let bonding = player.data().bonding;
+    if let Some(b) = bonding {
+        crate::systems::npcs::doodad::manager::unbond_doodad(
+            server,
+            player,
+            player.obj_id,
+            b.owner_obj_id,
+        );
+    }
+    let me = WorldObject::from(player);
+    if let Some(world) = world_of(server, &me) {
+        world.detach_children(&me);
+        world.detach_child(&me);
+    } else {
+        player.data().unit.transform.parent_obj_id = 0;
+    }
+    crate::systems::social::session::update_team_position(server, player, true);
+    res
+}
+
+/// `Unit.DoDie` overrides of the vehicle kinds: `true` when the death was handled here
+/// (`Slave.DoDie` replaces the base implementation).
+pub fn on_do_die(
+    server: &GameServer,
+    victim: &WorldObject,
+    killer: Option<&WorldObject>,
+    kill_reason: crate::systems::skills::types::KillReason,
+) -> bool {
+    match victim {
+        WorldObject::Slave(s) => {
+            slaves::do_die(server, s, killer, kill_reason);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// `Events.OnDeath` subscribers of the vehicle kinds (`Shipyard.OnDeath`; a mate flags its summon
+/// item dead), raised by the base
+/// `Unit.DoDie` right after the buff death triggers.
+pub fn on_death_event(server: &GameServer, victim: &WorldObject) {
+    match victim {
+        WorldObject::Shipyard(s) => shipyards::on_death(server, s),
+        WorldObject::Mate(m) => mates::on_death(server, m),
+        WorldObject::Player(p) => {
+            slaves::on_character_death(server, p);
+            // A dead passenger leaves the carriage too; the C# had no transfer boarding at all.
+            transfers::unboard_all(server, p, slaves::attach_reason::NONE);
+        }
+        _ => {}
+    }
+}
+
+/// `DoHpChangeTrigger(triggerValue, ...)` overrides (`Slave`: repair points).
+pub fn on_hp_change_trigger(server: &GameServer, unit: &WorldObject, trigger_value: i32) {
+    if let WorldObject::Slave(s) = unit {
+        slaves::do_hp_change_trigger(server, s, trigger_value);
+    }
+}
+
+/// `Unit.OnZoneChange` overrides (`Mate` / `Slave`: the passengers' zone change).
+pub fn on_unit_zone_change(server: &GameServer, unit: &WorldObject, last_zone: u32, new_zone: u32) {
+    match unit {
+        WorldObject::Mate(m) => mates::on_zone_change(server, m, last_zone, new_zone),
+        WorldObject::Slave(s) => slaves::on_zone_change(server, s, last_zone, new_zone),
+        _ => {}
+    }
+}
+
+/// `Unit.DoFallDamage` with the `Mate` override (riders take the fall too).
+pub fn do_fall_damage(server: &GameServer, unit: &WorldObject, fall_vel: u16) -> i32 {
+    match unit {
+        WorldObject::Mate(m) => mates::do_fall_damage(server, m, fall_vel),
+        other => crate::systems::skills::combat::do_fall_damage(server, other, fall_vel),
+    }
+}
+
+/// `Unit.OnActiveRegionTick` regen part of the vehicle kinds (`Mate.RegenTick`,
+/// `Slave.RegenTick`) for the units around players.
+pub fn active_region_tick(server: &GameServer) {
+    let mut seen = std::collections::HashSet::new();
+    for world in server.world.worlds() {
+        for p in world.all_characters() {
+            let me = WorldObject::from(&p);
+            for o in world.objects_around(&me) {
+                if !seen.insert(o.obj_id()) {
+                    continue;
+                }
+                match &o {
+                    WorldObject::Mate(m) => mates::regen_tick(server, m),
+                    WorldObject::Slave(s) => slaves::regen_tick(server, s),
+                    _ => {}
+                }
+            }
+        }
+    }
+}
+
+/// `CSSelectCharacterPacket` part: every instance's mates of the character are despawned and
+/// a pending vehicle despawn task is cancelled.
+pub fn on_character_selected(server: &GameServer, player: &PlayerRef) {
+    let char_id = player.data().id;
+    mates::on_character_selected(server, char_id);
+    server
+        .systems
+        .vehicles
+        .slave_summons
+        .reconnect(server, player);
+}
+
+/// `CharacterMates.Load` (called from `Character.Load` at character select, before inventory
+/// packets are built).
+pub async fn load_character(server: &GameServer, character: &crate::models::character::Character) {
+    let character_id = character.id;
+    if let Err(e) = mates::load_character_mates(server, character_id).await {
+        tracing::error!("CharacterMates.Load({character_id}): {e}");
+        return;
+    }
+    if let Some(mates) = server.systems.vehicles.mates.character_mates(character_id) {
+        mates.restore_certificate_details(character);
+    }
+}
+
+/// `Character.SaveDirectlyToDatabase` part: `Mates.Save`.
+pub async fn save_character(server: &GameServer, character_id: u32) {
+    let mut conn = match server.db.acquire().await {
+        Ok(c) => c,
+        Err(e) => {
+            tracing::error!("Mates.Save: {e}");
+            return;
+        }
+    };
+    if let Err(e) = mates::save_character_mates(server, &mut conn, character_id).await {
+        tracing::error!("Mates.Save: {e}");
+    }
+}
+
+/// The logout extension of `EnterWorldManager.Leave` (+10 minutes with an active vehicle).
+pub fn leave_extra_logout_ms(server: &GameServer, player: &PlayerRef) -> i32 {
+    if slaves::owned_roots(server, player.character_id).is_empty() {
+        0
+    } else {
+        1000 * 60 * 10
+    }
+}
+
+/// `EnterWorldManager.LeaveWorldTask` part: despawn the owned mates and slaves (the caller then
+/// closes coffers and calls [`force_dismount`], as the C# order).
+pub fn on_leave_world(server: &GameServer, player: &PlayerRef) {
+    let _items = server.systems.economy.operation_scope();
+    transfers::unboard_all(server, player, slaves::attach_reason::NONE);
+    let Some(_departure) = server
+        .systems
+        .vehicles
+        .slave_summons
+        .departure(server, player)
+    else {
+        return;
+    };
+    let (instance, id) = {
+        let c = player.data();
+        (c.unit.transform.instance_id, c.id)
+    };
+    mates::remove_and_despawn_all_active_owned_mates(server, instance, id);
+    slaves::remove_and_despawn_all_active_owned_slaves(server, player, false);
+    let sus = &server.systems.services.sus;
+    sus.reset_analyze_player_delta_movement(id);
+    sus.forget_object(player.obj_id);
+}
+
+/// `GameConnection.OnDisconnect` part: `RemoveAndDespawnActiveOwnedMatesSlaves()` (owned mates
+/// now, the active vehicle 10 minutes later unless the character logs in again).
+pub fn on_disconnect(server: &GameServer, player: &PlayerRef) {
+    let _items = server.systems.economy.operation_scope();
+    transfers::unboard_all(server, player, slaves::attach_reason::NONE);
+    let Some(_departure) = server
+        .systems
+        .vehicles
+        .slave_summons
+        .departure(server, player)
+    else {
+        return;
+    };
+    let (instance, id) = {
+        let c = player.data();
+        (c.unit.transform.instance_id, c.id)
+    };
+    mates::remove_and_despawn_all_active_owned_mates(server, instance, id);
+    let sus = &server.systems.services.sus;
+    sus.reset_analyze_player_delta_movement(id);
+    sus.forget_object(player.obj_id);
+    force_dismount_and_despawn(server, player, 1000 * 60 * 10);
+}
+
+static LEAVE_TASK_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// `Character.ForceDismountAndDespawn(reason, timeToDespawn)`.
+pub fn force_dismount_and_despawn(
+    server: &GameServer,
+    player: &PlayerRef,
+    time_to_despawn_ms: u64,
+) -> bool {
+    let res = force_dismount(server, player, slaves::attach_reason::PREFAB_CHANGED);
+    for (world, slave) in slaves::owned_roots(server, player.character_id) {
+        let gen = LEAVE_TASK_GEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        slave.data().leave_task = gen;
+        let (Some(server), Ok(rt)) = (server.self_arc(), tokio::runtime::Handle::try_current())
+        else {
+            continue;
+        };
+        let player = player.clone();
+        let lease = server
+            .systems
+            .vehicles
+            .slave_summons
+            .diagnostics
+            .retirement(&slave, gen);
+        rt.spawn(async move {
+            let task_lease = lease;
+            tokio::time::sleep(Duration::from_millis(time_to_despawn_ms)).await;
+            task_lease.phase("active");
+            let _items = server.systems.economy.operation_scope();
+            let _publication = server
+                .systems
+                .vehicles
+                .slave_summons
+                .publication_gate
+                .lock();
+            if slave.data().leave_task != gen {
+                return;
+            }
+            if !world
+                .slave(slave.obj_id)
+                .is_some_and(|live| Arc::ptr_eq(&live, &slave))
+            {
+                return;
+            }
+            // A timer belongs to this hull, not whichever ship the owner summons later.
+            slaves::delete(&server, Some(&player), world.id, slave.obj_id, false);
+        });
+    }
+    res
+}
+
+/// `Character.ForceDismountAndDespawn(slave, timeToDespawn)` (Mirage test vehicles): dismount
+/// now, `RemoveAndDespawnTestSlave` (`Delete(owner, slave.ObjId, false)`) later.
+pub fn force_dismount_and_despawn_test_slave(
+    server: &GameServer,
+    player: &PlayerRef,
+    slave: Option<&crate::world::SlaveRef>,
+    time_to_despawn_ms: u64,
+) -> bool {
+    let res = force_dismount(server, player, slaves::attach_reason::PREFAB_CHANGED);
+    let Some(slave) = slave else {
+        return res;
+    };
+    let gen = LEAVE_TASK_GEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    slave.data().leave_task = gen;
+    let (Some(server), Ok(rt)) = (server.self_arc(), tokio::runtime::Handle::try_current()) else {
+        return res;
+    };
+    let (player, slave) = (player.clone(), slave.clone());
+    let lease = server
+        .systems
+        .vehicles
+        .slave_summons
+        .diagnostics
+        .retirement(&slave, gen);
+    rt.spawn(async move {
+        let task_lease = lease;
+        tokio::time::sleep(Duration::from_millis(time_to_despawn_ms)).await;
+        task_lease.phase("active");
+        let _items = server.systems.economy.operation_scope();
+        let _publication = server.systems.vehicles.slave_summons.publication_scope();
+        if slave.data().leave_task != gen {
+            return;
+        }
+        let instance = slave.data().unit.transform.instance_id;
+        if !server
+            .world
+            .world(instance)
+            .and_then(|w| w.slave(slave.obj_id))
+            .is_some_and(|live| Arc::ptr_eq(&live, &slave))
+        {
+            return;
+        }
+        slaves::delete(&server, Some(&player), instance, slave.obj_id, false);
+    });
+    res
+}
+
+/// `PortalManager.UsePortal` part when changing instance: refuse when the active vehicle holds
+/// an item (`SlaveEquipmentLoadedItem`, `false`), else despawn the owned mates and slaves.
+pub fn on_instance_change(server: &GameServer, player: &PlayerRef) -> bool {
+    let instance = player.data().unit.transform.instance_id;
+    if let Some(world) = server.world.world(instance) {
+        if let Some(slave) = slaves::get_active_slave_by_owner_obj_id(&world, player.obj_id) {
+            if slaves::has_cargo(server, &world, &slave) {
+                error(player, error::SLAVE_EQUIPMENT_LOADED_ITEM);
+                return false;
+            }
+        }
+    }
+    let id = player.data().id;
+    mates::remove_and_despawn_all_active_owned_mates(server, instance, id);
+    slaves::remove_and_despawn_all_active_owned_slaves(server, player, false);
+    true
+}
+
+/// A server-forced teleport moves the owner away from the position the active mates were left
+/// at, so the mates are dismissed with the move instead of standing at the old spot (the 1.2
+/// C# did this only for instance-changing portals; a same-instance portal, a recall or a GM
+/// teleport left the mate behind — tester report 2026-11-12). A rider is detached first:
+/// [`mates::remove_and_despawn_all_active_owned_mates`] unmounts every seat before deleting the
+/// mate. Logout / disconnect already use the same rule.
+pub fn on_player_teleported(server: &GameServer, player: &PlayerRef) {
+    let (instance, id) = {
+        let c = player.data();
+        (c.unit.transform.instance_id, c.id)
+    };
+    mates::remove_and_despawn_all_active_owned_mates(server, instance, id);
+}
+
+/// The mount / slave branch of `CSStartSkillPacket` after the mount skill was used: the
+/// harpoon rope controller (slave casters) and the rider / operator skill
+/// (`MateGameData.GetMountAttachedSkills`). `mount_skill_id` is the `mount_skills` row the
+/// client pressed (`SkillCasterMount.MountSkillTemplateId`). Returns the rider skill id
+/// (0 = none).
+pub fn on_mount_skill_used(
+    server: &GameServer,
+    player: &PlayerRef,
+    caster: &WorldObject,
+    skill_id: u32,
+    mount_skill_id: u32,
+    success: bool,
+    target: &crate::systems::skills::types::SkillCastTarget,
+) -> u32 {
+    let is_vehicle = caster.as_mate().is_some() || caster.as_slave().is_some();
+    let attached = if is_vehicle {
+        let ap = player.data().attached_point;
+        server
+            .game_data
+            .systems
+            .vehicles
+            .mount_attached_skill(mount_skill_id, ap)
+    } else {
+        0
+    };
+    if success {
+        if let Some(slave) = caster.as_slave() {
+            harpoon::on_slave_skill_used(server, slave, skill_id, target, player);
+        }
+    }
+    attached
+}
+
+/// `transfer.Spawner.Respawn(transfer)` (`Spawner<T>.Respawn` = `Spawn(0)`) of the spawn
+/// manager's respawn tick.
+pub fn respawn_object(server: &GameServer, obj: &WorldObject) {
+    if let WorldObject::Transfer(t) = obj {
+        if let Some(s) = server.systems.vehicles.transfers.spawner_of(t.obj_id) {
+            s.respawn(server);
+        }
+    }
+}
+
+/// `GameObject.Delete()` of the vehicle kinds by the spawn manager's despawn tick
+/// (`transfer.Spawner.Despawn(transfer)`, `slave.Delete()`): `true` when handled.
+pub fn despawn_object(server: &GameServer, obj: &WorldObject) -> bool {
+    match obj {
+        WorldObject::Transfer(t) => {
+            let Some(world) = server.world.world_of(obj) else {
+                return false;
+            };
+            let Some(s) = server.systems.vehicles.transfers.spawner_of_live(&world, t) else {
+                return false;
+            };
+            // The spawn manager's despawn tick releases `t.obj_id` itself once finished.
+            s.despawn_in_world(server, &world, t, true)
+        }
+        _ => false,
+    }
+}

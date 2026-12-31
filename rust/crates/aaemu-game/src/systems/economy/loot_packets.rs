@@ -1,0 +1,432 @@
+//! Loot packets: `SCLootBagDataPacket`, `SCLootItemTookPacket`, `SCLootItemFailedPacket`,
+//! `SCLootDicePacket`, `SCLootDiceNotifyPacket`, `SCLootDiceSummaryPacket`,
+//! `SCLootableStatePacket`, `SCUnitLootingStatePacket`, `SCTeamLootingRuleChangedPacket` and the
+//! `LootingRule` model (`Models/Game/Team/LootingRule`). The C->S handlers are in
+//! [`super::looting`].
+
+use aaemu_commons::{packet_stream::Result as StreamResult, Marshal, PacketStream};
+
+use crate::models::item::Item;
+use crate::net::packet::LEVEL_ENCRYPTED;
+use crate::opcodes::sc;
+use crate::packets::packet_def;
+
+/// `LootOwnerType`.
+pub mod loot_owner_type {
+    pub const NONE: u16 = 0;
+    pub const NPC: u16 = 1;
+    pub const DOODAD: u16 = 2;
+}
+
+/// The 3.5 loot row id (`iid`): `(ownerObjId << 32) | (ownerType << 16) | itemIndex`.
+///
+/// The client keys its loot rows by this value (`SCLootableState` carries it with index 0,
+/// `SCLootItemTook`/`Failed` with the item slot, and `CSLootItem` sends it back).
+pub fn loot_iid(owner_obj_id: u32, owner_type: u16, item_index: u16) -> u64 {
+    (u64::from(owner_obj_id) << 32) | (u64::from(owner_type) << 16) | u64::from(item_index)
+}
+
+/// `LootingRuleMethod`.
+pub mod looting_rule_method {
+    pub const FREE_FOR_ALL: u8 = 0;
+    pub const ROTATE_WINNER: u8 = 1;
+    pub const LOOT_MASTER: u8 = 2;
+    /// Used internally.
+    pub const PUBLIC: u8 = 0xFF;
+}
+
+/// `LootingRule`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LootingRule {
+    /// `LootingRuleMethod`.
+    pub loot_method: u8,
+    pub minimum_grade: u8,
+    pub loot_master: u32,
+    pub roll_for_bind_on_pickup: bool,
+}
+
+impl Default for LootingRule {
+    /// The C# property initialisers (`RotateWinner`, Grand+, roll for BoP).
+    fn default() -> Self {
+        Self {
+            loot_method: looting_rule_method::ROTATE_WINNER,
+            minimum_grade: 2,
+            loot_master: 0,
+            roll_for_bind_on_pickup: true,
+        }
+    }
+}
+
+impl LootingRule {
+    /// `LootingRule.Read`.
+    pub fn read(s: &mut PacketStream) -> StreamResult<Self> {
+        Ok(Self {
+            loot_method: s.read_u8()?,
+            minimum_grade: s.read_u8()?,
+            loot_master: s.read_u32()?,
+            roll_for_bind_on_pickup: s.read_bool()?,
+        })
+    }
+}
+
+impl Marshal for LootingRule {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u8(self.loot_method)
+            .write_u8(self.minimum_grade)
+            .write_u32(self.loot_master)
+            .write_bool(self.roll_for_bind_on_pickup);
+    }
+}
+
+/// `SCLootBagDataPacket(items, lootAll)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCLootBagDataPacket {
+    pub items: Vec<Item>,
+    pub loot_all: bool,
+}
+packet_def!(
+    SCLootBagDataPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootBagDataPacket
+);
+impl Marshal for SCLootBagDataPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u8(self.items.len() as u8);
+        for i in &self.items {
+            i.write(s);
+        }
+        s.write_bool(self.loot_all);
+    }
+}
+
+/// `SCLootItemTookPacket(type, iid, count)` — the 3.5 client reader `sub_3C41BA70` reads
+/// `type: u32` (item template id), `iid: u64` (see [`loot_iid`]) and `count: i32`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCLootItemTookPacket {
+    pub item_template_id: u32,
+    pub item_index: u16,
+    pub loot_owner_type: u16,
+    pub loot_owner_id: u32,
+    pub count: i32,
+}
+packet_def!(
+    SCLootItemTookPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootItemTookPacket
+);
+impl Marshal for SCLootItemTookPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u32(self.item_template_id)
+            .write_u64(loot_iid(
+                self.loot_owner_id,
+                self.loot_owner_type,
+                self.item_index,
+            ))
+            .write_i32(self.count);
+    }
+}
+
+/// `SCLootItemFailedPacket(errorMessage, iid, type, ownerObjId)` — the 3.5 client reader
+/// `sub_3C41B990` reads `errorMessage: i16`, `iid: u64` (see [`loot_iid`]), `type: u32`
+/// (loot owner type) and `ownerObjId: bc`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCLootItemFailedPacket {
+    pub error_message: i16,
+    pub loot_owner_type: u16,
+    pub loot_owner_obj_id: u32,
+    pub item_index: u16,
+}
+packet_def!(
+    SCLootItemFailedPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootItemFailedPacket
+);
+impl Marshal for SCLootItemFailedPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_i16(self.error_message)
+            .write_u64(loot_iid(
+                self.loot_owner_obj_id,
+                self.loot_owner_type,
+                self.item_index,
+            ))
+            .write_u32(u32::from(self.loot_owner_type))
+            .write_bc(self.loot_owner_obj_id);
+    }
+}
+
+/// `SCLootDicePacket(item)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCLootDicePacket {
+    pub item: Item,
+}
+packet_def!(
+    SCLootDicePacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootDicePacket
+);
+impl Marshal for SCLootDicePacket {
+    fn write(&self, s: &mut PacketStream) {
+        self.item.write(s);
+    }
+}
+
+/// `SCLootDiceNotifyPacket(charName, item, dice)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCLootDiceNotifyPacket {
+    pub char_name: String,
+    pub item: Item,
+    pub dice: i8,
+}
+packet_def!(
+    SCLootDiceNotifyPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootDiceNotifyPacket
+);
+impl Marshal for SCLootDiceNotifyPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_str(&self.char_name);
+        self.item.write(s);
+        s.write_i8(self.dice);
+    }
+}
+
+/// `SCLootDiceSummaryPacket(lootOwnerType, lootOwner, itemIndex, diceList)` (`diceList` =
+/// `(character id, roll)` in dictionary order) — 3.5 client `sub_3C8661D0` reads
+/// `iid: u64`, `count: i32`, then per entry `type: u32, dice: i8`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SCLootDiceSummaryPacket {
+    pub loot_owner_type: u16,
+    pub loot_owner: u32,
+    pub item_index: u16,
+    pub dice_list: Vec<(u32, i8)>,
+}
+packet_def!(
+    SCLootDiceSummaryPacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootDiceSummaryPacket
+);
+impl Marshal for SCLootDiceSummaryPacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u64(loot_iid(
+            self.loot_owner,
+            self.loot_owner_type,
+            self.item_index,
+        ))
+        .write_i32(self.dice_list.len() as i32);
+        for (id, dice) in &self.dice_list {
+            s.write_u32(*id).write_i8(*dice);
+        }
+    }
+}
+
+/// `SCLootableStatePacket(iid, hasLoot)` — the 3.5 client reader `sub_3C41BAE0` reads
+/// `iid: u64` (see [`loot_iid`], item index 0) and `hasLoot: bool`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCLootableStatePacket {
+    pub loot_owner_type: u16,
+    pub loot_owner_obj_id: u32,
+    pub has_loot: bool,
+}
+packet_def!(
+    SCLootableStatePacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCLootableStatePacket
+);
+impl Marshal for SCLootableStatePacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u64(loot_iid(self.loot_owner_obj_id, self.loot_owner_type, 0))
+            .write_bool(self.has_loot);
+    }
+}
+
+/// `SCUnitLootingStatePacket(unitObjId, looting)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SCUnitLootingStatePacket {
+    pub unit_obj_id: u32,
+    pub looting: u8,
+}
+packet_def!(
+    SCUnitLootingStatePacket,
+    level = LEVEL_ENCRYPTED,
+    opcode = sc::SCUnitLootingStatePacket
+);
+impl Marshal for SCUnitLootingStatePacket {
+    fn write(&self, s: &mut PacketStream) {
+        s.write_bc(self.unit_obj_id).write_u8(self.looting);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::items::{ItemData, ItemTemplate};
+    use crate::net::packet::PacketDef;
+
+    fn body(p: &impl Marshal) -> Vec<u8> {
+        let mut s = PacketStream::new();
+        p.write(&mut s);
+        s.into_bytes()
+    }
+
+    fn item() -> Item {
+        Item::create(
+            0x0000_1234_0001_0001,
+            &ItemTemplate::plain(77, 10),
+            3,
+            0,
+            1,
+            &ItemData::default(),
+            1000,
+        )
+    }
+
+    #[test]
+    fn opcodes_match_the_3_5_table() {
+        assert_eq!(SCLootableStatePacket::OPCODE, sc::SCLootableStatePacket);
+        assert_eq!(
+            SCUnitLootingStatePacket::OPCODE,
+            sc::SCUnitLootingStatePacket
+        );
+        assert_eq!(SCLootBagDataPacket::OPCODE, sc::SCLootBagDataPacket);
+        assert_eq!(SCLootItemTookPacket::OPCODE, sc::SCLootItemTookPacket);
+        assert_eq!(SCLootItemFailedPacket::OPCODE, sc::SCLootItemFailedPacket);
+        assert_eq!(SCLootDicePacket::OPCODE, sc::SCLootDicePacket);
+        assert_eq!(SCLootDiceNotifyPacket::OPCODE, sc::SCLootDiceNotifyPacket);
+        assert_eq!(SCLootDiceSummaryPacket::OPCODE, sc::SCLootDiceSummaryPacket);
+    }
+
+    #[test]
+    fn loot_bag_data_is_byte_exact() {
+        let i = item();
+        let mut want = PacketStream::new();
+        want.write_u8(1);
+        i.write(&mut want);
+        want.write_bool(true);
+        assert_eq!(
+            body(&SCLootBagDataPacket {
+                items: vec![i],
+                loot_all: true
+            }),
+            want.into_bytes()
+        );
+    }
+
+    #[test]
+    fn took_and_state_packets_are_byte_exact() {
+        let took = SCLootItemTookPacket {
+            item_template_id: 0x0102_0304,
+            item_index: 2,
+            loot_owner_type: 1,
+            loot_owner_id: 0x00ab_cdef,
+            count: 5,
+        };
+        // type:u32, iid:u64 = (ownerId<<32)|(type<<16)|index, count:i32
+        assert_eq!(
+            body(&took),
+            vec![
+                4, 3, 2, 1, // type
+                2, 0, 1, 0, 0xef, 0xcd, 0xab, 0, // iid
+                5, 0, 0, 0, // count
+            ]
+        );
+        let st = SCLootableStatePacket {
+            loot_owner_type: 1,
+            loot_owner_obj_id: 0x020304,
+            has_loot: true,
+        };
+        // iid:u64 = (ownerId<<32)|(type<<16)|0, lootable:bool
+        assert_eq!(body(&st), vec![0, 0, 1, 0, 4, 3, 2, 0, 1]);
+        let ls = SCUnitLootingStatePacket {
+            unit_obj_id: 7,
+            looting: 2,
+        };
+        assert_eq!(body(&ls), vec![7, 0, 0, 2]);
+    }
+
+    #[test]
+    fn loot_item_failed_matches_the_3_5_layout() {
+        // 3.5 reader sub_3C41B990: errorMessage:i16, iid:u64 (packed owner/type/index),
+        // type:u32 (owner type), ownerObjId:bc. 17 bytes; the negative error pins signed width.
+        for (error_message, expected) in [
+            (
+                25,
+                [
+                    0x19, 0, // errorMessage
+                    0x34, 0x12, 0x01, 0x00, 0xde, 0xbc, 0x9a, 0x00, // iid
+                    0x01, 0, 0, 0, // type
+                    0xde, 0xbc, 0x9a, // owner bc
+                ],
+            ),
+            (
+                -257,
+                [
+                    0xff, 0xfe, 0x34, 0x12, 0x01, 0x00, 0xde, 0xbc, 0x9a, 0x00, 0x01, 0, 0, 0,
+                    0xde, 0xbc, 0x9a,
+                ],
+            ),
+        ] {
+            let actual = body(&SCLootItemFailedPacket {
+                error_message,
+                item_index: 0x1234,
+                loot_owner_type: 1,
+                loot_owner_obj_id: 0x009a_bcde,
+            });
+            assert_eq!(actual.len(), 17);
+            assert_eq!(actual, expected);
+        }
+    }
+
+    #[test]
+    fn dice_packets_are_byte_exact() {
+        let i = item();
+        let mut want = PacketStream::new();
+        i.write(&mut want);
+        assert_eq!(
+            body(&SCLootDicePacket { item: i.clone() }),
+            want.clone().into_bytes()
+        );
+        let mut n = PacketStream::new();
+        n.write_str("Bob");
+        i.write(&mut n);
+        n.write_i8(-1);
+        assert_eq!(
+            body(&SCLootDiceNotifyPacket {
+                char_name: "Bob".into(),
+                item: i,
+                dice: -1
+            }),
+            n.into_bytes()
+        );
+        let sum = SCLootDiceSummaryPacket {
+            loot_owner_type: 1,
+            loot_owner: 5,
+            item_index: 1,
+            dice_list: vec![(1, 50), (2, -1)],
+        };
+        // iid = (ownerId<<32)|(ownerType<<16)|itemIndex, then count and (type, dice) pairs.
+        assert_eq!(
+            body(&sum),
+            vec![
+                1, 0, 1, 0, 5, 0, 0, 0, // iid
+                2, 0, 0, 0, // count
+                1, 0, 0, 0, 50, // player 1, dice 50
+                2, 0, 0, 0, 0xff, // player 2, dice -1
+            ]
+        );
+    }
+
+    #[test]
+    fn looting_rule_round_trip_and_team_packet() {
+        let rule = LootingRule {
+            loot_method: looting_rule_method::LOOT_MASTER,
+            minimum_grade: 3,
+            loot_master: 0x0102_0304,
+            roll_for_bind_on_pickup: false,
+        };
+        let b = body(&rule);
+        assert_eq!(b, vec![2, 3, 4, 3, 2, 1, 0]);
+        let mut s = PacketStream::from_bytes(b);
+        assert_eq!(LootingRule::read(&mut s).unwrap(), rule);
+        assert_eq!(LootingRule::default().loot_method, 1);
+    }
+}

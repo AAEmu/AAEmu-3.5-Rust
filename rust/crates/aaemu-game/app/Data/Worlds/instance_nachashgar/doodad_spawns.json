@@ -1,0 +1,32 @@
+[
+    {
+        "UnitId": 6911,
+        "FamilyId": 30314,
+        "Scale": 1.0,
+        "Position": {
+            "WorldId": 20,
+            "ZoneId": 278,
+            "X": 1160.598,
+            "Y": 388.744,
+            "Z": 151.479,
+            "Yaw": 90.0,
+            "Pitch": 0.0,
+            "Roll": 0.0
+        }
+    },
+    {
+        "UnitId": 6911,
+        "FamilyId": 30314,
+        "Scale": 1.0,
+        "Position": {
+            "WorldId": 20,
+            "ZoneId": 278,
+            "X": 1160.598,
+            "Y": 388.744,
+            "Z": 151.479,
+            "Yaw": 90.0,
+            "Pitch": 0.0,
+            "Roll": 0.0
+        }
+    }
+]

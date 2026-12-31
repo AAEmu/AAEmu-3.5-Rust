@@ -1,0 +1,187 @@
+<Objects>
+ <Entity Name="LevelDesignShape_233_anne_2" Pos="905,241,173.79895" EntityClass="AreaShape" EntityId="6483" EntityGuid="4da9c6a97d588d33" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="236" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="68,-36,1"/>
+    <Point Pos="134,-42,-31"/>
+    <Point Pos="136,-92,12"/>
+    <Point Pos="350,-102,0"/>
+    <Point Pos="491,-98,-1"/>
+    <Point Pos="555,-92,28.20105"/>
+    <Point Pos="612,-49,66.20105"/>
+    <Point Pos="664,-42,33.20105"/>
+    <Point Pos="774,-42,47.20105"/>
+    <Point Pos="776,-101,54.20105"/>
+    <Point Pos="895,-109,-4.7989502"/>
+    <Point Pos="902,-167,-12.79895"/>
+    <Point Pos="1133,-167,14.20105"/>
+    <Point Pos="1134,-96,10.20105"/>
+    <Point Pos="1193,-96,57.20105"/>
+    <Point Pos="1193,-31,48.20105"/>
+    <Point Pos="1308,-34,154.20105"/>
+    <Point Pos="1321,392,-9.7989502"/>
+    <Point Pos="1251,392,1.2010498"/>
+    <Point Pos="1256,700,-85.79895"/>
+    <Point Pos="967,576,-146.79895"/>
+    <Point Pos="723,546,-144.79895"/>
+    <Point Pos="575,524,-97.79895"/>
+    <Point Pos="573,454,-70.79895"/>
+    <Point Pos="702,436,-70.79895"/>
+    <Point Pos="693,379,-13.79895"/>
+    <Point Pos="685,349,2.2010498"/>
+    <Point Pos="673,328,4.2010498"/>
+    <Point Pos="674,293,9.2010498"/>
+    <Point Pos="706,244,9.2010498"/>
+    <Point Pos="673,200,2.2010498"/>
+    <Point Pos="658,173,-1.7989502"/>
+    <Point Pos="604,120,-1.7989502"/>
+    <Point Pos="572,128,-9.7989502"/>
+    <Point Pos="570,148,-10.79895"/>
+    <Point Pos="540,170,-11.79895"/>
+    <Point Pos="513,172,-11.79895"/>
+    <Point Pos="499,147,-0.7989502"/>
+    <Point Pos="512,106,2.2010498"/>
+    <Point Pos="544,97,-1.7989502"/>
+    <Point Pos="562,68,4.2010498"/>
+    <Point Pos="566,46,-7.7989502"/>
+    <Point Pos="584,35,-1.7989502"/>
+    <Point Pos="575,13,13.20105"/>
+    <Point Pos="593,-2,22.20105"/>
+    <Point Pos="534,-35,3.2010498"/>
+    <Point Pos="482,-3,-10.79895"/>
+    <Point Pos="401,5,-10.79895"/>
+    <Point Pos="351,41,-11.79895"/>
+    <Point Pos="322,5,-10.79895"/>
+    <Point Pos="284,12,-14.79895"/>
+    <Point Pos="246,32,-24.79895"/>
+    <Point Pos="190,69,-30.79895"/>
+    <Point Pos="167,94,-31.79895"/>
+    <Point Pos="135,106,-41.79895"/>
+    <Point Pos="115,106,-57.79895"/>
+    <Point Pos="49,120,-65.79895"/>
+    <Point Pos="-39,133,-141.79895"/>
+    <Point Pos="-57,33,-154"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_233_anne_3" Pos="954,367,107" EntityClass="AreaShape" EntityId="6484" EntityGuid="4a5010f85538057b" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="518" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="39,-9,6"/>
+    <Point Pos="68,-15,9"/>
+    <Point Pos="85,-16,24"/>
+    <Point Pos="98,-13,30"/>
+    <Point Pos="119,-27,34"/>
+    <Point Pos="144,-53,35"/>
+    <Point Pos="199,-91,41"/>
+    <Point Pos="235,-109,47"/>
+    <Point Pos="268,-113,47"/>
+    <Point Pos="286,-95,56"/>
+    <Point Pos="301,-77,54"/>
+    <Point Pos="352,-115,56"/>
+    <Point Pos="382,-116,56"/>
+    <Point Pos="441,-124,58"/>
+    <Point Pos="486,-156,69"/>
+    <Point Pos="537,-129,86"/>
+    <Point Pos="522,-117,79"/>
+    <Point Pos="516,-99,78"/>
+    <Point Pos="503,-78,79"/>
+    <Point Pos="499,-54,78"/>
+    <Point Pos="495,-43,66"/>
+    <Point Pos="489,-31,64"/>
+    <Point Pos="467,-24,69"/>
+    <Point Pos="456,-20,67"/>
+    <Point Pos="451,-5,65"/>
+    <Point Pos="444,26,66"/>
+    <Point Pos="458,48,55"/>
+    <Point Pos="466,65,51"/>
+    <Point Pos="475,62,56"/>
+    <Point Pos="491,63,55"/>
+    <Point Pos="503,53,54"/>
+    <Point Pos="515,43,53"/>
+    <Point Pos="528,28,48"/>
+    <Point Pos="529,5,49"/>
+    <Point Pos="552,-3,54"/>
+    <Point Pos="569,13,65"/>
+    <Point Pos="599,42,65"/>
+    <Point Pos="608,49,65"/>
+    <Point Pos="622,76,69"/>
+    <Point Pos="629,86,73"/>
+    <Point Pos="641,105,76"/>
+    <Point Pos="654,118,76"/>
+    <Point Pos="632,151,75"/>
+    <Point Pos="619,167,76"/>
+    <Point Pos="618,203,70"/>
+    <Point Pos="643,255,51"/>
+    <Point Pos="637,301,6"/>
+    <Point Pos="522,322,-2"/>
+    <Point Pos="232,501,0"/>
+    <Point Pos="222,448,0"/>
+    <Point Pos="-33,445,0"/>
+    <Point Pos="-39,317,0"/>
+    <Point Pos="-105,311,0"/>
+    <Point Pos="-38,30,0"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_233_anne_1" Pos="905,239,175.10001" EntityClass="AreaShape" EntityId="6485" EntityGuid="4bf2a0f0ce86d2b2" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="68,-36,1"/>
+    <Point Pos="134,-42,-31"/>
+    <Point Pos="136,-92,12"/>
+    <Point Pos="350,-102,0"/>
+    <Point Pos="491,-98,-1"/>
+    <Point Pos="497,-37,-8"/>
+    <Point Pos="703,-40,15"/>
+    <Point Pos="775,-39,49"/>
+    <Point Pos="775,-99,52"/>
+    <Point Pos="896,-106,-6"/>
+    <Point Pos="900,-166,-15"/>
+    <Point Pos="1134,-166,13"/>
+    <Point Pos="1133,-94,9"/>
+    <Point Pos="1194,-95,58"/>
+    <Point Pos="1195,-28,45"/>
+    <Point Pos="1309,-32,154"/>
+    <Point Pos="1321,393,-11"/>
+    <Point Pos="1250,394,0"/>
+    <Point Pos="1257,698,-87.000008"/>
+    <Point Pos="1117,724,-151"/>
+    <Point Pos="1077,609,-98.000008"/>
+    <Point Pos="281,625,-165"/>
+    <Point Pos="271,572,-162"/>
+    <Point Pos="16,569,-156"/>
+    <Point Pos="10,441,-156"/>
+    <Point Pos="-56,435,-156"/>
+    <Point Pos="-57,33,-154"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_233_ruhasin_1" Pos="1694.5107,181.56465,190.06738" EntityClass="AreaShape" EntityId="6486" EntityGuid="4c34d6d22f2f3ce1" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="360" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="6.6636963,-8.4095764,-0.52783203"/>
+    <Point Pos="15.885742,-12.073578,-5.1483917"/>
+    <Point Pos="23.155518,-8.3315277,-5.6245422"/>
+    <Point Pos="28.438965,1.108551,-4.5786743"/>
+    <Point Pos="29.342896,14.337997,-2.2294617"/>
+    <Point Pos="22.421753,24.161545,-0.83427429"/>
+    <Point Pos="12.132446,26.080429,-0.22637939"/>
+    <Point Pos="2.9370117,19.364822,0.93054199"/>
+    <Point Pos="-1.0288086,11.048645,-0.28234863"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

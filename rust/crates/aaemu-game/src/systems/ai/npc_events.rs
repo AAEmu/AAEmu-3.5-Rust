@@ -1,0 +1,189 @@
+//! `Models/Game/NPChar/NpcEvents` (`RegisterNpcEvents` + the handlers): the NPC's `np_skills`
+//! of a `SkillUseConditionKind` are used when the AI raises the matching `Npc.Events` event
+//! (`OnCombatStarted`, `InIdle`, `OnDeath`, `InAlert`, `OnSpawn`, `OnDespawn`; `OnAlert` and
+//! `InDead` are never raised).
+//!
+//! `RegisterNpcEvents` subscribes the handler once per `np_skills` row of that condition, so a
+//! handler runs as many times per event as the template has skills of that kind (the C#
+//! multicast delegate); the events are registered only for NPCs spawned by a spawner
+//! (`NpcSpawnerNpc.Spawn`, before `GoToSpawn`, so `SpawningBehavior.Enter`'s `OnSpawn` fires).
+
+use crate::systems::instances::encounters::registry as encounters;
+use crate::systems::skills::types::{SkillCastTarget, SkillCaster};
+use crate::world::now_ms;
+
+use super::framework::AiCtx;
+use super::skills::{self as ai_skills, SkillUseConditionKind as K};
+
+fn registrations(c: &AiCtx<'_>, kind: K) -> usize {
+    if !c.ai.events_registered {
+        return 0;
+    }
+    ai_skills::template_skills(c, kind).len()
+}
+
+/// The common body of the handlers: every skill of `kind` not on cooldown is used (a skill
+/// without a cooldown time is blocked "forever" first: `AddCooldown(id, uint.MaxValue)`).
+fn use_np_skills(c: &mut AiCtx<'_>, kind: K, target_obj_id: u32, bypass_gcd: bool) {
+    for id in ai_skills::template_skills(c, kind) {
+        let Some(skill) = ai_skills::np_skill(c, id, kind) else {
+            continue;
+        };
+        // The arena cue finds its audience and the tornado starts its hazard
+        // buff once the casting unit is registered in the world.
+        if encounters::waits_for_visible_caster(skill.id) && !c.obj.is_visible() {
+            continue;
+        }
+        if ai_skills::on_cooldown(c, skill.id) {
+            continue;
+        }
+        tracing::trace!("Npc={} using skill={}", c.npc.obj_id, skill.id);
+        let mut t = SkillCastTarget::Unit(target_obj_id);
+        let res = ai_skills::use_skill(
+            c,
+            &skill,
+            SkillCaster::Unit(c.npc.obj_id),
+            &mut t,
+            bypass_gcd,
+        );
+        // `#202`: only latch `u32::MAX` cooldown for zero-cooldown event skills when `use_skill`
+        // actually succeeded so a transient refusal does not permanently silence the event.
+        if res == crate::systems::skills::types::skill_result::SUCCESS
+            && skill.template.cooldown_time == 0
+        {
+            c.npc
+                .data()
+                .unit
+                .cooldowns
+                .add_cooldown(skill.id, u32::MAX, now_ms());
+        }
+    }
+}
+
+/// `Npc.Events.OnCombatStarted` → `OnCombatStarted` handler(s).
+pub fn on_combat_started(c: &mut AiCtx<'_>) {
+    for _ in 0..registrations(c, K::InCombat) {
+        if c.npc.data().unit.is_in_battle {
+            return;
+        }
+        super::combat::set_in_battle(c.server, &c.obj, true);
+        if c.npc.data().unit.template_id == super::behaviors::nazar::TEMPLATE {
+            return;
+        }
+        tracing::trace!("Npc={} has started combat.", c.npc.obj_id);
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::InCombat, id, false);
+    }
+}
+
+/// `Npc.Events.InIdle` → `InIdle` handler(s).
+pub fn in_idle(c: &mut AiCtx<'_>) {
+    if crate::systems::npcs::viboros::preserve_in_idle(c.server, &c.obj, &c.npc) {
+        return;
+    }
+    for _ in 0..registrations(c, K::InIdle) {
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::InIdle, id, false);
+    }
+}
+
+/// `Npc.Events.OnDeath` (raised by `DeadBehavior.Enter`) → `OnDeath` handler(s).
+pub fn on_death(c: &mut AiCtx<'_>) {
+    for _ in 0..registrations(c, K::OnDeath) {
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::OnDeath, id, true);
+    }
+}
+
+/// `Npc.Events.OnSpawn` → `OnSpawn` handler(s).
+pub fn on_spawn(c: &mut AiCtx<'_>) {
+    if crate::systems::instances::tower_def::is_npc_cancelled(&c.npc) {
+        return;
+    }
+    for _ in 0..registrations(c, K::OnSpawn) {
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::OnSpawn, id, true);
+    }
+}
+
+/// `#90`: raises `OnSpawn` skills directly for AI-less NPCs after `spawn_into_world`,
+/// skipping when the NPC's Tower Defense occurrence lifetime is already cancelled (`#125`).
+pub fn fire_on_spawn_direct(server: &crate::server::GameServer, npc: &crate::world::NpcRef) {
+    if crate::systems::instances::tower_def::is_npc_cancelled(npc) {
+        return;
+    }
+    let template_id = npc.data().unit.template_id;
+    let Some(skill_ids): Option<Vec<u32>> = server
+        .game_data
+        .systems
+        .npcs
+        .npc
+        .template(template_id)
+        .and_then(|t| {
+            t.skills
+                .iter()
+                .find(|(cond, _)| *cond == K::OnSpawn.raw())
+                .map(|(_, l)| l.iter().map(|s| s.skill_id).collect())
+        })
+    else {
+        return;
+    };
+    let obj = crate::world::WorldObject::from(npc);
+    let now = now_ms();
+    for _ in 0..skill_ids.len() {
+        for &id in &skill_ids {
+            let Some(t) = server.game_data.systems.skills.skill(id).cloned() else {
+                continue;
+            };
+            if encounters::waits_for_visible_caster(id) && !obj.is_visible() {
+                continue;
+            }
+            if npc.data().unit.cooldowns.check_cooldown(id, now) {
+                continue;
+            }
+            let skill = crate::systems::skills::state::SkillRun::new(t, 1);
+            let mut target = SkillCastTarget::Unit(npc.obj_id);
+            let (res, _) = crate::systems::skills::skill::use_skill(
+                server,
+                &skill,
+                &obj,
+                SkillCaster::Unit(npc.obj_id),
+                &mut target,
+                None,
+                true,
+            );
+            if res == crate::systems::skills::types::skill_result::SUCCESS
+                && skill.template.cooldown_time == 0
+            {
+                npc.data()
+                    .unit
+                    .cooldowns
+                    .add_cooldown(id, u32::MAX, now_ms());
+            }
+        }
+    }
+}
+
+/// `Npc.Events.OnDespawn` → `OnDespawn` handler(s).
+pub fn on_despawn(c: &mut AiCtx<'_>) {
+    for _ in 0..registrations(c, K::OnDespawn) {
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::OnDespawn, id, true);
+    }
+}
+
+/// `Npc.Events.OnAlert` targets the NPC itself before `InAlert` targets its opponent.
+pub fn on_alert(c: &mut AiCtx<'_>) {
+    for _ in 0..registrations(c, K::OnAlert) {
+        let id = c.npc.obj_id;
+        use_np_skills(c, K::OnAlert, id, true);
+    }
+}
+
+/// `Npc.Events.InAlert` → `InAlert` handler(s) (target = the current target).
+pub fn in_alert(c: &mut AiCtx<'_>) {
+    for _ in 0..registrations(c, K::InAlert) {
+        let target = c.npc.data().unit.current_target;
+        use_np_skills(c, K::InAlert, target, true);
+    }
+}

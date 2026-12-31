@@ -1,0 +1,52 @@
+[package]
+name = "aaemu-game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AAEmu game server (Rust port of AAEmu.Game)"
+
+[lib]
+name = "aaemu_game"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aaemu-game"
+path = "src/main.rs"
+
+[dependencies]
+aaemu-commons.workspace = true
+aaemu-physics.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+miniz_oxide.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+futures.workspace = true
+bytes.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+chrono.workspace = true
+dashmap.workspace = true
+rusqlite.workspace = true
+regex.workspace = true
+aes.workspace = true
+cbc.workspace = true
+rsa.workspace = true
+hex.workspace = true
+roxmltree.workspace = true
+rand.workspace = true
+subtle.workspace = true
+sha2.workspace = true
+axum.workspace = true
+hyper = { version = "=1.12.0", features = ["http1", "server"] }
+hyper-util = { version = "=0.1.21", features = ["tokio"] }
+twilight-gateway.workspace = true
+twilight-http.workspace = true
+twilight-model.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+

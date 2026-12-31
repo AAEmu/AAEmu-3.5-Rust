@@ -1,0 +1,14 @@
+<Objects>
+ <Entity Name="LevelDesignShape_379_gahee624_2" Pos="454.02908,607.51343,121.00004" EntityClass="AreaShape" EntityId="65645" EntityGuid="409572374599c334" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="493" value2="0" flags="0" Height="60">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.13363647,-180.2655,0"/>
+    <Point Pos="100.37204,-179.21588,0"/>
+    <Point Pos="100.00491,-1.1727295,0"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

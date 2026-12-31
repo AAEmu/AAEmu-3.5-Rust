@@ -1,0 +1,35 @@
+<Objects>
+ <Entity Name="Shape158" Pos="202.13931,1422.0645,180.81606" EntityClass="AreaShape" EntityId="15358" EntityGuid="4f14c27431ead7d8" Layer="marifield_quest">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="112" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="15.356674,-4.7486572,-9.5057373"/>
+    <Point Pos="31.366684,5.0593262,-9.3836212"/>
+    <Point Pos="31.4021,15.773315,-6.8152313"/>
+    <Point Pos="26.814133,31.076416,-3.2480316"/>
+    <Point Pos="13.052429,34.255615,2.1603546"/>
+    <Point Pos="-3.0420685,15.827393,5.3394928"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="Shape159" Pos="187.34605,1426.3447,187.55327" EntityClass="AreaShape" EntityId="15359" EntityGuid="472a19b49c4d2ae2" Layer="marifield_quest">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="113" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="20.515884,11.769409,-4.6937256"/>
+    <Point Pos="21.340942,20.333862,-4.922348"/>
+    <Point Pos="22.324265,29.516602,-5.9915771"/>
+    <Point Pos="19.221588,35.565308,-5.1348572"/>
+    <Point Pos="14.980453,41.951294,-4.7232056"/>
+    <Point Pos="7.7911987,46.589355,-3.4754028"/>
+    <Point Pos="-6.1952667,50.756592,-1.2925262"/>
+    <Point Pos="-17.514511,47.303345,0.0077667236"/>
+    <Point Pos="-22.603058,25.980591,3.8894043"/>
+    <Point Pos="-22.58287,9.9130859,1.0926361"/>
+    <Point Pos="-8.7131653,1.565918,0.75811768"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

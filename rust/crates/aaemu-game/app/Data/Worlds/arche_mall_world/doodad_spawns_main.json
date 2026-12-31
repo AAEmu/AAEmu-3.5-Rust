@@ -1,0 +1,562 @@
+[
+  {
+    "Id": 188,
+    "UnitId": 320,
+    "Title": "Mailbox",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3446.865,
+      "Y": 4295.173,
+      "Z": 108.484,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 159.996
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 189,
+    "UnitId": 320,
+    "Title": "Mailbox",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3531.134,
+      "Y": 4458.337,
+      "Z": 105.96,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 128.0017
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 190,
+    "UnitId": 320,
+    "Title": "Mailbox",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3675.035,
+      "Y": 4560.142,
+      "Z": 155.878,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.99976
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 191,
+    "UnitId": 320,
+    "Title": "Mailbox",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3841.816,
+      "Y": 4635.71,
+      "Z": 108.497,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -147.0044
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 881,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3466.166,
+      "Y": 4233.639,
+      "Z": 106.978,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -73.00192
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 882,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3565.576,
+      "Y": 4335.064,
+      "Z": 106.584,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 126.9975
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 883,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3591.65,
+      "Y": 4439.351,
+      "Z": 106.856,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 156.9966
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 884,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3683.937,
+      "Y": 4545.538,
+      "Z": 149.414,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -15.99899
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 885,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3821.00586,
+      "Y": 4865.631,
+      "Z": 110.265,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -69.99838
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 886,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3864.857,
+      "Y": 4654.865,
+      "Z": 110.27,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 887,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3924.68115,
+      "Y": 4714.508,
+      "Z": 110.681,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -140.0009
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 888,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3927.11914,
+      "Y": 4646.63574,
+      "Z": 109.032,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 77.00028
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2116,
+    "UnitId": 4895,
+    "Title": "Mirage Isle Portal",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4921.958,
+      "Y": 4481.929,
+      "Z": 154.822,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 100.0001
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 180,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3851.044,
+      "Y": 4070.52686,
+      "Z": 100.57,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 2.000479
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 181,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3857.80615,
+      "Y": 4082.25,
+      "Z": 100.601,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 182,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3887.612,
+      "Y": 3906.484,
+      "Z": 100.597,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -144.9948
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 183,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3888.386,
+      "Y": 3892.986,
+      "Z": 100.597,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 34.99917
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 184,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4020.07715,
+      "Y": 3795.988,
+      "Z": 100.599,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -105.0011
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 185,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4029.274,
+      "Y": 3786.06,
+      "Z": 100.599,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 74.99874
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 1339,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3905.77,
+      "Y": 4243.03,
+      "Z": 100.59,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -40.0001
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 1340,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3918.567,
+      "Y": 4247.462,
+      "Z": 100.601,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.0031
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 1341,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4078.38,
+      "Y": 4327.332,
+      "Z": 100.593,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -89.0015
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 1342,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4090.04,
+      "Y": 4320.31,
+      "Z": 100.641,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.99961
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2124,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4259.21875,
+      "Y": 4295.832,
+      "Z": 100.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -119.0
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2125,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4265.853,
+      "Y": 4283.923,
+      "Z": 100.633,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 61.00199
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2126,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4372.559,
+      "Y": 4159.67773,
+      "Z": 100.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 26.99891
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2127,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4373.718,
+      "Y": 4173.15674,
+      "Z": 100.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -153.0053
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2110,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4190.873,
+      "Y": 3789.273,
+      "Z": 100.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -63.00119
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2111,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4204.395,
+      "Y": 3787.966,
+      "Z": 100.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 116.9969
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2112,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4332.89,
+      "Y": 3870.838,
+      "Z": 100.593,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -39.00056
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2113,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4345.671,
+      "Y": 3875.458,
+      "Z": 100.593,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 141.0049
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2114,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4384.365,
+      "Y": 4006.665,
+      "Z": 100.582,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 3.000909
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2115,
+    "UnitId": 7133,
+    "Title": "Fishing Contest Fish Stand",
+    "RelatedIds": [],
+    "Position": {
+      "X": 4390.949,
+      "Y": 4018.486,
+      "Z": 100.582,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 1348,
+    "UnitId": 7701,
+    "Title": "Plaza Specialty Workbench",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3457.391,
+      "Y": 4302.213,
+      "Z": 108.483,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 116.0001
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  },
+  {
+    "Id": 2078,
+    "UnitId": 12251,
+    "Title": "Mirage Salvage Forge",
+    "RelatedIds": [],
+    "Position": {
+      "X": 3718.897,
+      "Y": 4534.715,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 126.9975
+    },
+    "funcGroupId": 0,
+    "Scale": 1.0
+  }
+]

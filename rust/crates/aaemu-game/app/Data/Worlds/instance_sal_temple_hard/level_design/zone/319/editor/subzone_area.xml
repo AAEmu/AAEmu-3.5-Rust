@@ -1,0 +1,35 @@
+<Objects>
+ <Object Type="LevelDesignShape" Layer="sub zone" Id="{8C461E2F-E242-40CB-8510-DBC5C9853A2F}" Name="LevelDesignShape_240_goliard87_4" Pos="650.32025,450.20123,120.10041" ColorRGB="16763904" Width="0" Height="70" AreaId="981" Priority="0" Closed="1" ObstructRoof="0" ObstructFloor="0" DisplayFilled="1" value1="0" value2="0" GroupId="18" OccludeZoneEffect="0" EntityClass="AreaShape">
+  <Points>
+   <Point Pos="0,0,0"/>
+   <Point Pos="-23.309753,-43.98938,0"/>
+   <Point Pos="-63.228027,-29.187744,0"/>
+   <Point Pos="-61.292175,-1.8966675,0"/>
+   <Point Pos="-12.425659,16.996033,0"/>
+  </Points>
+ </Object>
+ <Object Type="LevelDesignShape" Layer="sub zone" Id="{1CD7CD6A-1456-40DE-956D-8221E354FF5E}" Name="LevelDesignShape_240_goliard87_3" Pos="570.02002,324.95975,120.10041" ColorRGB="16763904" Width="0" Height="70" AreaId="980" Priority="0" Closed="1" ObstructRoof="0" ObstructFloor="0" DisplayFilled="1" value1="0" value2="0" GroupId="18" OccludeZoneEffect="0" EntityClass="AreaShape">
+  <Points>
+   <Point Pos="0,0,0"/>
+   <Point Pos="-0.58831787,46.116547,0"/>
+   <Point Pos="40.116577,45.670319,0"/>
+   <Point Pos="39.592041,0.3883667,0"/>
+  </Points>
+ </Object>
+ <Object Type="LevelDesignShape" Layer="sub zone" Id="{A894E79E-83C3-46E5-8D94-24C82D4533C1}" Name="LevelDesignShape_240_goliard87_2" Pos="582.9707,270.20908,120.10041" ColorRGB="16763904" Width="0" Height="70" AreaId="979" Priority="0" Closed="1" ObstructRoof="0" ObstructFloor="0" DisplayFilled="1" value1="0" value2="0" GroupId="18" OccludeZoneEffect="0" EntityClass="AreaShape">
+  <Points>
+   <Point Pos="0,0,0"/>
+   <Point Pos="-39.984436,-0.3616333,0"/>
+   <Point Pos="-39.990417,-41.239029,0"/>
+   <Point Pos="0.004699707,-40.772812,-7.6293945e-006"/>
+  </Points>
+ </Object>
+ <Object Type="LevelDesignShape" Layer="sub zone" Id="{11D278EF-73D8-4103-B026-DC927C6457A6}" Name="LevelDesignShape_240_goliard87_1" Pos="539.00122,315.19904,120.10041" ColorRGB="16763904" Width="0" Height="70" AreaId="978" Priority="0" Closed="1" ObstructRoof="0" ObstructFloor="0" DisplayFilled="1" value1="0" value2="0" GroupId="18" OccludeZoneEffect="0" EntityClass="AreaShape">
+  <Points>
+   <Point Pos="0,0,0"/>
+   <Point Pos="0.034484863,-39.412994,0"/>
+   <Point Pos="-50.772949,-39.346558,0"/>
+   <Point Pos="-50.22702,-0.046539307,0"/>
+  </Points>
+ </Object>
+</Objects>

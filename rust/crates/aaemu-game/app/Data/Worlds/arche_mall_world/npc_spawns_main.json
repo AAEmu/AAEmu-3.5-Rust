@@ -1,0 +1,8876 @@
+[
+  {
+    "Id": 92281,
+    "UnitId": 502,
+    "Title": "Temple Priestess",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3528.232,
+      "Y": 4696.42,
+      "Z": 156.568,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 120.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 99128,
+    "UnitId": 7988,
+    "Title": "Glorious Nui",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3532.528,
+      "Y": 4699.03027,
+      "Z": 157.215,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 115.3125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 59814,
+    "UnitId": 10856,
+    "Title": "Piporo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3713.988,
+      "Y": 4537.21973,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 59.0625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 79487,
+    "UnitId": 10913,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3710.013,
+      "Y": 4545.76,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 70.3125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 97557,
+    "UnitId": 10913,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3681.768,
+      "Y": 4561.09,
+      "Z": 156.468,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 124786,
+    "UnitId": 10913,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3689.399,
+      "Y": 4547.64,
+      "Z": 149.414,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 79194,
+    "UnitId": 10914,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3689.072,
+      "Y": 4566.34,
+      "Z": 156.468,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 75.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 105462,
+    "UnitId": 10914,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.89014,
+      "Y": 4558.96973,
+      "Z": 149.414,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 75.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 30377,
+    "UnitId": 10914,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3695.639,
+      "Y": 4533.56,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -5.625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 129722,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3690.91,
+      "Y": 4536.19,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 60958,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3714.356,
+      "Y": 4547.79,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 120.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 56052,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3692.69,
+      "Y": 4532.78027,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.5625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 95459,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3711.997,
+      "Y": 4543.57,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 43258,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3704.353,
+      "Y": 4561.45,
+      "Z": 149.414,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 120.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 89208,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3687.448,
+      "Y": 4547.99,
+      "Z": 149.414,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 77307,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3712.31,
+      "Y": 4546.04,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 120.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 82209,
+    "UnitId": 10915,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3710.461,
+      "Y": 4550.02,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 35876,
+    "UnitId": 10916,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3552.477,
+      "Y": 4405.68,
+      "Z": 104.187,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 25.3125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 31053,
+    "UnitId": 10917,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3864.833,
+      "Y": 4637.42,
+      "Z": 107.919,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 129.375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 70885,
+    "UnitId": 10918,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3951.643,
+      "Y": 4592.44,
+      "Z": 105.141,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 36.5625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 102944,
+    "UnitId": 10918,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3618.253,
+      "Y": 4305.17,
+      "Z": 103.79,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 67.5
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 119874,
+    "UnitId": 10919,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3502.82,
+      "Y": 4378.59,
+      "Z": 105.956,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 61.875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 114002,
+    "UnitId": 10919,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3855.029,
+      "Y": 4704.43,
+      "Z": 109.778,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 39.375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 34457,
+    "UnitId": 10921,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3494.96387,
+      "Y": 4240.62,
+      "Z": 104.466,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -75.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 10921,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3947.875,
+      "Y": 4698.65,
+      "Z": 108.498,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4920.42,
+      "Y": 4486.98,
+      "Z": 153.876,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 77894,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3861.428,
+      "Y": 4653.86,
+      "Z": 109.322,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -165.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 73266,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3926.526,
+      "Y": 4650.82,
+      "Z": 108.277,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 87.1875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3469.215,
+      "Y": 4238.56,
+      "Z": 105.937,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 51626,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3595.23,
+      "Y": 4435.61,
+      "Z": 105.731,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 126413,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3820.05713,
+      "Y": 4869.56,
+      "Z": 109.073,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -73.125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3930.06,
+      "Y": 4713.3,
+      "Z": 109.596,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 94494,
+    "UnitId": 10922,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3565.80713,
+      "Y": 4331.11,
+      "Z": 105.292,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 55475,
+    "UnitId": 10923,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3545.012,
+      "Y": 4441.52,
+      "Z": 105.421,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 137.8125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 53514,
+    "UnitId": 10924,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3573.41,
+      "Y": 4398.45,
+      "Z": 105.937,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 84.375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 81543,
+    "UnitId": 10925,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3585.958,
+      "Y": 4412.74,
+      "Z": 105.914,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 78.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 55325,
+    "UnitId": 10926,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3613.583,
+      "Y": 4424.88,
+      "Z": 103.735,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 81.5625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 68494,
+    "UnitId": 10927,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3842.96387,
+      "Y": 4670.18,
+      "Z": 109.439,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 137.8125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 77155,
+    "UnitId": 10927,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3532.554,
+      "Y": 4422.38,
+      "Z": 104.193,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 103121,
+    "UnitId": 12053,
+    "Title": "Bugira",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3612.483,
+      "Y": 4682.66,
+      "Z": 147.75,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -59.0625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 35542,
+    "UnitId": 12219,
+    "Title": "Kyprosa's Light Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3749.945,
+      "Y": 4498.64,
+      "Z": 142.763,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 115.3125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 61072,
+    "UnitId": 12227,
+    "Title": "Eanna's Gift Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3755.707,
+      "Y": 4497.24,
+      "Z": 142.256,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -33.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 38219,
+    "UnitId": 12228,
+    "Title": "Tahyang's Roar Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3751.245,
+      "Y": 4494.73,
+      "Z": 142.478,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 22.5
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 68977,
+    "UnitId": 12229,
+    "Title": "Gene's Dignity Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3747.19,
+      "Y": 4496.99,
+      "Z": 142.707,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -33.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 98736,
+    "UnitId": 12230,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3616.84,
+      "Y": 4690.51,
+      "Z": 147.742,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 109.6875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 71071,
+    "UnitId": 12230,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3621.509,
+      "Y": 4684.66,
+      "Z": 147.742,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 137.8125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 61443,
+    "UnitId": 12230,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3608.065,
+      "Y": 4681.98,
+      "Z": 147.75,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 98760,
+    "UnitId": 12231,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3613.77,
+      "Y": 4661.18,
+      "Z": 161.865,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 59.0625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 123270,
+    "UnitId": 12231,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3617.634,
+      "Y": 4697.8,
+      "Z": 161.865,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -163.125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 33315,
+    "UnitId": 12231,
+    "Title": "Lucky Bunny",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3590.978,
+      "Y": 4689.23,
+      "Z": 161.865,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -163.125
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 12399,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3553.653,
+      "Y": 4427.99,
+      "Z": 105.269,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 116858,
+    "UnitId": 12400,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3739.209,
+      "Y": 4674.02,
+      "Z": 143.561,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 157.5
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 85729,
+    "UnitId": 12401,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3559.944,
+      "Y": 4545.34,
+      "Z": 142.542,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 129.375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 68486,
+    "UnitId": 12402,
+    "Title": "Mirage Isle Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3567.357,
+      "Y": 4533.63,
+      "Z": 142.575,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 132.1875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13160,
+    "Title": "Fisherman Daru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3642.478,
+      "Y": 4306.24,
+      "Z": 103.898,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13160,
+    "Title": "Fisherman Daru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3936.663,
+      "Y": 4554.98,
+      "Z": 105.314,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13218,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3636.87,
+      "Y": 4310.02,
+      "Z": 103.82,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13218,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3932.259,
+      "Y": 4558.33,
+      "Z": 105.314,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13219,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3641.832,
+      "Y": 4314.71,
+      "Z": 103.82,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13219,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3926.61914,
+      "Y": 4555.19,
+      "Z": 105.314,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13220,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3930.637,
+      "Y": 4550.82,
+      "Z": 105.314,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13220,
+    "Title": "Bartering Fisherman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3646.562,
+      "Y": 4312.14,
+      "Z": 103.82,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 110243,
+    "UnitId": 13243,
+    "Title": "Lucius' Song Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3757.97,
+      "Y": 4499.78027,
+      "Z": 142.278,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 112.5
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 119595,
+    "UnitId": 13244,
+    "Title": "Aranzeb's Meditation Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3762.092,
+      "Y": 4512.3,
+      "Z": 142.987,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 101.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 116972,
+    "UnitId": 13245,
+    "Title": "Aranzebia's Smile Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3759.391,
+      "Y": 4510.28027,
+      "Z": 142.835,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -59.0625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 89899,
+    "UnitId": 13246,
+    "Title": "Orchidna's Dream Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3750.479,
+      "Y": 4505.03027,
+      "Z": 142.996,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 19.6875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13249,
+    "Title": "Albino Yata",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3938.382,
+      "Y": 4557.45,
+      "Z": 105.314,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13249,
+    "Title": "Albino Yata",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3640.16,
+      "Y": 4304.01,
+      "Z": 103.898,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 58462,
+    "UnitId": 13384,
+    "Title": "Sinru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3533.005,
+      "Y": 4456.32,
+      "Z": 105.822,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 149.0625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 69282,
+    "UnitId": 13385,
+    "Title": "Kiru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3840.773,
+      "Y": 4632.1,
+      "Z": 108.357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -146.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13451,
+    "Title": "Red Dragon Hatchling",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3380.16113,
+      "Y": 4356.02,
+      "Z": 104.067,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 77164,
+    "UnitId": 13453,
+    "Title": "Lunaru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3522.712,
+      "Y": 4427.0,
+      "Z": 104.809,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.25
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 120489,
+    "UnitId": 13453,
+    "Title": "Lunaru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3857.466,
+      "Y": 4651.31,
+      "Z": 109.426,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 49367,
+    "UnitId": 13454,
+    "Title": "Garini",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3518.243,
+      "Y": 4431.76,
+      "Z": 104.406,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -53.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 110439,
+    "UnitId": 13454,
+    "Title": "Garini",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3851.755,
+      "Y": 4653.53027,
+      "Z": 109.426,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 91845,
+    "UnitId": 13455,
+    "Title": "Morudo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3514.952,
+      "Y": 4436.21973,
+      "Z": 104.694,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -53.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 79261,
+    "UnitId": 13455,
+    "Title": "Morudo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3847.726,
+      "Y": 4658.27,
+      "Z": 109.426,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13472,
+    "Title": "Lifeguard Captain Mitcher",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.0,
+      "Y": 4499.0,
+      "Z": 143.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13517,
+    "Title": "Dragon Slayer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3432.433,
+      "Y": 4393.11,
+      "Z": 105.999,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 103460,
+    "UnitId": 13619,
+    "Title": "Master Combiner Ogolloro",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3715.094,
+      "Y": 4540.33,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.75
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13633,
+    "Title": "Edmund",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3736.0,
+      "Y": 4497.0,
+      "Z": 143.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13634,
+    "Title": "Matthias",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3738.0,
+      "Y": 4503.0,
+      "Z": 143.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13635,
+    "Title": "Jhimie",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3740.0,
+      "Y": 4499.0,
+      "Z": 143.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13636,
+    "Title": "Khaci",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3725.0,
+      "Y": 4490.0,
+      "Z": 142.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13637,
+    "Title": "Shuani",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3727.0,
+      "Y": 4493.0,
+      "Z": 142.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13638,
+    "Title": "Lani",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3723.0,
+      "Y": 4493.0,
+      "Z": 143.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13639,
+    "Title": "Wardrobe Stylist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3642.48,
+      "Y": 4578.76,
+      "Z": 169.871,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13639,
+    "Title": "Wardrobe Stylist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3681.591,
+      "Y": 4588.21,
+      "Z": 169.871,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13639,
+    "Title": "Wardrobe Stylist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3684.743,
+      "Y": 4609.49,
+      "Z": 169.871,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13639,
+    "Title": "Wardrobe Stylist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3663.873,
+      "Y": 4575.35,
+      "Z": 169.871,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13642,
+    "Title": "Fairmoon Clerk",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3651.554,
+      "Y": 4593.67,
+      "Z": 155.782,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13644,
+    "Title": "Fairmoon Clerk",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3667.301,
+      "Y": 4605.39,
+      "Z": 155.782,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13645,
+    "Title": "Veroe Weapons Dealer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3675.487,
+      "Y": 4609.38,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13646,
+    "Title": "Fairmoon Clerk",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3660.37,
+      "Y": 4622.4,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13646,
+    "Title": "Fairmoon Clerk",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3636.195,
+      "Y": 4598.02,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3710.638,
+      "Y": 4258.62,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3677.617,
+      "Y": 4147.56,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3946.467,
+      "Y": 4444.25,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3680.185,
+      "Y": 4125.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3987.977,
+      "Y": 4503.46,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3970.377,
+      "Y": 4495.78027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4050.684,
+      "Y": 4469.01,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3888.266,
+      "Y": 4440.35,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3670.833,
+      "Y": 4255.39,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3822.261,
+      "Y": 4405.54,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3808.38086,
+      "Y": 4405.79,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3856.742,
+      "Y": 4438.76,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3995.196,
+      "Y": 4401.48,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4044.488,
+      "Y": 4472.15,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3868.041,
+      "Y": 4356.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3711.636,
+      "Y": 4174.94,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3786.643,
+      "Y": 4339.11,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4004.686,
+      "Y": 4409.37,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3753.651,
+      "Y": 4264.25,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3719.63086,
+      "Y": 4338.41,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3796.847,
+      "Y": 4315.93,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4111.23,
+      "Y": 4541.82,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3999.901,
+      "Y": 4493.26,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3989.209,
+      "Y": 4485.96,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3685.983,
+      "Y": 4232.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3978.936,
+      "Y": 4479.71,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4166.02,
+      "Y": 4540.92,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4095.6,
+      "Y": 4542.14,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4103.98,
+      "Y": 4523.05,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3952.441,
+      "Y": 4447.06,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3728.636,
+      "Y": 4191.85,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3653.15,
+      "Y": 4127.24,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3852.212,
+      "Y": 4365.96973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3691.462,
+      "Y": 4270.16,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3850.917,
+      "Y": 4358.39,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3856.632,
+      "Y": 4359.66,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3822.215,
+      "Y": 4416.33,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3675.046,
+      "Y": 4131.53027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.529,
+      "Y": 4259.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3716.44385,
+      "Y": 4193.73,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4111.21,
+      "Y": 4551.94,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4048.11914,
+      "Y": 4473.63,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3673.81787,
+      "Y": 4142.84,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3859.384,
+      "Y": 4346.39,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3944.32,
+      "Y": 4433.96973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4179.54,
+      "Y": 4530.88,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4116.12,
+      "Y": 4532.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3732.03,
+      "Y": 4343.89,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3952.518,
+      "Y": 4439.99,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4135.15,
+      "Y": 4585.48,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3735.977,
+      "Y": 4185.1,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3728.654,
+      "Y": 4177.37,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3721.538,
+      "Y": 4182.9,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3829.904,
+      "Y": 4406.87,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4121.9,
+      "Y": 4449.85,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4180.43,
+      "Y": 4549.1,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4136.1,
+      "Y": 4463.14,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4117.73,
+      "Y": 4465.17,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3987.804,
+      "Y": 4406.73,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3798.305,
+      "Y": 4329.17,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3739.976,
+      "Y": 4324.92,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4149.15,
+      "Y": 4595.04,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3872.67188,
+      "Y": 4439.18,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4001.41,
+      "Y": 4401.25,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.436,
+      "Y": 4249.05,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4157.42,
+      "Y": 4577.27,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4143.35,
+      "Y": 4573.9,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3660.094,
+      "Y": 4133.09,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3852.29785,
+      "Y": 4373.33,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4158.58,
+      "Y": 4593.96,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4141.52,
+      "Y": 4597.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3667.55615,
+      "Y": 4138.45,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3743.686,
+      "Y": 4264.49,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4173.19,
+      "Y": 4551.86,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3992.248,
+      "Y": 4410.16,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3809.061,
+      "Y": 4328.7,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3928.475,
+      "Y": 4445.38,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3818.427,
+      "Y": 4390.73,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4045.134,
+      "Y": 4466.87,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3807.955,
+      "Y": 4392.94,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3707.075,
+      "Y": 4201.95,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3867.129,
+      "Y": 4364.21,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3741.32715,
+      "Y": 4273.3,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4127.76,
+      "Y": 4471.68,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3798.593,
+      "Y": 4339.04,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4004.72314,
+      "Y": 4404.6,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3653.363,
+      "Y": 4148.01,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4193.83,
+      "Y": 4537.07,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3756.876,
+      "Y": 4269.3,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3732.667,
+      "Y": 4330.05,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3741.468,
+      "Y": 4278.96973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3874.637,
+      "Y": 4454.36,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3811.189,
+      "Y": 4414.21973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4045.034,
+      "Y": 4478.99,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3845.634,
+      "Y": 4361.32,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4051.886,
+      "Y": 4475.68,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3944.142,
+      "Y": 4452.25,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4102.17,
+      "Y": 4533.69,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13676,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3754.965,
+      "Y": 4276.28027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4048.791,
+      "Y": 4462.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3665.412,
+      "Y": 4125.85,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3843.535,
+      "Y": 4376.06,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4109.28027,
+      "Y": 4527.11,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3882.29688,
+      "Y": 4462.91,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3981.231,
+      "Y": 4490.71973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4040.745,
+      "Y": 4464.19,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3860.142,
+      "Y": 4367.26,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4157.85,
+      "Y": 4585.91,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3990.21,
+      "Y": 4402.32,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3734.653,
+      "Y": 4198.45,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3734.45,
+      "Y": 4319.09,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4097.76,
+      "Y": 4530.01,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4041.123,
+      "Y": 4469.74,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3723.837,
+      "Y": 4324.3,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3739.157,
+      "Y": 4335.28027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4049.841,
+      "Y": 4479.66,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3789.05,
+      "Y": 4318.41,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3803.392,
+      "Y": 4399.52,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4044.236,
+      "Y": 4458.38,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3692.792,
+      "Y": 4242.52,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3987.83887,
+      "Y": 4476.04,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4038.41,
+      "Y": 4474.21973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3936.84814,
+      "Y": 4438.35,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3726.768,
+      "Y": 4338.07,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4104.54,
+      "Y": 4546.25,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3827.07,
+      "Y": 4398.19,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3807.493,
+      "Y": 4337.78027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3971.301,
+      "Y": 4485.4,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3707.94,
+      "Y": 4184.05,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3791.481,
+      "Y": 4332.14,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3992.747,
+      "Y": 4496.23,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4139.06,
+      "Y": 4580.42,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3997.796,
+      "Y": 4405.69,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3997.101,
+      "Y": 4484.93,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3723.713,
+      "Y": 4330.31,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3951.775,
+      "Y": 4454.37,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3881.832,
+      "Y": 4448.81,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4188.86,
+      "Y": 4552.21,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3683.088,
+      "Y": 4260.34,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3698.752,
+      "Y": 4237.66,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3652.924,
+      "Y": 4137.92,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3717.948,
+      "Y": 4165.08,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3895.815,
+      "Y": 4446.61,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4116.6,
+      "Y": 4544.46973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3979.062,
+      "Y": 4502.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3747.252,
+      "Y": 4270.21,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3786.373,
+      "Y": 4325.01,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4149.52,
+      "Y": 4587.2,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3701.695,
+      "Y": 4264.06,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3814.10986,
+      "Y": 4397.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3738.2,
+      "Y": 4288.46,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3995.937,
+      "Y": 4397.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4198.91,
+      "Y": 4549.29,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4107.6,
+      "Y": 4536.66,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4138.33,
+      "Y": 4472.71,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4120.45,
+      "Y": 4535.89,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3691.457,
+      "Y": 4250.16,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4149.13,
+      "Y": 4579.1,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3804.281,
+      "Y": 4323.58,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4177.55,
+      "Y": 4537.96973,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3681.355,
+      "Y": 4138.67,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3816.008,
+      "Y": 4409.55,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4187.24,
+      "Y": 4541.56,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3849.752,
+      "Y": 4349.81,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3741.09814,
+      "Y": 4345.62,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3750.376,
+      "Y": 4281.8,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4005.39014,
+      "Y": 4485.35,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3999.586,
+      "Y": 4413.66,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4133.25,
+      "Y": 4452.92,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3748.17285,
+      "Y": 4256.53027,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3810.538,
+      "Y": 4385.7,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3667.791,
+      "Y": 4149.39,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3868.498,
+      "Y": 4460.37,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3880.05,
+      "Y": 4432.31,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3679.24414,
+      "Y": 4244.18,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4126.75,
+      "Y": 4461.54,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4141.92,
+      "Y": 4589.35,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3863.359,
+      "Y": 4447.73,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3721.296,
+      "Y": 4202.02,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13677,
+    "Title": "Swimmer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3839.996,
+      "Y": 4370.13,
+      "Z": 100.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4262.15,
+      "Y": 4196.13,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4268.17,
+      "Y": 4553.59,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3763.23,
+      "Y": 4044.081,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4015.554,
+      "Y": 4348.93,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4011.741,
+      "Y": 3980.647,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4379.79,
+      "Y": 4466.44,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4263.69,
+      "Y": 4279.78027,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3998.7,
+      "Y": 4165.02,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4098.06,
+      "Y": 4297.51,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3812.805,
+      "Y": 4239.08,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4171.27,
+      "Y": 4324.51,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4161.92,
+      "Y": 4411.32,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4365.68,
+      "Y": 4143.66,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4354.44,
+      "Y": 4453.8,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4168.74,
+      "Y": 4162.9,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4367.53027,
+      "Y": 4227.49,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3804.667,
+      "Y": 4165.77,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3899.47314,
+      "Y": 3983.055,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4230.19,
+      "Y": 4478.43,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3970.663,
+      "Y": 4254.84,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4307.5,
+      "Y": 4316.37,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3930.11914,
+      "Y": 4057.215,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4084.8,
+      "Y": 4374.79,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3872.224,
+      "Y": 4292.9,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3897.01,
+      "Y": 4219.59,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4330.04,
+      "Y": 4542.6,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3901.872,
+      "Y": 4139.43,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4312.58,
+      "Y": 4434.6,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4310.16,
+      "Y": 4403.2,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13680,
+    "Title": "Shark",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3934.573,
+      "Y": 4332.63,
+      "Z": 97.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13685,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3639.388,
+      "Y": 4580.44,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13686,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3638.314,
+      "Y": 4581.83,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13687,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3637.136,
+      "Y": 4583.32,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13688,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3636.113,
+      "Y": 4584.93,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13689,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3633.721,
+      "Y": 4588.16,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13690,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3632.883,
+      "Y": 4589.42,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13691,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3631.719,
+      "Y": 4590.92,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13692,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3630.563,
+      "Y": 4592.54,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13693,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3675.132,
+      "Y": 4625.21973,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13694,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3676.174,
+      "Y": 4623.71,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13695,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3677.201,
+      "Y": 4622.28027,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13696,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3678.294,
+      "Y": 4620.8,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13697,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3680.611,
+      "Y": 4617.55,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13698,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3681.491,
+      "Y": 4616.21973,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13699,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3682.579,
+      "Y": 4614.7,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 13700,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3683.602,
+      "Y": 4613.21973,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 89734,
+    "UnitId": 13787,
+    "Title": "Naima's Dance Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3760.243,
+      "Y": 4506.42,
+      "Z": 142.783,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 75.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 43260,
+    "UnitId": 13788,
+    "Title": "Melisara's Shadow Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3742.678,
+      "Y": 4494.66,
+      "Z": 142.623,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -61.875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 94990,
+    "UnitId": 13789,
+    "Title": "Inoch's Faith Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3759.07813,
+      "Y": 4514.19,
+      "Z": 143.041,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 64.6875
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 81784,
+    "UnitId": 13790,
+    "Title": "Ollo's Prosperity Collector",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3757.17188,
+      "Y": 4516.5,
+      "Z": 143.135,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -165.9375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14010,
+    "Title": "258261 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3729.28,
+      "Y": 4674.89,
+      "Z": 145.305,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14036,
+    "Title": "258358 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3733.784,
+      "Y": 4663.75,
+      "Z": 143.497,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14037,
+    "Title": "258359 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3733.784,
+      "Y": 4663.75,
+      "Z": 143.497,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3742.022,
+      "Y": 4512.85,
+      "Z": 144.262,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3762.239,
+      "Y": 4528.1,
+      "Z": 143.138,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.624,
+      "Y": 4530.79,
+      "Z": 144.99,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3760.425,
+      "Y": 4604.63,
+      "Z": 142.535,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3776.344,
+      "Y": 4538.32,
+      "Z": 143.048,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14038,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3752.109,
+      "Y": 4675.02,
+      "Z": 141.872,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14039,
+    "Title": "Cheering Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3756.50586,
+      "Y": 4642.71973,
+      "Z": 144.591,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14040,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3758.823,
+      "Y": 4633.82,
+      "Z": 144.656,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14040,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3748.606,
+      "Y": 4517.8,
+      "Z": 144.28,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14040,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3736.188,
+      "Y": 4508.66,
+      "Z": 144.19,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14040,
+    "Title": "Festive Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3761.285,
+      "Y": 4594.73,
+      "Z": 143.373,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14041,
+    "Title": "Cheering Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.99414,
+      "Y": 4526.66,
+      "Z": 144.991,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14041,
+    "Title": "Cheering Citizen",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3755.542,
+      "Y": 4673.44,
+      "Z": 140.915,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14067,
+    "Title": "Maintenance Foreman",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3642.1,
+      "Y": 4614.09,
+      "Z": 155.253,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14068,
+    "Title": "Premium Potion Merchant",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3650.009,
+      "Y": 4621.84,
+      "Z": 155.253,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14069,
+    "Title": "Fairmoon Receptionist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3676.02686,
+      "Y": 4594.8,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14069,
+    "Title": "Fairmoon Receptionist",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3659.083,
+      "Y": 4582.43,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14076,
+    "Title": "Certificate Exchange Manager",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3723.094,
+      "Y": 4547.52,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 56876,
+    "UnitId": 14275,
+    "Title": "Sopere",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3711.937,
+      "Y": 4512.14,
+      "Z": 144.918,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -50.625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14275,
+    "Title": "Sopere",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3463.57813,
+      "Y": 3783.892,
+      "Z": 101.907,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14277,
+    "Title": "Lugo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3689.278,
+      "Y": 4468.78027,
+      "Z": 142.991,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14279,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3645.51,
+      "Y": 4576.8,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14280,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3647.397,
+      "Y": 4576.49,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14281,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3649.317,
+      "Y": 4576.19,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14282,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3651.242,
+      "Y": 4575.89,
+      "Z": 170.291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14283,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3654.784,
+      "Y": 4575.36,
+      "Z": 170.291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14284,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3656.649,
+      "Y": 4575.06,
+      "Z": 170.291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14285,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3658.584,
+      "Y": 4574.74,
+      "Z": 170.291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14286,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3660.38086,
+      "Y": 4574.42,
+      "Z": 170.291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14287,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3667.401,
+      "Y": 4576.09,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14288,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3668.882,
+      "Y": 4577.3,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14289,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3685.685,
+      "Y": 4606.02,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14290,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3685.463,
+      "Y": 4604.28027,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14291,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3685.122,
+      "Y": 4602.28027,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14292,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3684.893,
+      "Y": 4600.39,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14293,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3684.249,
+      "Y": 4596.88,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14294,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3683.956,
+      "Y": 4595.03027,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14295,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3683.688,
+      "Y": 4593.03027,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14296,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3683.356,
+      "Y": 4591.17,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14297,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3679.58,
+      "Y": 4584.9,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14298,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3678.083,
+      "Y": 4583.84,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14300,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3676.491,
+      "Y": 4582.76,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14301,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3675.076,
+      "Y": 4581.78027,
+      "Z": 170.219,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14303,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3670.5,
+      "Y": 4578.48,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14304,
+    "Title": "Fairmoon Model",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3671.898,
+      "Y": 4579.53027,
+      "Z": 170.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14312,
+    "Title": "Vile Gourdhead",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3380.147,
+      "Y": 4361.33,
+      "Z": 104.065,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14313,
+    "Title": "Stern Witch Evern",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3432.619,
+      "Y": 4387.67,
+      "Z": 105.999,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14320,
+    "Title": "All Hallows Merchant",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3651.511,
+      "Y": 4610.74,
+      "Z": 155.782,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4387.7,
+      "Y": 3986.67188,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4322.65,
+      "Y": 3853.30713,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4284.73,
+      "Y": 4276.24,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4109.74,
+      "Y": 4323.27,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3873.867,
+      "Y": 3921.347,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3854.55,
+      "Y": 4101.48,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4000.011,
+      "Y": 3799.175,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4383.84,
+      "Y": 4143.23,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 4174.01,
+      "Y": 3778.01,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14325,
+    "Title": "Surprise Helper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3928.971,
+      "Y": 4264.2,
+      "Z": 100.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14425,
+    "Title": "Glider Companion Merchant",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3645.901,
+      "Y": 4584.46973,
+      "Z": 155.238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14718,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.603,
+      "Y": 4517.74,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14719,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.606,
+      "Y": 4517.73,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14720,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.632,
+      "Y": 4517.75,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14721,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.638,
+      "Y": 4517.69,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14722,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.66,
+      "Y": 4517.69,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14723,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.699,
+      "Y": 4517.67,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14724,
+    "Title": "Nui's Shield Investigator",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.655,
+      "Y": 4517.71,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14844,
+    "Title": "Chocolatier Roche",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.736,
+      "Y": 4517.73,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14845,
+    "Title": "Lonely Beggar",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3712.641,
+      "Y": 4485.21973,
+      "Z": 143.033,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14903,
+    "Title": "Independence Day Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.502,
+      "Y": 4517.66,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14918,
+    "Title": "Lonely One",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.904,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14921,
+    "Title": "Garar",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.63,
+      "Y": 4517.74,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14953,
+    "Title": "Guild Unity Agent Boson",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.503,
+      "Y": 4517.82,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14989,
+    "Title": "Boson's Left Hand",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3698.183,
+      "Y": 4518.66,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 14990,
+    "Title": "Boson's Right Hand",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.78,
+      "Y": 4516.55,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15051,
+    "Title": "Sejong's Faithful Sunsamuru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3684.316,
+      "Y": 4465.53027,
+      "Z": 143.051,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15252,
+    "Title": "Blue Sheep Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.638,
+      "Y": 4525.73,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15253,
+    "Title": "Volgaru's Guild Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.635,
+      "Y": 4525.73,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15254,
+    "Title": "Volgaru's Guild Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.639,
+      "Y": 4525.74,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15255,
+    "Title": "Volgaru's Guild Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.635,
+      "Y": 4525.73,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15256,
+    "Title": "Volgaru's Guild Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3693.635,
+      "Y": 4525.74,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15257,
+    "Title": "Volgaru's Guild Officer",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3695.384,
+      "Y": 4523.4,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15351,
+    "Title": "349917 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3717.832,
+      "Y": 4481.01,
+      "Z": 142.244,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15352,
+    "Title": "349918 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3713.292,
+      "Y": 4477.27,
+      "Z": 142.261,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15354,
+    "Title": "349920 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3746.238,
+      "Y": 4379.11,
+      "Z": 305.887,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15357,
+    "Title": "Linguist Sinru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3689.29785,
+      "Y": 4468.79,
+      "Z": 142.991,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15359,
+    "Title": "First Ardent Oath Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.79,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15360,
+    "Title": "Second Ardent Oath Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.808,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15361,
+    "Title": "Third Ardent Oath Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.808,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15362,
+    "Title": "Fourth Ardent Oath Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.781,
+      "Y": 4525.09,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15363,
+    "Title": "Fifth Ardent Oath Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.791,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15364,
+    "Title": "First Noble Promise Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.791,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15365,
+    "Title": "Second Noble Promise Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.79785,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15366,
+    "Title": "Third Noble Promise Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.799,
+      "Y": 4525.09,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15367,
+    "Title": "Fourth Noble Promise Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.808,
+      "Y": 4525.1,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15368,
+    "Title": "Fifth Noble Promise Keeper",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.799,
+      "Y": 4525.09,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3466.044,
+      "Y": 4579.58,
+      "Z": 164.744,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3463.147,
+      "Y": 4586.64,
+      "Z": 164.523,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3458.272,
+      "Y": 4586.56,
+      "Z": 164.755,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3465.271,
+      "Y": 4581.88,
+      "Z": 164.767,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3460.04,
+      "Y": 4579.74,
+      "Z": 164.995,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15369,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3463.576,
+      "Y": 4588.67,
+      "Z": 164.354,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15370,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3460.957,
+      "Y": 4585.42,
+      "Z": 164.691,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15370,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3462.791,
+      "Y": 4583.66,
+      "Z": 164.771,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15370,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3460.507,
+      "Y": 4588.65,
+      "Z": 164.42,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15370,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3459.23,
+      "Y": 4583.17,
+      "Z": 164.925,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15371,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3462.199,
+      "Y": 4581.69,
+      "Z": 164.87,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15371,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3463.17188,
+      "Y": 4579.39,
+      "Z": 164.857,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15372,
+    "Title": "Resting Crimson Watch Soldier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3466.28613,
+      "Y": 4588.24,
+      "Z": 164.487,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15373,
+    "Title": "Oath Crystal Appraiser",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3728.77686,
+      "Y": 4522.86,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15374,
+    "Title": "Drillmaster Arlene",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3465.815,
+      "Y": 4585.0,
+      "Z": 164.565,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15376,
+    "Title": "Hogaru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3712.81787,
+      "Y": 4484.91,
+      "Z": 142.49,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15377,
+    "Title": "Promise Crystal Appraiser",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3727.357,
+      "Y": 4521.89,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15455,
+    "Title": "Archeum Tree Seed Merchant Jun",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3700.097,
+      "Y": 4523.09,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15526,
+    "Title": "Ansa",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3705.677,
+      "Y": 4535.99,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 15527,
+    "Title": "Time Fisher",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3640.543,
+      "Y": 4305.5,
+      "Z": 103.82,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16029,
+    "Title": "Returning Friend Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3694.388,
+      "Y": 4524.71973,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16030,
+    "Title": "Drumstick",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3696.03613,
+      "Y": 4522.52,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16031,
+    "Title": "Vocation Guide",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3692.731,
+      "Y": 4527.06,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16165,
+    "Title": "Jonse",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3699.448,
+      "Y": 4517.93,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16196,
+    "Title": "Mining Artisan Grutan",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3731.728,
+      "Y": 4494.69,
+      "Z": 142.613,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16324,
+    "Title": "Young Narayana Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3714.115,
+      "Y": 4477.91,
+      "Z": 142.265,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16366,
+    "Title": "Badaru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3702.778,
+      "Y": 4519.42,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16445,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3702.685,
+      "Y": 4543.96973,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16446,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3698.992,
+      "Y": 4541.3,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 29426,
+    "UnitId": 16485,
+    "Title": "Lord's Tailor",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3725.492,
+      "Y": 4544.35,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 126.5625
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16519,
+    "Title": "Masked Daru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3691.144,
+      "Y": 4533.51,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16567,
+    "Title": "455719 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.753,
+      "Y": 4538.63,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16568,
+    "Title": "455720 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.753,
+      "Y": 4538.63,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16569,
+    "Title": "455721 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3703.753,
+      "Y": 4538.63,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16570,
+    "Title": "455722 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16571,
+    "Title": "455723 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16572,
+    "Title": "455724 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16573,
+    "Title": "455725 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16574,
+    "Title": "455726 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16575,
+    "Title": "455727 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.316,
+      "Y": 4533.62,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16576,
+    "Title": "455728 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16577,
+    "Title": "455729 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16578,
+    "Title": "455730 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16579,
+    "Title": "455731 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16580,
+    "Title": "455732 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16581,
+    "Title": "455733 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16582,
+    "Title": "455734 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3708.29688,
+      "Y": 4532.41,
+      "Z": 144.988,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16683,
+    "Title": "Language Master Sinru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3691.025,
+      "Y": 4469.86,
+      "Z": 142.889,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16684,
+    "Title": "Language Master Gulru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3692.565,
+      "Y": 4470.78027,
+      "Z": 142.768,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16713,
+    "Title": "Noble Daru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.039,
+      "Y": 4498.92,
+      "Z": 142.858,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16714,
+    "Title": "Thousand Day Delegate",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3728.273,
+      "Y": 4496.61,
+      "Z": 142.707,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16715,
+    "Title": "Thousand Day Delegate",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3729.532,
+      "Y": 4497.03027,
+      "Z": 142.702,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16716,
+    "Title": "Thousand Day Delegate",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3732.514,
+      "Y": 4499.77,
+      "Z": 142.927,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16717,
+    "Title": "Thousand Day Delegate",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3731.861,
+      "Y": 4498.64,
+      "Z": 142.857,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16766,
+    "Title": "Inquisitor Junim",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3727.144,
+      "Y": 4528.49,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16767,
+    "Title": "Inquisitor Supplier",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3728.553,
+      "Y": 4526.58,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 87913,
+    "UnitId": 16859,
+    "Title": "Daru Priest",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3706.433,
+      "Y": 4519.45,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -53.4375
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16865,
+    "Title": "Daru Butler",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3722.32813,
+      "Y": 4534.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16885,
+    "Title": "Inquisitor Holius",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3729.01514,
+      "Y": 4525.95,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16886,
+    "Title": "Winter Maiden Daru",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.03613,
+      "Y": 4498.95,
+      "Z": 142.86,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16896,
+    "Title": "Young Narayana Messenger",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3715.45313,
+      "Y": 4479.66,
+      "Z": 142.269,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 16955,
+    "Title": "Bartolo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3730.538,
+      "Y": 4502.14,
+      "Z": 143.02,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17074,
+    "Title": "Branch Manager",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3720.877,
+      "Y": 4530.37,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17635,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3738.609,
+      "Y": 4497.92,
+      "Z": 142.839,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3629.81885,
+      "Y": 4508.26,
+      "Z": 144.425,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3921.51,
+      "Y": 4638.99,
+      "Z": 107.669,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3439.129,
+      "Y": 4353.45,
+      "Z": 105.936,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3591.98,
+      "Y": 4406.64,
+      "Z": 105.994,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3734.001,
+      "Y": 4549.12,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3907.743,
+      "Y": 4683.52,
+      "Z": 109.497,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3792.42285,
+      "Y": 4627.42,
+      "Z": 132.283,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3761.295,
+      "Y": 4540.68,
+      "Z": 143.124,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3588.934,
+      "Y": 4527.04,
+      "Z": 142.216,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3493.993,
+      "Y": 4268.55,
+      "Z": 104.394,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3861.867,
+      "Y": 4616.3,
+      "Z": 109.133,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3485.251,
+      "Y": 4449.45,
+      "Z": 118.045,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3755.96,
+      "Y": 4633.21,
+      "Z": 143.623,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3823.709,
+      "Y": 4588.19,
+      "Z": 106.953,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3527.262,
+      "Y": 4281.04,
+      "Z": 105.914,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3518.669,
+      "Y": 4403.92,
+      "Z": 105.937,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3871.56787,
+      "Y": 4659.64,
+      "Z": 109.511,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3550.671,
+      "Y": 4549.11,
+      "Z": 142.499,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3835.729,
+      "Y": 4644.92,
+      "Z": 109.396,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17664,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3679.396,
+      "Y": 4456.29,
+      "Z": 142.611,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17665,
+    "Title": "",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3734.528,
+      "Y": 4498.25,
+      "Z": 142.87,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17691,
+    "Title": "Wandering Merchant Lamon",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3725.471,
+      "Y": 4499.06,
+      "Z": 142.856,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17698,
+    "Title": "Wandering Merchant Caboodle",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3722.32813,
+      "Y": 4534.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17703,
+    "Title": "Wandering Merchant Caboodle",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3722.32813,
+      "Y": 4534.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17704,
+    "Title": "Wandering Merchant Caboodle",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3722.32813,
+      "Y": 4534.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17705,
+    "Title": "Wandering Merchant Caboodle",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3722.32813,
+      "Y": 4534.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17748,
+    "Title": "Regrade Master Orphir",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3718.227,
+      "Y": 4536.08,
+      "Z": 144.997,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17840,
+    "Title": "500611 DO NOT TRANSLATE",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3696.418,
+      "Y": 4529.29,
+      "Z": 145.053,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17872,
+    "Title": "Poll Manager",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3723.841,
+      "Y": 4525.98,
+      "Z": 144.912,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17875,
+    "Title": "Cheerberry Yata Costume",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3719.31,
+      "Y": 4493.66,
+      "Z": 142.763,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17876,
+    "Title": "Yateo",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3717.225,
+      "Y": 4491.93,
+      "Z": 142.657,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17877,
+    "Title": "True Blue Yata Costume",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3715.02686,
+      "Y": 4490.4,
+      "Z": 142.569,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17878,
+    "Title": "Evergreen Suit",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3710.921,
+      "Y": 4487.17,
+      "Z": 142.569,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17879,
+    "Title": "Greeniette",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3709.018,
+      "Y": 4486.0,
+      "Z": 142.569,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  },
+  {
+    "Id": 0,
+    "UnitId": 17880,
+    "Title": "Autumn Greenman Suit",
+    "NpcSpawnerIds": [],
+    "FollowPath": "",
+    "Position": {
+      "X": 3707.063,
+      "Y": 4484.42,
+      "Z": 142.569,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    },
+    "Scale": 1.0,
+    "InCave": false
+  }
+]

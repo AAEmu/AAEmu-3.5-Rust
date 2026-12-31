@@ -1,0 +1,22 @@
+<Objects>
+ <Entity Name="LevelDesignShape_191_bebekim_4" Pos="1278.75,476.125,117.85" EntityClass="AreaShape" EntityId="9312" EntityGuid="4bf78b672bdb34cb" Layer="Main">
+  <Area Id="582" Group="16" Proximity="0" Priority="0" value1="0" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-17.75,-25.375,1.25"/>
+    <Point Pos="-3.75,-63.125,7.25"/>
+    <Point Pos="11,-68.125,8.75"/>
+    <Point Pos="82,-64.25,10.750008"/>
+    <Point Pos="155.375,-75.5,17.875008"/>
+    <Point Pos="166.25,-22.25,4.125"/>
+    <Point Pos="170.25,7.125,11.500008"/>
+    <Point Pos="175.875,24.625,29.750008"/>
+    <Point Pos="142.125,45,37.750008"/>
+    <Point Pos="85.125,29.375,8"/>
+    <Point Pos="54.125,30.625,12.375008"/>
+    <Point Pos="4,27,16.250008"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

@@ -1,0 +1,20 @@
+<Objects>
+ <Entity Name="Shape147" Pos="1099.1746,535.60449,175.72733" EntityClass="AreaShape" EntityId="2409" EntityGuid="48a119fe4295e609" Layer="Main">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="217" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-4.576416,-0.2734375,0"/>
+    <Point Pos="-9.847168,-0.60461426,0.041107178"/>
+    <Point Pos="-13.053711,-1.2526855,0.062347412"/>
+    <Point Pos="-14.211182,-4.3543091,0.062347412"/>
+    <Point Pos="-13.487305,-9.249939,0.010223389"/>
+    <Point Pos="-8.4050293,-9.824646,-0.11988831"/>
+    <Point Pos="-3.7712402,-9.1848145,-0.1061554"/>
+    <Point Pos="-0.62866211,-8.4158325,0.042633057"/>
+    <Point Pos="1.5302734,-7.4259644,0.044769287"/>
+    <Point Pos="2.060791,-1.8539429,0"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

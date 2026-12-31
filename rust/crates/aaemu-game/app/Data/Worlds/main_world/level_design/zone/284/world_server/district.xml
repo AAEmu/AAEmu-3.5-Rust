@@ -1,0 +1,50 @@
+<Objects>
+ <Entity Name="grave_howling_island_for_other" Pos="1783.016,1014.0504,0.1" EntityClass="AreaShape" EntityId="3877" EntityGuid="4d3445c7d11e8771" Layer="pirate">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="226" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-220.68152,-11.463623,6.1035156e-005"/>
+    <Point Pos="-457.92297,149.41333,0"/>
+    <Point Pos="-520.7594,404.97681,0"/>
+    <Point Pos="-438.62415,634.32935,0"/>
+    <Point Pos="-166.75208,789.13989,0"/>
+    <Point Pos="175.08191,653.47949,0"/>
+    <Point Pos="305.29236,441.75098,0"/>
+    <Point Pos="225.60083,145.77344,0"/>
+    <Point Pos="120.40466,65.94043,0"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="return_howling_island_for_pirate" Pos="1790.1049,1027.0225,0.1" EntityClass="AreaShape" EntityId="3878" EntityGuid="4ac29dded5b817ae" Layer="pirate">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="224" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-220.68152,-11.463623,6.1035156e-005"/>
+    <Point Pos="-457.92297,149.41333,0"/>
+    <Point Pos="-520.7594,404.97681,0"/>
+    <Point Pos="-438.62415,634.32935,0"/>
+    <Point Pos="-166.75208,789.13989,0"/>
+    <Point Pos="175.08191,653.47949,0"/>
+    <Point Pos="305.29236,441.75098,0"/>
+    <Point Pos="225.60083,145.77344,0"/>
+    <Point Pos="120.40466,65.94043,0"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+ <Entity Name="LevelDesignShape_284_gahee624_1" Pos="1984,1153,34.099998" EntityClass="AreaShape" EntityId="3879" EntityGuid="43b2752c6ed279af" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="392" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-126,0,16"/>
+    <Point Pos="-127,190,52"/>
+    <Point Pos="-13,185,60"/>
+   </Points>
+   <TimeOfDay />
+   <SkyBox />
+  </Area>
+ </Entity>
+</Objects>

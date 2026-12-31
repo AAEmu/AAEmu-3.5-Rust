@@ -1,0 +1,17 @@
+<Objects>
+ <Entity Name="LevelDesignShape40" Pos="553.18158,1215.2805,429.92215" Rotate="0.99984771,0,0,0.017452406" EntityClass="AreaShape" EntityId="4220" EntityGuid="4f0eb19ecce62c05" Layer="anne_tiger">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="630" value2="0" flags="0" Height="1">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-3.1672974,-6.9177246,-0.099456787"/>
+    <Point Pos="-0.47540283,-14.012695,0.11587524"/>
+    <Point Pos="6.3605957,-17.013306,0.045684814"/>
+    <Point Pos="13.371887,-14.537231,0.026702881"/>
+    <Point Pos="16.510498,-7.6671143,-0.022491455"/>
+    <Point Pos="13.895935,-0.5411377,0.0035095215"/>
+    <Point Pos="7.1383667,2.5548096,-0.14248657"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

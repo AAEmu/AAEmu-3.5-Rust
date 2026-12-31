@@ -1,0 +1,43 @@
+{
+	"Logging": {
+		"LogLevel": {
+			"Microsoft.AspNetCore.Hosting.Diagnostics": "Warning",
+			"Microsoft.AspNetCore.Routing.EndpointMiddleware": "Warning"
+		}
+	},
+	"SecretKey": "test",
+	"AutoAccount": true,
+	"Login": {
+		"MaxCharactersPerAccount": 6,
+		"AdditionalCharactersPerServer": 0,
+		"PreSelectCharacterPeriod": false
+	},
+	"SkipHostResolve": false,
+	"InternalNetwork": {
+		"Host": "127.0.0.1",
+		"Port": 1234
+	},
+	"Network": {
+		"Host": "*",
+		"NumConnections": 10,
+		"Port": 1237
+	},
+	"Connections": {
+		"MySQLProvider": {
+			"Database": "aaemu_login",
+			"Host": "%db_host%",
+			"Password": "%db_password%",
+			"Port": "%db_port%",
+			"User": "%db_user%"
+		}
+	},
+	"TwoFactor": {
+		"MaxOtpFailures": 5,
+		"OtpLockoutMinutes": 15
+	},
+	"Reconnect": {
+		"TokenTtl": "00:01:00",
+		"MaxTokensPerAccount": 5
+	},
+	"GameServers": []
+}

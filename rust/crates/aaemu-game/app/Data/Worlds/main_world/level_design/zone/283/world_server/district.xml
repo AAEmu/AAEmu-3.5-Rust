@@ -1,0 +1,45 @@
+<Objects>
+ <Entity Name="District_freedom" Pos="1694.27,3201.9951,90.851807" EntityClass="AreaShape" EntityId="6431" EntityGuid="433cbbfd388ac4a1" Layer="low_freedomg">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="211" value2="0" flags="0" Height="200">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="155.73584,198.71484,-23.143356"/>
+    <Point Pos="71.741943,470.95215,-4.9455414"/>
+    <Point Pos="-199.67017,603.5293,-9.3147812"/>
+    <Point Pos="-482.50439,644.81885,-53.242447"/>
+    <Point Pos="-515.1001,620.17627,-75.650925"/>
+    <Point Pos="-544.57959,501.62402,-49.740421"/>
+    <Point Pos="-578.16162,39.053711,-10.998886"/>
+    <Point Pos="-545.24414,1.6567383,-18.151199"/>
+    <Point Pos="-403.37158,-43.263672,-3.792717"/>
+    <Point Pos="-199.00586,-83.538574,-12.567245"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="freeisland_grave_dist" Pos="149.03717,4977.2559,48.386398" EntityClass="AreaShape" EntityId="6432" EntityGuid="4c57713efcfcc4de" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="353" value2="0" flags="0" Height="100">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-13.518463,-4147.1333,22.63265"/>
+    <Point Pos="2794.4814,-4148.1333,22.63265"/>
+    <Point Pos="2773.042,-1478.0317,5.7959042"/>
+    <Point Pos="1714.6014,-1468.0249,44.150822"/>
+    <Point Pos="1714.4976,-1592.7156,57.293888"/>
+    <Point Pos="1551.4816,-1795.1333,106.63264"/>
+    <Point Pos="1355.4816,-1879.1333,103.63264"/>
+    <Point Pos="992.48157,-1802.1333,104.63264"/>
+    <Point Pos="946.67432,-1745.8945,63.787189"/>
+    <Point Pos="967.48157,-1463.1333,102.53265"/>
+    <Point Pos="997.22754,-1142.8108,45.706604"/>
+    <Point Pos="1071.3425,-1102.1514,38.467896"/>
+    <Point Pos="1339.8988,-1117.8762,28.727449"/>
+    <Point Pos="1658.4719,-1279.2363,45.51432"/>
+    <Point Pos="1718.2677,-1449.4243,42.778702"/>
+    <Point Pos="2760.918,-1462.7322,3.3936539"/>
+    <Point Pos="2758.2444,-24.445801,26.671347"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

@@ -1,0 +1,19 @@
+<Objects>
+ <Entity Name="LevelDesignShape2" Pos="1879.3223,1489.4573,230.91714" EntityClass="AreaShape" EntityId="7861" EntityGuid="46583e6f65f4247c" Layer="Main">
+  <Area Id="0" Group="16" Proximity="0" Priority="0" value1="863" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="96.591797,42.704834,-1.8717651"/>
+    <Point Pos="100.40967,202.48474,-4.6944733"/>
+    <Point Pos="66.501465,304.90405,-11.643005"/>
+    <Point Pos="-75.497803,392.5332,-11.183014"/>
+    <Point Pos="-149.68689,405.59351,-4.6971741"/>
+    <Point Pos="-227.1156,342.26245,-1.4827423"/>
+    <Point Pos="-205.23462,250.85596,-2.9362946"/>
+    <Point Pos="-199.41113,155.8208,-1.727829"/>
+    <Point Pos="-153.48401,26.714722,0.93466187"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

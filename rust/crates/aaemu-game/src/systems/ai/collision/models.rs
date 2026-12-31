@@ -1,0 +1,371 @@
+//! The model cache: one set of physics geometries per `.cgf` path, shared by every world
+//! instance and every brush / vegetation / doodad that uses the model (the engine shares one
+//! `CStatObj` per file the same way).
+//!
+//! A model is loaded on first use: the CGF's `MeshPhysicsData` blobs ([`super::cgf`]) go
+//! through `LoadPhysGeometry` (`aaemu_physics::geometry::shapes::stream::load_phys_geometry_any`,
+//! cryphysics slot 16 0x3514B340) with the render arrays for blobs that share the render
+//! mesh. Entries no longer referenced by any loaded cell or collider are dropped by
+//! [`ModelCache::evict_unused`].
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use aaemu_physics::geometry::shapes::stream::load_phys_geometry_any;
+use aaemu_physics::geometry::trimesh::stream::RenderArrays;
+use aaemu_physics::geometry::PhysGeometry;
+
+use crate::data::client_files::ClientFileManager;
+
+use super::cgf;
+
+/// `AddPhysGeom` types: `0x1000 + slot`.
+pub mod phys_slot {
+    /// `PHYS_GEOM_TYPE_DEFAULT` (collide + rays).
+    pub const DEFAULT: usize = 0;
+    /// `PHYS_GEOM_TYPE_NO_COLLIDE` (rays only).
+    pub const NO_COLLIDE: usize = 1;
+    /// `PHYS_GEOM_TYPE_OBSTRUCT` (AI / view obstruction).
+    pub const OBSTRUCT: usize = 2;
+}
+
+/// One physics geometry of a model.
+#[derive(Debug, Clone)]
+pub struct ModelPart {
+    /// [`phys_slot`].
+    pub slot: usize,
+    pub geom: Arc<PhysGeometry>,
+    /// The orientation of the part in the model frame (`pe_geomparams.q`) when its node chain
+    /// turns it ([`node_frame`]).
+    pub frame: Option<PartFrame>,
+}
+
+/// A part's orientation in the model frame (`pe_geomparams.q`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PartFrame {
+    pub q: aaemu_physics::math::Quat,
+}
+
+/// The rotation of a CGF node transform composed with its parents' (`tm[4][4]`, row vectors;
+/// [`cgf::node_world_tm`]); `None` when it does not turn the node.
+///
+/// Only the rotation is applied. The node translations and scales of the 1.2 models are
+/// exporter leftovers: LOD nodes sit 36 m beside the root, proxies are offset in centimetres,
+/// `mari_oscarprop02.cgf` scales its proxy to 0.54, and applying them moved those proxies off
+/// their models (spawn floors lost in main_world). The rotation is needed: Howling Abyss's
+/// `sal_temple_brige02.cgf` keeps its physics proxy under a root node turned by 90 degrees, and
+/// only the turned proxy matches the dungeon's navigation graph (2 180 of its 2 198 walkable
+/// points on a floor, 2 114 without) and its NPC spawns (`real_spawn_floor_audit`: all 253
+/// Greater and 213 Normal Howling spawns and all 125 Sal Temple spawns on a floor, from
+/// 247 / 210 / 111).
+pub fn node_frame(tm: &[f32; 16]) -> Option<PartFrame> {
+    use aaemu_physics::math::{Mat33, Quat, Vec3};
+    let row = |i: usize| Vec3::new(tm[4 * i], tm[4 * i + 1], tm[4 * i + 2]);
+    let len = |v: Vec3| (v.x * v.x + v.y * v.y + v.z * v.z).sqrt();
+    let scale = [len(row(0)), len(row(1)), len(row(2))];
+    if scale.iter().any(|s| *s <= f32::EPSILON) {
+        return None;
+    }
+    // Row vectors (`v' = v * M`): the column-vector rotation is the transpose of the
+    // normalised rows.
+    let m = |r: usize, c: usize| tm[4 * r + c] / scale[r];
+    let near = |a: f32, b: f32| (a - b).abs() < 1e-4;
+    if (0..3).all(|r| (0..3).all(|c| near(m(r, c), f32::from(r == c)))) {
+        return None;
+    }
+    let r = Mat33::from_array([
+        m(0, 0),
+        m(1, 0),
+        m(2, 0),
+        m(0, 1),
+        m(1, 1),
+        m(2, 1),
+        m(0, 2),
+        m(1, 2),
+        m(2, 2),
+    ]);
+    Some(PartFrame {
+        q: Quat::from_mat33(&r),
+    })
+}
+
+/// The physics of one model file.
+#[derive(Debug)]
+pub struct ModelPhys {
+    pub path: String,
+    pub parts: Vec<ModelPart>,
+    /// Size of the physics blobs (memory accounting).
+    pub blob_bytes: usize,
+}
+
+impl ModelPhys {
+    /// The first geometry of a slot for callers that select one proxy.
+    pub fn slot(&self, slot: usize) -> Option<&Arc<PhysGeometry>> {
+        self.parts.iter().find(|p| p.slot == slot).map(|p| &p.geom)
+    }
+
+    /// Has a default (colliding) geometry.
+    pub fn collides(&self) -> bool {
+        self.slot(phys_slot::DEFAULT).is_some()
+    }
+}
+
+/// Builds the model physics from a CGF file's bytes. `None` = no physics in the file.
+pub fn load_model(path: &str, data: &[u8]) -> Result<Option<ModelPhys>, String> {
+    let blobs = match cgf::physics_blobs(data) {
+        Ok(b) => b,
+        // `.cdf` character definitions (XML) behind `cga://` doodad models: no static physics
+        Err(cgf::CgfError::Signature) => return Ok(None),
+        Err(e) => return Err(format!("{path}: {e}")),
+    };
+    let mut parts = Vec::new();
+    let mut bytes = 0;
+    let mut default_error = None;
+    for b in &blobs {
+        // Distinct meshes in a model can each carry a solid proxy. Other slots
+        // keep their first geometry and existing query flags.
+        if b.slot != phys_slot::DEFAULT && parts.iter().any(|p: &ModelPart| p.slot == b.slot) {
+            continue;
+        }
+        let ra = match &b.render {
+            Some(r) => RenderArrays {
+                vertices: Some(&r.positions),
+                indices: Some(&r.indices),
+                mats: Some(&r.face_mats),
+            },
+            None => RenderArrays::default(),
+        };
+        let l = match load_phys_geometry_any(&b.blob, &ra) {
+            Ok(geometry) => geometry,
+            Err(error) if b.slot == phys_slot::DEFAULT => {
+                default_error.get_or_insert_with(|| {
+                    format!(
+                        "{path}: LoadPhysGeometry DEFAULT proxy {}: {error:?}",
+                        b.node
+                    )
+                });
+                continue;
+            }
+            Err(error) => {
+                return Err(format!(
+                    "{path}: LoadPhysGeometry slot {}: {error:?}",
+                    b.slot
+                ))
+            }
+        };
+        bytes += b.blob.len();
+        parts.push(ModelPart {
+            slot: b.slot,
+            frame: node_frame(&b.node_world_tm),
+            geom: Arc::new(PhysGeometry {
+                geom: l.geom.into_arc(),
+                inertia: l.header.inertia,
+                q: l.header.q,
+                origin: l.header.origin,
+                volume: l.header.volume,
+                surface_idx: l.header.surface_idx,
+                mat_mapping: Vec::new(),
+            }),
+        });
+    }
+    if let Some(error) = default_error {
+        if !parts.iter().any(|p| p.slot == phys_slot::DEFAULT) {
+            return Err(error);
+        }
+        tracing::warn!("collision: skipped an invalid proxy: {error}");
+    }
+    if parts.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(ModelPhys {
+        path: path.to_string(),
+        parts,
+        blob_bytes: bytes,
+    }))
+}
+
+/// Where model bytes come from (the client files on the server; a map in tests).
+pub trait ModelSource: Send + Sync {
+    fn read(&self, path: &str) -> Option<Vec<u8>>;
+}
+
+impl ModelSource for ClientFileManager {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.read_file(path)
+    }
+}
+
+impl ModelSource for HashMap<String, Vec<u8>> {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.get(path).cloned()
+    }
+}
+
+type Slot = Arc<OnceLock<Option<Arc<ModelPhys>>>>;
+
+/// Cache statistics.
+#[derive(Debug, Default)]
+pub struct ModelCacheStats {
+    pub loaded: AtomicUsize,
+    pub missing: AtomicUsize,
+    pub failed: AtomicUsize,
+    pub no_physics: AtomicUsize,
+    pub load_micros: AtomicU64,
+}
+
+/// `path → model physics` (`None` = missing file, load error or no physics).
+pub struct ModelCache {
+    source: Arc<dyn ModelSource>,
+    entries: Mutex<HashMap<String, Slot>>,
+    pub stats: ModelCacheStats,
+}
+
+impl std::fmt::Debug for ModelCache {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ModelCache")
+            .field("entries", &self.len())
+            .finish()
+    }
+}
+
+impl ModelCache {
+    pub fn new(source: Arc<dyn ModelSource>) -> Self {
+        Self {
+            source,
+            entries: Mutex::new(HashMap::new()),
+            stats: ModelCacheStats::default(),
+        }
+    }
+
+    /// The model's physics, loaded on first use (concurrent callers wait for one load).
+    pub fn get(&self, path: &str) -> Option<Arc<ModelPhys>> {
+        let slot = {
+            let mut e = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+            e.entry(path.to_string()).or_default().clone()
+        };
+        slot.get_or_init(|| self.load(path)).clone()
+    }
+
+    fn load(&self, path: &str) -> Option<Arc<ModelPhys>> {
+        let t = std::time::Instant::now();
+        let r = match self.source.read(path) {
+            None => {
+                self.stats.missing.fetch_add(1, Ordering::Relaxed);
+                tracing::debug!("collision: model not found: {path}");
+                None
+            }
+            Some(bytes) => match load_model(path, &bytes) {
+                Ok(Some(m)) => {
+                    self.stats.loaded.fetch_add(1, Ordering::Relaxed);
+                    Some(Arc::new(m))
+                }
+                Ok(None) => {
+                    self.stats.no_physics.fetch_add(1, Ordering::Relaxed);
+                    None
+                }
+                Err(e) => {
+                    self.stats.failed.fetch_add(1, Ordering::Relaxed);
+                    tracing::warn!("collision: {e}");
+                    None
+                }
+            },
+        };
+        self.stats
+            .load_micros
+            .fetch_add(t.elapsed().as_micros() as u64, Ordering::Relaxed);
+        r
+    }
+
+    /// Number of cached entries (models with and without physics).
+    pub fn len(&self) -> usize {
+        self.entries.lock().unwrap_or_else(|e| e.into_inner()).len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Sum of the physics blob sizes of the cached models.
+    pub fn blob_bytes(&self) -> usize {
+        self.entries
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .values()
+            .filter_map(|s| s.get().cloned().flatten())
+            .map(|m| m.blob_bytes)
+            .sum()
+    }
+
+    /// Drops the models nobody else references (loaded cells and colliders hold an `Arc`).
+    /// Entries for missing / physics-less files are kept (they are cheap and avoid re-reads).
+    pub fn evict_unused(&self) -> usize {
+        let mut e = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+        let before = e.len();
+        e.retain(|_, s| match s.get() {
+            Some(Some(m)) => Arc::strong_count(m) > 1,
+            _ => true,
+        });
+        before - e.len()
+    }
+}
+
+#[cfg(test)]
+mod multi_proxy_tests {
+    use super::*;
+    use aaemu_physics::geometry::primitives::BoxPrim;
+    use aaemu_physics::geometry::shapes::stream::{save_phys_geometry, PhysGeomHeader};
+    use aaemu_physics::geometry::shapes::BoxGeom;
+    use aaemu_physics::math::Vec3 as PVec3;
+
+    fn box_blob(half_x: f32) -> Vec<u8> {
+        let geom = BoxGeom::new(&BoxPrim::aligned(PVec3::ZERO, PVec3::new(half_x, 1.0, 1.0)));
+        let mut blob = Vec::new();
+        save_phys_geometry(
+            &PhysGeomHeader {
+                inertia: PVec3::new(1.0, 1.0, 1.0),
+                q: aaemu_physics::math::Quat::IDENTITY,
+                origin: PVec3::ZERO,
+                volume: 8.0 * half_x,
+                unk52: 1,
+                surface_idx: 0,
+            },
+            &geom,
+            &mut blob,
+        );
+        blob
+    }
+
+    #[test]
+    fn load_model_keeps_all_default_proxies_and_skips_invalid_sibling() {
+        let b1 = box_blob(1.0);
+        let b2 = box_blob(2.0);
+        let bad = [0u8; 8];
+        let cgf = cgf::tests::synthetic_cgf_nodes(&[
+            (phys_slot::DEFAULT, &b1),
+            (phys_slot::DEFAULT, &bad),
+            (phys_slot::DEFAULT, &b2),
+            (phys_slot::NO_COLLIDE, &b1),
+            (phys_slot::NO_COLLIDE, &b2),
+        ]);
+        let phys = load_model("multi.cgf", &cgf).unwrap().unwrap();
+        let defaults: Vec<_> = phys
+            .parts
+            .iter()
+            .filter(|p| p.slot == phys_slot::DEFAULT)
+            .collect();
+        let no_collide: Vec<_> = phys
+            .parts
+            .iter()
+            .filter(|p| p.slot == phys_slot::NO_COLLIDE)
+            .collect();
+        assert_eq!(defaults.len(), 2, "both valid DEFAULT proxies kept");
+        assert_eq!(no_collide.len(), 1, "non-DEFAULT slot keeps first only");
+
+        let only_bad = cgf::tests::synthetic_cgf_nodes(&[(phys_slot::DEFAULT, &bad)]);
+        assert!(
+            load_model("bad.cgf", &only_bad).is_err(),
+            "error when every DEFAULT proxy fails"
+        );
+    }
+}

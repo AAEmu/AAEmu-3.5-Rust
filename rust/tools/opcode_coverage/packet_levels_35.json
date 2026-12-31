@@ -1,0 +1,3892 @@
+{
+ "source": "AAC3500 GameNetwork.cs + G2C/Proxy class base calls",
+ "packets": {
+  "BeginBindObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x007"
+  },
+  "BeginUpdateObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x005"
+  },
+  "CSActivateHeirSkillPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSActivateHeirSkillPacket"
+  },
+  "CSActiveWeaponChangedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSActiveWeaponChangedPacket"
+  },
+  "CSAddBlockedUserPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAddBlockedUserPacket"
+  },
+  "CSAddFriendPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAddFriendPacket"
+  },
+  "CSAesXorKeyPacket": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "CSAesXorKeyPacket"
+  },
+  "CSAesXorKey_05_Packet": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAesXorKey_05_Packet"
+  },
+  "CSAllowHousingRecoverPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAllowHousingRecoverPacket"
+  },
+  "CSApplyToInstantGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSApplyToInstantGamePacket"
+  },
+  "CSAskRiskyTeamActionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAskRiskyTeamActionPacket"
+  },
+  "CSAuctionLowestPricePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAuctionLowestPricePacket"
+  },
+  "CSAuctionMyBidListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAuctionMyBidListPacket"
+  },
+  "CSAuctionPostPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAuctionPostPacket"
+  },
+  "CSAuctionSearchPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSAuctionSearchPacket"
+  },
+  "CSBeautyShopBypassPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBeautyShopBypassPacket"
+  },
+  "CSBeautyshopDataPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBeautyshopDataPacket"
+  },
+  "CSBidAuctionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBidAuctionPacket"
+  },
+  "CSBindSlavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBindSlavePacket"
+  },
+  "CSBlessUthstinApplyStatsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBlessUthstinApplyStatsPacket"
+  },
+  "CSBlessUthstinUseApplyStatsItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBlessUthstinUseApplyStatsItemPacket"
+  },
+  "CSBoardingTransferPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBoardingTransferPacket"
+  },
+  "CSBroadcastOpenEquipInfoPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBroadcastOpenEquipInfoPacket"
+  },
+  "CSBroadcastVisualOptionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBroadcastVisualOptionPacket"
+  },
+  "CSBuyCoinItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBuyCoinItemPacket"
+  },
+  "CSBuyHousePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBuyHousePacket"
+  },
+  "CSBuyItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBuyItemsPacket"
+  },
+  "CSBuyPriestBuffPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSBuyPriestBuffPacket"
+  },
+  "CSCanStartTradePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCanStartTradePacket"
+  },
+  "CSCancelAuctionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelAuctionPacket"
+  },
+  "CSCancelCharacterDeletePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelCharacterDeletePacket"
+  },
+  "CSCancelInstantGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelInstantGamePacket"
+  },
+  "CSCancelLeaveWorldPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelLeaveWorldPacket"
+  },
+  "CSCancelTradePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelTradePacket"
+  },
+  "CSCancelTrialPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCancelTrialPacket"
+  },
+  "CSCannotStartTradePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCannotStartTradePacket"
+  },
+  "CSChallengeDuelPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChallengeDuelPacket"
+  },
+  "CSChangeAppellationPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeAppellationPacket"
+  },
+  "CSChangeDoodadDataPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeDoodadDataPacket"
+  },
+  "CSChangeDoodadPhasePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeDoodadPhasePacket"
+  },
+  "CSChangeExpeditionMemberRolePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeExpeditionMemberRolePacket"
+  },
+  "CSChangeExpeditionOwnerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeExpeditionOwnerPacket"
+  },
+  "CSChangeExpeditionRolePolicyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeExpeditionRolePolicyPacket"
+  },
+  "CSChangeHouseNamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeHouseNamePacket"
+  },
+  "CSChangeHousePermissionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeHousePermissionPacket"
+  },
+  "CSChangeLootingRulePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeLootingRulePacket"
+  },
+  "CSChangeMateEquipmentPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeMateEquipmentPacket"
+  },
+  "CSChangeMateNamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeMateNamePacket"
+  },
+  "CSChangeMateTargetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeMateTargetPacket"
+  },
+  "CSChangeMateUserStatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeMateUserStatePacket"
+  },
+  "CSChangeSlaveEquipmentPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeSlaveEquipmentPacket"
+  },
+  "CSChangeSlaveNamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeSlaveNamePacket"
+  },
+  "CSChangeTargetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSChangeTargetPacket"
+  },
+  "CSCharDetailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCharDetailPacket"
+  },
+  "CSCharacterConnectionRestrictPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCharacterConnectionRestrictPacket"
+  },
+  "CSCheckDemoModePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCheckDemoModePacket"
+  },
+  "CSCleanupLogicLinkPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCleanupLogicLinkPacket"
+  },
+  "CSCofferInteractionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCofferInteractionPacket"
+  },
+  "CSCompleteQuestContextPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCompleteQuestContextPacket"
+  },
+  "CSCompletedCinemaPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCompletedCinemaPacket"
+  },
+  "CSConsoleCmdUsedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSConsoleCmdUsedPacket"
+  },
+  "CSConstructHouseTaxPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSConstructHouseTaxPacket"
+  },
+  "CSConvertItemLookPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSConvertItemLookPacket"
+  },
+  "CSConvertToRaidTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSConvertToRaidTeamPacket"
+  },
+  "CSCreateCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateCharacterPacket"
+  },
+  "CSCreateDoodadPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateDoodadPacket"
+  },
+  "CSCreateExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateExpeditionPacket"
+  },
+  "CSCreateHousePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateHousePacket"
+  },
+  "CSCreateShipyardPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateShipyardPacket"
+  },
+  "CSCreateSkillControllerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCreateSkillControllerPacket"
+  },
+  "CSCriminalLockedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSCriminalLockedPacket"
+  },
+  "CSDecorateHousePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDecorateHousePacket"
+  },
+  "CSDeleteAbilitySetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeleteAbilitySetPacket"
+  },
+  "CSDeleteBlockedUserPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeleteBlockedUserPacket"
+  },
+  "CSDeleteCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeleteCharacterPacket"
+  },
+  "CSDeleteFriendPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeleteFriendPacket"
+  },
+  "CSDeleteMailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeleteMailPacket"
+  },
+  "CSDeletePortalPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDeletePortalPacket"
+  },
+  "CSDepositMoneyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDepositMoneyPacket"
+  },
+  "CSDespawnSlavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDespawnSlavePacket"
+  },
+  "CSDestroyItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDestroyItemPacket"
+  },
+  "CSDestroySlavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDestroySlavePacket"
+  },
+  "CSDiscardSlavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDiscardSlavePacket"
+  },
+  "CSDismissExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDismissExpeditionPacket"
+  },
+  "CSDismissTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDismissTeamPacket"
+  },
+  "CSDominionUpdateNationalTaxRatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDominionUpdateNationalTaxRatePacket"
+  },
+  "CSDowngradeExpertLimitPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDowngradeExpertLimitPacket"
+  },
+  "CSDropQuestContextPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSDropQuestContextPacket"
+  },
+  "CSEditCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEditCharacterPacket"
+  },
+  "CSEditorGameModePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEditorGameModePacket"
+  },
+  "CSEndMusicPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEndMusicPacket"
+  },
+  "CSEnterBeautySalonPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEnterBeautySalonPacket"
+  },
+  "CSEnteredInstantGameWorldPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEnteredInstantGameWorldPacket"
+  },
+  "CSEquipmentsSecurePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEquipmentsSecurePacket"
+  },
+  "CSEquipmentsUnsecurePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEquipmentsUnsecurePacket"
+  },
+  "CSEventCenterAddAttendancePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSEventCenterAddAttendancePacket"
+  },
+  "CSExecuteCraft": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSExecuteCraft"
+  },
+  "CSExitBeautySalonPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSExitBeautySalonPacket"
+  },
+  "CSExpandExpertPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSExpandExpertPacket"
+  },
+  "CSExpandSlotsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSExpandSlotsPacket"
+  },
+  "CSExpressEmotionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSExpressEmotionPacket"
+  },
+  "CSFactionDeclareHostilePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFactionDeclareHostilePacket"
+  },
+  "CSFactionImmigrateToOriginPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFactionImmigrateToOriginPacket"
+  },
+  "CSFactionImmigrationInvitePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFactionImmigrationInvitePacket"
+  },
+  "CSFactionImmigrationInviteReplyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFactionImmigrationInviteReplyPacket"
+  },
+  "CSFactionKickToOriginPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFactionKickToOriginPacket"
+  },
+  "CSFamilyChangeOwnerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyChangeOwnerPacket"
+  },
+  "CSFamilyChangeTitlePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyChangeTitlePacket"
+  },
+  "CSFamilyInviteMemberPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyInviteMemberPacket"
+  },
+  "CSFamilyKickPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyKickPacket"
+  },
+  "CSFamilyLeavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyLeavePacket"
+  },
+  "CSFamilyReplyInvitationPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFamilyReplyInvitationPacket"
+  },
+  "CSFireCastingSkillPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSFireCastingSkillPacket"
+  },
+  "CSGetRankerInformationPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSGetRankerInformationPacket"
+  },
+  "CSHeirLevelUpPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSHeirLevelUpPacket"
+  },
+  "CSHeroRankingListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSHeroRankingListPacket"
+  },
+  "CSHeroRequestRankDataPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSHeroRequestRankDataPacket"
+  },
+  "CSHgResponsePacket": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "CSHgResponsePacket"
+  },
+  "CSHgResponse_05_Packet": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSHgResponse_05_Packet"
+  },
+  "CSICSBuyGoodPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSICSBuyGoodPacket"
+  },
+  "CSICSGoodsListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSICSGoodsListPacket"
+  },
+  "CSICSMenuListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSICSMenuListPacket"
+  },
+  "CSICSMoneyRequestPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSICSMoneyRequestPacket"
+  },
+  "CSIdleStatusPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSIdleStatusPacket"
+  },
+  "CSInstanceLoadedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInstanceLoadedPacket"
+  },
+  "CSInteractNPCEndPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInteractNPCEndPacket"
+  },
+  "CSInteractNPCPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInteractNPCPacket"
+  },
+  "CSInviteAreaToTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInviteAreaToTeamPacket"
+  },
+  "CSInviteToExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInviteToExpeditionPacket"
+  },
+  "CSInviteToTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSInviteToTeamPacket"
+  },
+  "CSItemChangerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSItemChangerPacket"
+  },
+  "CSItemSecurePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSItemSecurePacket"
+  },
+  "CSItemUnsecurePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSItemUnsecurePacket"
+  },
+  "CSJoinInstantGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJoinInstantGamePacket"
+  },
+  "CSJoinTrialAudiencePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJoinTrialAudiencePacket"
+  },
+  "CSJoinUserChatChannelPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJoinUserChatChannelPacket"
+  },
+  "CSJuryEndTestimonyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJuryEndTestimonyPacket"
+  },
+  "CSJurySummonedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJurySummonedPacket"
+  },
+  "CSJuryVerdictPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSJuryVerdictPacket"
+  },
+  "CSKickFromExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSKickFromExpeditionPacket"
+  },
+  "CSKickTeamMemberPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSKickTeamMemberPacket"
+  },
+  "CSLearnBuffPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLearnBuffPacket"
+  },
+  "CSLearnSkillPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLearnSkillPacket"
+  },
+  "CSLeaveChatChannelPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveChatChannelPacket"
+  },
+  "CSLeaveExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveExpeditionPacket"
+  },
+  "CSLeaveInstantGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveInstantGamePacket"
+  },
+  "CSLeaveTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveTeamPacket"
+  },
+  "CSLeaveTrialAudiencePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveTrialAudiencePacket"
+  },
+  "CSLeaveWorldPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLeaveWorldPacket"
+  },
+  "CSListCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSListCharacterPacket"
+  },
+  "CSListMailContinuePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSListMailContinuePacket"
+  },
+  "CSListMailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSListMailPacket"
+  },
+  "CSListSoldItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSListSoldItemPacket"
+  },
+  "CSListSpecialtyGoodsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSListSpecialtyGoodsPacket"
+  },
+  "CSLootCloseBagPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLootCloseBagPacket"
+  },
+  "CSLootDicePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLootDicePacket"
+  },
+  "CSLootItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLootItemPacket"
+  },
+  "CSLootOpenBagPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSLootOpenBagPacket"
+  },
+  "CSMakeTeamOwnerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSMakeTeamOwnerPacket"
+  },
+  "CSMountMatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSMountMatePacket"
+  },
+  "CSMoveTeamMemberPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSMoveTeamMemberPacket"
+  },
+  "CSMoveUnitPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSMoveUnitPacket"
+  },
+  "CSNationGetNationNamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNationGetNationNamePacket"
+  },
+  "CSNaviOpenBountyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNaviOpenBountyPacket"
+  },
+  "CSNaviOpenPortalPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNaviOpenPortalPacket"
+  },
+  "CSNaviTeleportPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNaviTeleportPacket"
+  },
+  "CSNotifyInGameCompletedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNotifyInGameCompletedPacket"
+  },
+  "CSNotifyInGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNotifyInGamePacket"
+  },
+  "CSNotifySubZonePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSNotifySubZonePacket"
+  },
+  "CSPayChargeMoneyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPayChargeMoneyPacket"
+  },
+  "CSPickBuffInstantGamePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPickBuffInstantGamePacket"
+  },
+  "CSPremiumServiceBuyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPremiumServiceBuyPacket"
+  },
+  "CSPremiumServiceListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPremiumServiceListPacket"
+  },
+  "CSPremiumServiceMsgPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPremiumServiceMsgPacket"
+  },
+  "CSPutupTradeItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPutupTradeItemPacket"
+  },
+  "CSPutupTradeMoneyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSPutupTradeMoneyPacket"
+  },
+  "CSQuestStartWithPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSQuestStartWithPacket"
+  },
+  "CSQuestTalkMadePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSQuestTalkMadePacket"
+  },
+  "CSRankCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRankCharacterPacket"
+  },
+  "CSReadMailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReadMailPacket"
+  },
+  "CSRefreshInCharacterListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRefreshInCharacterListPacket"
+  },
+  "CSRemoveBuffPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRemoveBuffPacket"
+  },
+  "CSRemoveMatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRemoveMatePacket"
+  },
+  "CSRenameExpeditionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRenameExpeditionPacket"
+  },
+  "CSRepairAllEquipmentsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRepairAllEquipmentsPacket"
+  },
+  "CSRepairPetItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRepairPetItemsPacket"
+  },
+  "CSRepairSingleEquipmentPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRepairSingleEquipmentPacket"
+  },
+  "CSRepairSlaveItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRepairSlaveItemsPacket"
+  },
+  "CSReplyExpeditionInvitationPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReplyExpeditionInvitationPacket"
+  },
+  "CSReplyImprisonOrTrialPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReplyImprisonOrTrialPacket"
+  },
+  "CSReplyInviteJuryPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReplyInviteJuryPacket"
+  },
+  "CSReplyToJoinTeamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReplyToJoinTeamPacket"
+  },
+  "CSReportCrimePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReportCrimePacket"
+  },
+  "CSReportSpamPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReportSpamPacket"
+  },
+  "CSRequestCharBriefPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestCharBriefPacket"
+  },
+  "CSRequestCommonFarmList": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestCommonFarmList"
+  },
+  "CSRequestExpandAbilitySetSlotPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestExpandAbilitySetSlotPacket"
+  },
+  "CSRequestGameEventInfoPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestGameEventInfoPacket"
+  },
+  "CSRequestHouseTaxPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestHouseTaxPacket"
+  },
+  "CSRequestJuryWaitingNumberPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestJuryWaitingNumberPacket"
+  },
+  "CSRequestMusicNotesPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestMusicNotesPacket"
+  },
+  "CSRequestPermissionToPlayCinemaForDirectingMode": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "CSRequestPermissionToPlayCinemaForDirectingMode"
+  },
+  "CSRequestSecondPasswordKeyTablesPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestSecondPasswordKeyTablesPacket"
+  },
+  "CSRequestSpecialtyCurrentPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestSpecialtyCurrentPacket"
+  },
+  "CSRequestTodayAssignmentPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestTodayAssignmentPacket"
+  },
+  "CSRequestUIDataPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRequestUIDataPacket"
+  },
+  "CSResetHeirSkillPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSResetHeirSkillPacket"
+  },
+  "CSResetSkillsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSResetSkillsPacket"
+  },
+  "CSRestartMainQuestPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRestartMainQuestPacket"
+  },
+  "CSRestrictCheckPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRestrictCheckPacket"
+  },
+  "CSResturnAddrsPacket": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "CSResturnAddrsPacket"
+  },
+  "CSResturnAddrs_05_Packet": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSResturnAddrs_05_Packet"
+  },
+  "CSResurrectCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSResurrectCharacterPacket"
+  },
+  "CSReturnMailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSReturnMailPacket"
+  },
+  "CSRollDicePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSRollDicePacket"
+  },
+  "CSSaveAbilitySetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSaveAbilitySetPacket"
+  },
+  "CSSaveTutorialPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSaveTutorialPacket"
+  },
+  "CSSaveUIDataPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSaveUIDataPacket"
+  },
+  "CSSaveUserMusicNotesPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSaveUserMusicNotesPacket"
+  },
+  "CSSecurityReportPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSecurityReportPacket"
+  },
+  "CSSelectCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSelectCharacterPacket"
+  },
+  "CSSelectHighAbilityPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSelectHighAbilityPacket"
+  },
+  "CSSelectInteractionExPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSelectInteractionExPacket"
+  },
+  "CSSellBackpackGoodsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSellBackpackGoodsPacket"
+  },
+  "CSSellHouseCancelPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSellHouseCancelPacket"
+  },
+  "CSSellHousePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSellHousePacket"
+  },
+  "CSSellItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSellItemsPacket"
+  },
+  "CSSendChatMessagePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendChatMessagePacket"
+  },
+  "CSSendMailPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendMailPacket"
+  },
+  "CSSendNationInfoGetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendNationInfoGetPacket"
+  },
+  "CSSendNationInfoSetPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendNationInfoSetPacket"
+  },
+  "CSSendNationMemberCountListPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendNationMemberCountListPacket"
+  },
+  "CSSendUserMusicPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSendUserMusicPacket"
+  },
+  "CSSetForceAttackPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetForceAttackPacket"
+  },
+  "CSSetLogicDoodadPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetLogicDoodadPacket"
+  },
+  "CSSetLpManageCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetLpManageCharacterPacket"
+  },
+  "CSSetOverHeadMarkerPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetOverHeadMarkerPacket"
+  },
+  "CSSetPingPosPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetPingPosPacket"
+  },
+  "CSSetTeamMemberRolePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSetTeamMemberRolePacket"
+  },
+  "CSSetupSecondPassword": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "CSSetupSecondPassword"
+  },
+  "CSSkillControllerStatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSkillControllerStatePacket"
+  },
+  "CSSkipFinalStatementPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSkipFinalStatementPacket"
+  },
+  "CSSpawnCharacter2Packet": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSpawnCharacter2Packet"
+  },
+  "CSSpawnCharacterPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSpawnCharacterPacket"
+  },
+  "CSSpawnSlavePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSpawnSlavePacket"
+  },
+  "CSSpecialtyRatioPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSpecialtyRatioPacket"
+  },
+  "CSSplitBagItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSplitBagItemPacket"
+  },
+  "CSSplitCofferItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSplitCofferItemPacket"
+  },
+  "CSStartDuelPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartDuelPacket"
+  },
+  "CSStartInteractionPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartInteractionPacket"
+  },
+  "CSStartQuestContextPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartQuestContextPacket"
+  },
+  "CSStartSkillPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartSkillPacket"
+  },
+  "CSStartTradePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartTradePacket"
+  },
+  "CSStartedCinemaPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStartedCinemaPacket"
+  },
+  "CSStopCastingPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStopCastingPacket"
+  },
+  "CSStoppedCinema": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSStoppedCinema"
+  },
+  "CSSwapAbilityPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSwapAbilityPacket"
+  },
+  "CSSwapCofferItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSwapCofferItemsPacket"
+  },
+  "CSSwapItemsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSSwapItemsPacket"
+  },
+  "CSTakeAllAttachmentItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakeAllAttachmentItemPacket"
+  },
+  "CSTakeAttachmentItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakeAttachmentItemPacket"
+  },
+  "CSTakeAttachmentMoneyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakeAttachmentMoneyPacket"
+  },
+  "CSTakeAttachmentSequentially": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakeAttachmentSequentially"
+  },
+  "CSTakeScheduleItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakeScheduleItemPacket"
+  },
+  "CSTakedownTradeItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTakedownTradeItemPacket"
+  },
+  "CSThisTimeUnpackItemPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSThisTimeUnpackItemPacket"
+  },
+  "CSTradeLockPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTradeLockPacket"
+  },
+  "CSTradeOkPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTradeOkPacket"
+  },
+  "CSTryQuestCompleteAsLetItDonePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTryQuestCompleteAsLetItDonePacket"
+  },
+  "CSTurretStatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSTurretStatePacket"
+  },
+  "CSUnMountMatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUnMountMatePacket"
+  },
+  "CSUnbondDoodadPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUnbondDoodadPacket"
+  },
+  "CSUnhangPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUnhangPacket"
+  },
+  "CSUnitAttachedPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUnitAttachedPacket"
+  },
+  "CSUnknownInstancePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUnknownInstancePacket"
+  },
+  "CSUpdateActionSlotPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUpdateActionSlotPacket"
+  },
+  "CSUpdateDominionTaxRatePacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUpdateDominionTaxRatePacket"
+  },
+  "CSUpgradeExpertLimitPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUpgradeExpertLimitPacket"
+  },
+  "CSUseBlessUthstinExtendMaxStatsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUseBlessUthstinExtendMaxStatsPacket"
+  },
+  "CSUseBlessUthstinInitStatsPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUseBlessUthstinInitStatsPacket"
+  },
+  "CSUsePortalPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUsePortalPacket"
+  },
+  "CSUseTeleportPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSUseTeleportPacket"
+  },
+  "CSWithdrawMoneyPacket": {
+   "level": 5,
+   "direction": "CS",
+   "opcode_name": "CSWithdrawMoneyPacket"
+  },
+  "ChangeCVarPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x010"
+  },
+  "ChangeStatePacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x000"
+  },
+  "CharacterListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "CharacterListPacket"
+  },
+  "CharacterStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "CharacterStatePacket"
+  },
+  "EndBindObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x008"
+  },
+  "EndUpdateObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x006"
+  },
+  "EntityClassRegistrationPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x011"
+  },
+  "FastPingPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x015"
+  },
+  "FastPongPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x016"
+  },
+  "FinishStatePacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x001"
+  },
+  "FlushMsgsPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x002"
+  },
+  "PacketSeqChange": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x014"
+  },
+  "PartialAspectPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00E"
+  },
+  "PingPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x012"
+  },
+  "PongPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x013"
+  },
+  "RemoveStaticObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00A"
+  },
+  "SCAbilityExpChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAbilityExpChangedPacket"
+  },
+  "SCAbilitySetAllInfoPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAbilitySetAllInfoPacket"
+  },
+  "SCAbilitySetUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAbilitySetUpdatedPacket"
+  },
+  "SCAbilitySetUsableSlotCountUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAbilitySetUsableSlotCountUpdatedPacket"
+  },
+  "SCAbilitySwappedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAbilitySwappedPacket"
+  },
+  "SCAboxTeleportPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAboxTeleportPacket"
+  },
+  "SCAccountAttendancePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountAttendancePacket"
+  },
+  "SCAccountAttributeConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountAttributeConfigPacket"
+  },
+  "SCAccountAttributeListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountAttributeListPacket"
+  },
+  "SCAccountAttributeRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountAttributeRemovedPacket"
+  },
+  "SCAccountAttributeUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountAttribute2Packet"
+  },
+  "SCAccountInfoPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountInfoPacket"
+  },
+  "SCAccountWarnedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAccountWarnedPacket"
+  },
+  "SCAchievementChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAchievementChangedPacket"
+  },
+  "SCAchievementCompletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAchievementCompletedPacket"
+  },
+  "SCAchievementItemSentPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAchievementItemSentPacket"
+  },
+  "SCAchievementResetedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAchievementResetedPacket"
+  },
+  "SCAchievementsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAchievementsPacket"
+  },
+  "SCActabilityPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCActabilityPacket"
+  },
+  "SCActionSlotsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCActionSlotsPacket"
+  },
+  "SCActivatedHeirSkillPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCActivatedHeirSkillPacket"
+  },
+  "SCActiveWeaponChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCActiveWeaponChangedPacket"
+  },
+  "SCAddActionPointPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAddActionPointPacket"
+  },
+  "SCAddBlockedUserPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAddBlockedUserPacket"
+  },
+  "SCAddFriendPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAddFriendPacket"
+  },
+  "SCAddHousePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAddHousePacket"
+  },
+  "SCAggroTargetChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAggroTargetChangedPacket"
+  },
+  "SCAiAggroPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitAiAggroPacket"
+  },
+  "SCAppellationChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAppellationChangedPacket"
+  },
+  "SCAppellationGainedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAppellationGainedPacket"
+  },
+  "SCAppellationsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAppellationsPacket"
+  },
+  "SCAppliedToInstantGamePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAppliedToInstantGamePacket"
+  },
+  "SCAreaChatBubblePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAreaChatBubblePacket"
+  },
+  "SCAskImprisonOrTrialPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAskImprisonOrTrialPacket"
+  },
+  "SCAskToJoinTeamAreaPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAskToJoinTeamAreaPacket"
+  },
+  "SCAskToJoinTeamPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAskToJoinTeamPacket"
+  },
+  "SCAttachmentTakenPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAttachmentTakenPacket"
+  },
+  "SCAuctionBidPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionBidPacket"
+  },
+  "SCAuctionCanceledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionCanceledPacket"
+  },
+  "SCAuctionLowestPricePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionLowestPricePacket"
+  },
+  "SCAuctionMessagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionMessagePacket"
+  },
+  "SCAuctionPostedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionPostedPacket"
+  },
+  "SCAuctionSearchedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCAuctionSearchedPacket"
+  },
+  "SCBlessUthstinApplyStatsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlessUthstinApplyStatsPacket"
+  },
+  "SCBlessUthstinConsumeApplyStatsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlessUthstinConsumeApplyStatsPacket"
+  },
+  "SCBlessUthstinExtendMaxStatsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlessUthstinExtendMaxStatsPacket"
+  },
+  "SCBlessUthstinInitStatsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlessUthstinInitStatsPacket"
+  },
+  "SCBlinkUnitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlinkUnitPacket"
+  },
+  "SCBlockedUsersPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBlockedUsersPacket"
+  },
+  "SCBmPointPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBmPointPacket"
+  },
+  "SCBondDoodadPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBondDoodadPacket"
+  },
+  "SCBuffCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBuffCreatedPacket"
+  },
+  "SCBuffLearnedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBuffLearnedPacket"
+  },
+  "SCBuffRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBuffRemovedPacket"
+  },
+  "SCBuffStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBuffStatePacket"
+  },
+  "SCBuffUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCBuffUpdatedPacket"
+  },
+  "SCCanStartTradePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCanStartTradePacket"
+  },
+  "SCCancelCharacterDeleteResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCancelCharacterDeleteResponsePacket"
+  },
+  "SCCannotStartTradePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCannotStartTradePacket"
+  },
+  "SCCastingStoppedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCastingStoppedPacket"
+  },
+  "SCChangeJuryOKCountPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChangeJuryOKCountPacket"
+  },
+  "SCChangeJuryVerdictCountPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChangeJuryVerdictCountPacket"
+  },
+  "SCChangeTrialStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChangeTrialStatePacket"
+  },
+  "SCCharBriefPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharBriefPacket"
+  },
+  "SCCharDetailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharDetailPacket"
+  },
+  "SCCharacterBoundPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterBoundPacket"
+  },
+  "SCCharacterCreationFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterCreationFailedPacket"
+  },
+  "SCCharacterDeleteCanceledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterDeleteCanceledPacket"
+  },
+  "SCCharacterDeleteResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterDeleteResponsePacket"
+  },
+  "SCCharacterDeletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterDeletedPacket"
+  },
+  "SCCharacterGamePointsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterGamePointsPacket"
+  },
+  "SCCharacterGenderAndModelModifiedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterGenderAndModelModifiedPacket"
+  },
+  "SCCharacterInvenContentsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterInvenContentsPacket"
+  },
+  "SCCharacterInvenInitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterInvenInitPacket"
+  },
+  "SCCharacterLaborPowerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterLaborPowerChangedPacket"
+  },
+  "SCCharacterLpManagedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterLpManagedPacket"
+  },
+  "SCCharacterPortalsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterPortalsPacket"
+  },
+  "SCCharacterRenamedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterRenamedPacket"
+  },
+  "SCCharacterResurrectedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterResurrectedPacket"
+  },
+  "SCCharacterReturnDistrictsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCharacterReturnDistrictsPacket"
+  },
+  "SCChargeMoneyPaidPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChargeMoneyPaidPacket"
+  },
+  "SCChatBubblePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChatBubblePacket"
+  },
+  "SCChatFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChatFailedPacket"
+  },
+  "SCChatMessagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChatMessagePacket"
+  },
+  "SCChatSpamDelayPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCChatSpamDelayPacket"
+  },
+  "SCCheckRaceCongestionResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCheckRaceCongestionResponsePacket"
+  },
+  "SCCofferContentsUpdatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCofferContentsUpdatePacket"
+  },
+  "SCCombatClearedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCombatClearedPacket"
+  },
+  "SCCombatEngagedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCombatEngagedPacket"
+  },
+  "SCCombatFirstHitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCombatFirstHitPacket"
+  },
+  "SCCombatTextPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCombatTextPacket"
+  },
+  "SCCompletedQuestsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCompletedQuestsPacket"
+  },
+  "SCConflictZoneHonorPointSumPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCConflictZoneHonorPointSumPacket"
+  },
+  "SCConflictZoneStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCConflictZoneStatePacket"
+  },
+  "SCConstructHouseTaxPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCConstructHouseTaxPacket"
+  },
+  "SCCooldownsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCooldownsPacket"
+  },
+  "SCCountUnreadMailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCountUnreadMailPacket"
+  },
+  "SCCraftFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCraftFailedPacket"
+  },
+  "SCCreateCharacterResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCreateCharacterResponsePacket"
+  },
+  "SCCrimeChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCrimeChangedPacket"
+  },
+  "SCCvFCombatRelationshipPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCCvFCombatRelationshipPacket"
+  },
+  "SCDailyResetInstanceVisitsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDailyResetPacket"
+  },
+  "SCDbAttendanceTimePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDbAttendanceTimePacket"
+  },
+  "SCDelayedTaskOnInGameNotifyPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDelayedTaskOnInGameNotifyPacket"
+  },
+  "SCDeleteBlockedUserPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDeleteBlockedUserPacket"
+  },
+  "SCDeleteCharacterResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDeleteCharacterResponsePacket"
+  },
+  "SCDeleteFriendPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDeleteFriendPacket"
+  },
+  "SCDetailedTimeOfDayPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDetailedTimeOfDayPacket"
+  },
+  "SCDominionDataPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionDataPacket"
+  },
+  "SCDominionDeletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionDeletedPacket"
+  },
+  "SCDominionNonPvpStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionNonPvpStartedPacket"
+  },
+  "SCDominionNonPvpStoppedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionNonPvpStoppedPacket"
+  },
+  "SCDominionOwnerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionOwnerChangedPacket"
+  },
+  "SCDominionTaxChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionTaxChangedPacket"
+  },
+  "SCDominionTaxRatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDominionTaxRatePacket"
+  },
+  "SCDoodadChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadChangedPacket"
+  },
+  "SCDoodadCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadCreatedPacket"
+  },
+  "SCDoodadOriginatorPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadOriginatorPacket"
+  },
+  "SCDoodadPhaseChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadPhaseChangedPacket"
+  },
+  "SCDoodadQuestAcceptPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadQuestAcceptPacket"
+  },
+  "SCDoodadRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadRemovedPacket"
+  },
+  "SCDoodadSoundPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadSoundPacket"
+  },
+  "SCDoodadsCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadsCreatedPacket"
+  },
+  "SCDoodadsRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDoodadsRemovedPacket"
+  },
+  "SCDuelChallengedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDuelChallengedPacket"
+  },
+  "SCDuelEndedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDuelEndedPacket"
+  },
+  "SCDuelStartCountdownPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDuelStartCountdownPacket"
+  },
+  "SCDuelStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDuelStartedPacket"
+  },
+  "SCDuelStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCDuelStatePacket"
+  },
+  "SCEmotionExpressedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCEmotionExpressedPacket"
+  },
+  "SCEnvDamagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCEnvDamagePacket"
+  },
+  "SCErrorMsgPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCErrorMsgPacket"
+  },
+  "SCEscapeSlavePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCEscapeSlavePacket"
+  },
+  "SCExpChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpChangedPacket"
+  },
+  "SCExpeditionDismissedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionDismissedPacket"
+  },
+  "SCExpeditionInvitationPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionInvitationPacket"
+  },
+  "SCExpeditionMemberListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionMemberListPacket"
+  },
+  "SCExpeditionMemberStatusChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionMemberStatusChangedPacket"
+  },
+  "SCExpeditionOwnerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionOwnerChangedPacket"
+  },
+  "SCExpeditionRoleChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionRoleChangedPacket"
+  },
+  "SCExpeditionRolePolicyChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionRolePolicyChangedPacket"
+  },
+  "SCExpeditionRolePolicyListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionRolePolicyListPacket"
+  },
+  "SCExpeditionShowRenameUIPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionShowRenameUIPacket"
+  },
+  "SCExpeditionSponsorChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpeditionSponsorChangedPacket"
+  },
+  "SCExpertExpandedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpertExpandedPacket"
+  },
+  "SCExpertLimitModifiedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCExpertLimitModifiedPacket"
+  },
+  "SCFactionCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionCreatedPacket"
+  },
+  "SCFactionDeclareHostileResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionDeclareHostileResultPacket"
+  },
+  "SCFactionFriendshipChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionFriendshipChangedPacket"
+  },
+  "SCFactionImmigrateInvitePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionImmigrateInvitePacket"
+  },
+  "SCFactionImmigrateInviteResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionImmigrateInviteResultPacket"
+  },
+  "SCFactionImmigrateToOriginResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionImmigrateToOriginResultPacket"
+  },
+  "SCFactionIndependencePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionIndependencePacket"
+  },
+  "SCFactionKickToOriginResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionKickToOriginResultPacket"
+  },
+  "SCFactionMobilizationOrderPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionMobilizationOrderPacket"
+  },
+  "SCFactionOwnerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionOwnerChangedPacket"
+  },
+  "SCFactionRelationExpiredPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionRelationExpiredPacket"
+  },
+  "SCFactionRelationListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionRelationListPacket"
+  },
+  "SCFactionRenamedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionRenamedPacket"
+  },
+  "SCFactionRetryRenamePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionRetryRenamePacket"
+  },
+  "SCFactionSetRelationStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFactionSetRelationStatePacket"
+  },
+  "SCFamilyCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyCreatedPacket"
+  },
+  "SCFamilyDescPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyDescPacket"
+  },
+  "SCFamilyInvitationPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyInvitationPacket"
+  },
+  "SCFamilyMemberAddedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyMemberAddedPacket"
+  },
+  "SCFamilyMemberNameChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyMemberNameChangedPacket"
+  },
+  "SCFamilyMemberOnlinePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyMemberOnlinePacket"
+  },
+  "SCFamilyMemberRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyMemberRemovedPacket"
+  },
+  "SCFamilyOwnerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyOwnerChangedPacket"
+  },
+  "SCFamilyRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyRemovedPacket"
+  },
+  "SCFamilyTitleChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyTitleChangedPacket"
+  },
+  "SCFamilyTitlePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFamilyTitlePacket"
+  },
+  "SCForceAttackSetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCForceAttackSetPacket"
+  },
+  "SCFriendStatusChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFriendStatusChangedPacket"
+  },
+  "SCFriendsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFriendsPacket"
+  },
+  "SCFvFCombatRelationshipPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCFvFCombatRelationshipPacket"
+  },
+  "SCGamePointChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGamePointChangedPacket"
+  },
+  "SCGameRuleConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGameRuleConfigPacket"
+  },
+  "SCGetSlotCountPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGetSlotCountPacket"
+  },
+  "SCGimmickJointsBrokenPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGimmickJointsBrokenPacket"
+  },
+  "SCGimmickMovementPacket": {
+   "level": 1,
+   "direction": "SC",
+   "opcode_name": "SCGimmickMovementPacket"
+  },
+  "SCGimmicksCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGimmicksCreatedPacket"
+  },
+  "SCGimmicksRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGimmicksRemovedPacket"
+  },
+  "SCGlideBuffRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGlideBuffRemovedPacket"
+  },
+  "SCGmDumpSkillPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGmDumpSkillPacket"
+  },
+  "SCGotMailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGotMailPacket"
+  },
+  "SCGradeEnchantBroadcastPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGradeEnchantBroadcastPacket"
+  },
+  "SCGradeEnchantResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCGradeEnchantResultPacket"
+  },
+  "SCHackGuardRetAddrsRequestPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHackGuardRetAddrsRequestPacket"
+  },
+  "SCHeirLevelUpPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHeirLevelUpPacket"
+  },
+  "SCHeirSkillListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHeirSkillListPacket"
+  },
+  "SCHeroMobilizationOrderUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHeroMobilizationOrderUpdatedPacket"
+  },
+  "SCHeroRankingListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHeroRankingListPacket"
+  },
+  "SCHighAbilityActivedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHighAbilityActivedPacket"
+  },
+  "SCHouseBuildPayChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseBuildPayChangedPacket"
+  },
+  "SCHouseBuildProgressPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseBuildProgressPacket"
+  },
+  "SCHouseDemolishedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseDemolishedPacket"
+  },
+  "SCHouseFarmPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseFarmPacket"
+  },
+  "SCHouseOwnerNameChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseOwnerNameChangedPacket"
+  },
+  "SCHousePermissionChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHousePermissionChangedPacket"
+  },
+  "SCHouseRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseRemovedPacket"
+  },
+  "SCHouseResetForSalePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseResetForSalePacket"
+  },
+  "SCHouseRotatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseRotatedPacket"
+  },
+  "SCHouseSetForSalePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseSetForSalePacket"
+  },
+  "SCHouseSoldPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseSoldPacket"
+  },
+  "SCHouseStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseStatePacket"
+  },
+  "SCHouseTaxInfoPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHouseTaxInfoPacket"
+  },
+  "SCHousingDecoLimitExpandedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHousingDecoLimitExpandedPacket"
+  },
+  "SCHousingTradeListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHousingTradeListPacket"
+  },
+  "SCHungPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCHungPacket"
+  },
+  "SCICSBuyResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSBuyResultPacket"
+  },
+  "SCICSCashPointPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSCashPointPacket"
+  },
+  "SCICSCheckTimePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSCheckTimePacket"
+  },
+  "SCICSExchangeRatioPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSExchangeRatioPacket"
+  },
+  "SCICSGoodDetailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSGoodDetailPacket"
+  },
+  "SCICSGoodListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSGoodListPacket"
+  },
+  "SCICSMenuListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSMenuListPacket"
+  },
+  "SCICSSyncGoodPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCICSSyncGoodPacket"
+  },
+  "SCIdleKickPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCIdleKickPacket"
+  },
+  "SCImpulseUnitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCImpulseUnitPacket"
+  },
+  "SCInGameShopConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInGameShopConfigPacket"
+  },
+  "SCInitialConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInitialConfigPacket"
+  },
+  "SCInstanceVisitCountChangePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstanceVisitCountChangePacket"
+  },
+  "SCInstanceVisitCountsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstanceVisitCountsPacket"
+  },
+  "SCInstantGameAddPointPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameAddPointPacket"
+  },
+  "SCInstantGameEndPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameEndPacket"
+  },
+  "SCInstantGameJoinedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameJoinedPacket"
+  },
+  "SCInstantGameKillPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameKillPacket"
+  },
+  "SCInstantGameKillstreakPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameKillstreakPacket"
+  },
+  "SCInstantGameKillstreakResetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameKillstreakResetPacket"
+  },
+  "SCInstantGameReadyPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameReadyPacket"
+  },
+  "SCInstantGameRemainTimePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameUnkPacket"
+  },
+  "SCInstantGameRoundResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameRoundResultPacket"
+  },
+  "SCInstantGameStartPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameStartPacket"
+  },
+  "SCInstantGameUpdateTimePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInstantGameUpdateTimePacket"
+  },
+  "SCInvenExpandedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInvenExpandedPacket"
+  },
+  "SCInviteJuryPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInviteJuryPacket"
+  },
+  "SCInviteToInstantGamePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCInviteToInstantGamePacket"
+  },
+  "SCItemDetailUpdatedPacket": {
+   "level": 1,
+   "direction": "SC",
+   "opcode_name": "SCItemDetailUpdatedPacket"
+  },
+  "SCItemEvolvingPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCItemEvolvingPacket"
+  },
+  "SCItemSocketingLunagemResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCItemSocketingLunagemResultPacket"
+  },
+  "SCItemSocketingLunastoneResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCItemSocketingLunastoneResultPacket"
+  },
+  "SCItemTaskSuccessPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCItemTaskSuccessPacket"
+  },
+  "SCItemUccDataChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCItemUccChangedPacket"
+  },
+  "SCJoinedChatChannelPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJoinedChatChannelPacket"
+  },
+  "SCJoinedTeamPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJoinedTeamPacket"
+  },
+  "SCJuryBeSeatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJuryBeSeatedPacket"
+  },
+  "SCJuryPointChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJuryPointChangedPacket"
+  },
+  "SCJuryWaitStatusPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJuryWaitStatusPacket"
+  },
+  "SCJuryWaitingNumberPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCJuryWaitingNumberPacket"
+  },
+  "SCKickedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCKickedPacket"
+  },
+  "SCKnockBackUnitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCKnockBackUnitPacket"
+  },
+  "SCLeaveWorldCanceledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLeaveWorldCanceledPacket"
+  },
+  "SCLeaveWorldGrantedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLeaveWorldGrantedPacket"
+  },
+  "SCLeavedChatChannelPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLeavedChatChannelPacket"
+  },
+  "SCLeavedTeamPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLeavedTeamPacket"
+  },
+  "SCLevelChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLevelChangedPacket"
+  },
+  "SCLevelRestrictionConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLevelRestrictionConfigPacket"
+  },
+  "SCListSkillActiveTypePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCListSkillActiveTypsPacket"
+  },
+  "SCListSkillActiveTypsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCListSkillActiveTypsPacket"
+  },
+  "SCLoadInstancePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLoadInstancePacket"
+  },
+  "SCLootBagDataPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootBagDataPacket"
+  },
+  "SCLootDiceNotifyPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootDiceNotifyPacket"
+  },
+  "SCLootDicePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootDicePacket"
+  },
+  "SCLootDiceSummaryPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootDiceSummaryPacket"
+  },
+  "SCLootItemFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootItemFailedPacket"
+  },
+  "SCLootItemTookPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootItemTookPacket"
+  },
+  "SCLootableStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLootableStatePacket"
+  },
+  "SCLpManagedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCLpManagedPacket"
+  },
+  "SCMailBodyPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailBodyPacket"
+  },
+  "SCMailDeletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailDeletedPacket"
+  },
+  "SCMailFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailFailedPacket"
+  },
+  "SCMailListEndPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailListEndPacket"
+  },
+  "SCMailListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailListPacket"
+  },
+  "SCMailReceiverOpenedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailReceiverOpenedPacket"
+  },
+  "SCMailRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailRemovedPacket"
+  },
+  "SCMailReturnedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailReturnedPacket"
+  },
+  "SCMailSentPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailSentPacket"
+  },
+  "SCMailStatusUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMailStatusUpdatedPacket"
+  },
+  "SCMateEquipmentChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMateEquipmentChangedPacket"
+  },
+  "SCMateSpawnedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMateSpawnedPacket"
+  },
+  "SCMateStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMateStatePacket"
+  },
+  "SCMileageChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMileageChangedPacket"
+  },
+  "SCMineAmountPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMineAmountPacket"
+  },
+  "SCMyHousePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMyHousePacket"
+  },
+  "SCMyHouseRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMyHouseRemovedPacket"
+  },
+  "SCMySlavePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCMySlavePacket"
+  },
+  "SCNationInfoGetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationInfoGetPacket"
+  },
+  "SCNationInfoSetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationInfoSetPacket"
+  },
+  "SCNationListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationListPacket"
+  },
+  "SCNationMemberAddPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationMemberAddPacket"
+  },
+  "SCNationMemberCountListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationMemberCountListPacket"
+  },
+  "SCNationMemberListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationMemberListPacket"
+  },
+  "SCNationMemberRemovePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationMemberRemovePacket"
+  },
+  "SCNationMemberStateChangePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationMemberStateChangePacket"
+  },
+  "SCNationShowRenameUiPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationShowRenameUiPacket"
+  },
+  "SCNationalMonumentChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationalMonumentChangedPacket"
+  },
+  "SCNationalTaxRatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNationalTaxRatePacket"
+  },
+  "SCNaviTeleportPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNaviTeleportPacket"
+  },
+  "SCNoticeMessagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNoticeMessagePacket"
+  },
+  "SCNotifyResurrectionPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNotifyResurrectionPacket"
+  },
+  "SCNpcChatMessagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNpcChatMessagePacket"
+  },
+  "SCNpcFriendshipChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNpcFriendshipChangedPacket"
+  },
+  "SCNpcFriendshipListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNpcFriendshipListPacket"
+  },
+  "SCNpcInteractionSkillListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCNpcInteractionSkillListPacket"
+  },
+  "SCOneUnitMovementPacket": {
+   "level": 1,
+   "direction": "SC",
+   "opcode_name": "SCOneUnitMovementPacket"
+  },
+  "SCOtherTradeItemPutupPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCOtherTradeItemPutupPacket"
+  },
+  "SCOtherTradeItemTookdownPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCOtherTradeItemTookdownPacket"
+  },
+  "SCOtherTradeMoneyPutupPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCOtherTradeMoneyPutupPacket"
+  },
+  "SCOverHeadMarkerSetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCOverHeadMarkerSetPacket"
+  },
+  "SCPauseUserMusicPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPauseUserMusicPacket"
+  },
+  "SCPlaySoundPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlaySoundPacket"
+  },
+  "SCPlaytimePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlaytimePacket"
+  },
+  "SCPlotCastingStoppedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlotCastingStoppedPacket"
+  },
+  "SCPlotChannelingStoppedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlotChannelingStoppedPacket"
+  },
+  "SCPlotEndedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlotEndedPacket"
+  },
+  "SCPlotEventPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPlotEventPacket"
+  },
+  "SCPortalDeletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPortalDeletedPacket"
+  },
+  "SCPortalInfoSavedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPortalInfoSavedPacket"
+  },
+  "SCPremiumPointChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPremiumPointChangedPacket"
+  },
+  "SCPremiumServiceListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPremiumServiceListPacket"
+  },
+  "SCPrepareLeaveWorldPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCPrepareLeaveWorldPacket"
+  },
+  "SCProcessingInstancePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCProcessingInstancePacket"
+  },
+  "SCProtectFactionPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCProtectFactionPacket"
+  },
+  "SCQuestContextCompletedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestContextCompletedPacket"
+  },
+  "SCQuestContextResetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestContextResetPacket"
+  },
+  "SCQuestContextStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestContextStartedPacket"
+  },
+  "SCQuestContextUpdatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestContextUpdatedPacket"
+  },
+  "SCQuestNotifierInitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestNotifierInitPacket"
+  },
+  "SCQuestRewardedByMailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestRewardedByMailPacket"
+  },
+  "SCQuestsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCQuestsPacket"
+  },
+  "SCRaceCongestionPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRaceCongestionPacket"
+  },
+  "SCRankAlarmPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRankAlarmPacket"
+  },
+  "SCRankRewardMailPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRankRewardMailPacket"
+  },
+  "SCRawPacket": {
+   "level": 1,
+   "direction": "SC",
+   "opcode_name": "opcode"
+  },
+  "SCRebuildHouseTaxInfoPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRebuildHouseTaxInfoPacket"
+  },
+  "SCReconnectAuthPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCReconnectAuthPacket"
+  },
+  "SCRecoverableExpPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRecoverableExpPacket"
+  },
+  "SCRefreshInCharacterListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRefreshInCharacterListPacket"
+  },
+  "SCRefreshTeamMemberPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRefreshTeamMemberPacket"
+  },
+  "SCRefurbishmentResultPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRefurbishmentResultPacket"
+  },
+  "SCRejectedTeamPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCRejectedTeamPacket"
+  },
+  "SCResetHeirSkillPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCResetHeirSkillPacket"
+  },
+  "SCResponseCommonFarmListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCResponseCommonFarmListPacket"
+  },
+  "SCResponseUIDataPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCResponseUIDataPacket"
+  },
+  "SCResultRestrictCheckPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCResultRestrictCheckPacket"
+  },
+  "SCScheduleItemSentPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCScheduleItemSentPacket"
+  },
+  "SCScheduleItemUpdatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCScheduleItemUpdatePacket"
+  },
+  "SCScheduledEventEndedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCScheduledEventEndedPacket"
+  },
+  "SCScheduledEventStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCScheduledEventStartedPacket"
+  },
+  "SCSchoolOfFishDoodadsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSchoolOfFishDoodadsPacket"
+  },
+  "SCSchoolOfFishFinderToggledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSchoolOfFishFinderToggledPacket"
+  },
+  "SCSearchListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSearchListPacket"
+  },
+  "SCSendUserMusicPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSendUserMusicPacket"
+  },
+  "SCSetBreathPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSetBreathPacket"
+  },
+  "SCShipyardStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCShipyardStatePacket"
+  },
+  "SCShowCommonFarmPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCShowCommonFarmPacket"
+  },
+  "SCSiegeAlertPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeAlertPacket"
+  },
+  "SCSiegeDeclaredPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeDeclaredPacket"
+  },
+  "SCSiegeMemberPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeMemberPacket"
+  },
+  "SCSiegeReinforcePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeReinforcePacket"
+  },
+  "SCSiegeStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeStatePacket"
+  },
+  "SCSiegeSubHqPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSiegeSubHqPacket"
+  },
+  "SCSkillControllerStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillControllerStatePacket"
+  },
+  "SCSkillCooldownResetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillCooldownResetPacket"
+  },
+  "SCSkillEndedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillEndedPacket"
+  },
+  "SCSkillFiredPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillFiredPacket"
+  },
+  "SCSkillLearnedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillLearnedPacket"
+  },
+  "SCSkillStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillStartedPacket"
+  },
+  "SCSkillStoppedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillStoppedPacket"
+  },
+  "SCSkillUpgradedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillUpgradedPacket"
+  },
+  "SCSkillsResetPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSkillsResetPacket"
+  },
+  "SCSlaveBoundPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveBoundPacket"
+  },
+  "SCSlaveCreatedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveCreatedPacket"
+  },
+  "SCSlaveDespawnPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveDespawnPacket"
+  },
+  "SCSlaveEquipmentChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveEquipmentChangedPacket"
+  },
+  "SCSlaveRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveRemovedPacket"
+  },
+  "SCSlaveStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSlaveStatePacket"
+  },
+  "SCSnowingEverywherePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSnowingEverywherePacket"
+  },
+  "SCSoldItemListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSoldItemListPacket"
+  },
+  "SCSpamReportedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSpamReportedPacket"
+  },
+  "SCSpecialAbilityActivedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSpecialAbilityActivedPacket"
+  },
+  "SCSpecialtyCurrentPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSpecialtyCurrentPacket"
+  },
+  "SCSpecialtyRatioPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSpecialtyRatioPacket"
+  },
+  "SCStoreTradeFailedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCStoreTradeFailedPacket"
+  },
+  "SCSummonJuryPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSummonJuryPacket"
+  },
+  "SCSyncItemLifespanPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSyncItemLifespanPacket"
+  },
+  "SCSystemFactionListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCSystemFactionListPacket"
+  },
+  "SCTargetChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTargetChangedPacket"
+  },
+  "SCTaxItemConfig2Packet": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTaxItemConfig2Packet"
+  },
+  "SCTaxItemConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTaxItemConfigPacket"
+  },
+  "SCTeamAckRiskyActionPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamAckRiskyActionPacket"
+  },
+  "SCTeamAreaInvitedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamAreaInvitedPacket"
+  },
+  "SCTeamBecameRaidTeamPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamBecameRaidTeamPacket"
+  },
+  "SCTeamDismissedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamDismissedPacket"
+  },
+  "SCTeamLootingRuleChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamLootingRuleChangedPacket"
+  },
+  "SCTeamMemberDisconnectedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamMemberDisconnectedPacket"
+  },
+  "SCTeamMemberJoinedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamMemberJoinedPacket"
+  },
+  "SCTeamMemberLeavedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamMemberLeavedPacket"
+  },
+  "SCTeamMemberMovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamMemberMovedPacket"
+  },
+  "SCTeamMemberRoleChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamMemberRoleChangedPacket"
+  },
+  "SCTeamOwnerChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamOwnerChangedPacket"
+  },
+  "SCTeamPingPosPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamPingPosPacket"
+  },
+  "SCTeamRemoteMembersExPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTeamRemoteMembersExPacket"
+  },
+  "SCTeleportUnitPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitTeleportPacket"
+  },
+  "SCTelescopeToggledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTelescopeToggledPacket"
+  },
+  "SCTelescopeUnitsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTelescopeUnitsPacket"
+  },
+  "SCTimeOfDayPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTimeOfDayPacket"
+  },
+  "SCTodayAssignmentChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTodayAssignmentChangedPacket"
+  },
+  "SCTodayAssignmentGoalPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTodayAssignmentGoalPacket"
+  },
+  "SCTodayAssignmentItemSentPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTodayAssignmentItemSentPacket"
+  },
+  "SCToggleBeautyshopResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCToggleBeautyshopResponsePacket"
+  },
+  "SCToggleHousingRecoverPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCToggleHousingRecoverPacket"
+  },
+  "SCTowerDefEndPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTowerDefEndPacket"
+  },
+  "SCTowerDefListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTowerDefListPacket"
+  },
+  "SCTowerDefStartPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTowerDefStartPacket"
+  },
+  "SCTowerDefWaveStartPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTowerDefWaveStartPacket"
+  },
+  "SCTradeCanceledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeCanceledPacket"
+  },
+  "SCTradeItemPutupPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeItemPutupPacket"
+  },
+  "SCTradeItemTookdownPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeItemTookdownPacket"
+  },
+  "SCTradeLockUpdatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeLockUpdatePacket"
+  },
+  "SCTradeMadePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeMadePacket"
+  },
+  "SCTradeMoneyPutupPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeMoneyPutupPacket"
+  },
+  "SCTradeOkUpdatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeOkUpdatePacket"
+  },
+  "SCTradeStartedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTradeStartedPacket"
+  },
+  "SCTransferTelescopeToggledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTransferTelescopeToggledPacket"
+  },
+  "SCTransferTelescopeUnitsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTransferTelescopeUnitsPacket"
+  },
+  "SCTrialAudienceJoinedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrialAudienceJoinedPacket"
+  },
+  "SCTrialAudienceLeftPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrialAudienceLeftPacket"
+  },
+  "SCTrialCancledPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrialCancledPacket"
+  },
+  "SCTrialInfoPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrialInfoPacket"
+  },
+  "SCTrialWaitStatusPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrialWaitStatusPacket"
+  },
+  "SCTrionConfigPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTrionConfigPacket"
+  },
+  "SCTutorialSavedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCTutorialSavedPacket"
+  },
+  "SCUnbondDoodadPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnbondDoodadPacket"
+  },
+  "SCUnderWaterPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnderWaterPacket"
+  },
+  "SCUnhungPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnhungPacket"
+  },
+  "SCUnitAttachedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitAttachedPacket"
+  },
+  "SCUnitBountyMoneyPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitBountyMoneyPacket"
+  },
+  "SCUnitDamagedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitDamagedPacket"
+  },
+  "SCUnitDeathPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitDeathPacket"
+  },
+  "SCUnitDetachedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitDetachedPacket"
+  },
+  "SCUnitEquipmentsChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitEquipmentsChangedPacket"
+  },
+  "SCUnitExpeditionChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitExpeditionChangedPacket"
+  },
+  "SCUnitFactionChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitFactionChangedPacket"
+  },
+  "SCUnitFlyingStateChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitFlyingStateChangedPacket"
+  },
+  "SCUnitGmModeChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitGmModeChangedPacket"
+  },
+  "SCUnitHealedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitHealedPacket"
+  },
+  "SCUnitIdleStatusPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitIdleStatusPacket"
+  },
+  "SCUnitInvisiblePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitInvisiblePacket"
+  },
+  "SCUnitLootingStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitLootingStatePacket"
+  },
+  "SCUnitModelPostureChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitModelPostureChangedPacket"
+  },
+  "SCUnitMovementsPacket": {
+   "level": 1,
+   "direction": "SC",
+   "opcode_name": "SCUnitMovementsPacket"
+  },
+  "SCUnitNameChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitNameChangedPacket"
+  },
+  "SCUnitOfflinePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitOfflinePacket"
+  },
+  "SCUnitPointsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitPointsPacket"
+  },
+  "SCUnitPortalUsedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitPortalUsedPacket"
+  },
+  "SCUnitPvPPointsChangedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitPvPPointsChangedPacket"
+  },
+  "SCUnitStatePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitStatePacket"
+  },
+  "SCUnitVisualOptionsPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitVisualOptionsPacket"
+  },
+  "SCUnitsRemovedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnitsRemovedPacket"
+  },
+  "SCUnknownPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnknownPacket"
+  },
+  "SCUnlockCurrencySlotPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUnlockCurrencySlotPacket"
+  },
+  "SCUpdatePremiumPointPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUpdatePremiumPointPacket"
+  },
+  "SCUpdateSkillActiveTypePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUpdateSkillActiveTypePacket"
+  },
+  "SCUserNotesLoadedPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCUserNoteLoadedPacket"
+  },
+  "SCVegetationCutdowningPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCVegetationCutdowningPacket"
+  },
+  "SCWorldInteractionSkillListPacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCWorldInteractionSkillListPacket"
+  },
+  "SCWorldMessagePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCWorldMessagePacket"
+  },
+  "SCWorldQueuePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "SCWorldQueuePacket"
+  },
+  "SetAspectProfilePacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00D"
+  },
+  "SetGameTypePacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00F"
+  },
+  "UnbindPredictedObjPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x009"
+  },
+  "UpdateAspectPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00C"
+  },
+  "UpdatePhysicsTimePacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x004"
+  },
+  "VoiceDataPacket": {
+   "level": 2,
+   "direction": "CS",
+   "opcode_name": "0x00B"
+  },
+  "X2EnterWorldPacket": {
+   "level": 1,
+   "direction": "CS",
+   "opcode_name": "X2EnterWorldPacket"
+  },
+  "X2EnterWorldResponsePacket": {
+   "level": 5,
+   "direction": "SC",
+   "opcode_name": "X2EnterWorldResponsePacket"
+  }
+ },
+ "conflicts": {},
+ "unparsed": []
+}

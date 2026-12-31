@@ -1,0 +1,4 @@
+# C->S coverage ratchet baseline: C# 3.5 GameNetwork() registrations with no Rust handler yet.
+# Columns: level<TAB>opcode (hex)<TAB>C# packet class (same format as the parity fixture).
+# This list may only shrink: packets::tests::registry_matches_csharp_game_network_35 fails
+# when a C# 3.5 registration missing from Rust is not listed here. Remove a line after porting.

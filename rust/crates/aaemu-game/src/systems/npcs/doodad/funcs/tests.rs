@@ -1,0 +1,1834 @@
+//! Unit tests of the doodad funcs, world interactions and coffers on synthetic doodads.
+
+use std::sync::{Arc, Mutex};
+
+use aaemu_commons::{Marshal, PacketStream};
+
+use super::*;
+use crate::data::items::{EquipTemplate, ItemTemplate, TemplateKind};
+use crate::data::GameData;
+use crate::models::container::{equip_slot, slot_type, ContainerKind, ItemContainer};
+use crate::models::doodad::{BondDoodad, Doodad, DoodadCofferState};
+use crate::models::item::{Item, ItemRow};
+use crate::models::slave::Slave;
+use crate::net::registry::ClientPacket;
+use crate::opcodes::sc;
+use crate::systems::economy::inventory::Inv;
+use crate::systems::npcs::doodad::coffer::{
+    self, CSCofferInteractionPacket, SCCofferContentsUpdatePacket,
+};
+use crate::systems::npcs::doodad::interactions::{
+    self, execute_interaction, world_interaction_type as wi,
+};
+use crate::systems::npcs::doodad::phase_funcs::use_phase_func;
+use crate::systems::npcs::doodad::templates::*;
+use crate::systems::npcs::hooks::{DoodadSkillCaster, DoodadSkillTarget};
+use crate::test_support::*;
+use crate::world::{DoodadRef, Entity, PlayerRef};
+
+/// Records the hook calls; return values are configurable.
+#[derive(Default)]
+struct Rec {
+    calls: Mutex<Vec<String>>,
+    acquire_ok: bool,
+    money_ok: bool,
+    loot_pack: Option<bool>,
+    item_count: i32,
+    has_quest: bool,
+    consumed: i32,
+    space: i32,
+    store_ok: bool,
+}
+
+impl Rec {
+    fn push(&self, s: String) {
+        self.calls.lock().unwrap().push(s);
+    }
+    fn calls(&self) -> Vec<String> {
+        self.calls.lock().unwrap().clone()
+    }
+}
+
+impl EconomyBridge for Rec {
+    fn acquire_item(
+        &self,
+        _s: &GameServer,
+        _p: &PlayerRef,
+        task: u8,
+        t: u32,
+        c: i32,
+        g: i32,
+    ) -> bool {
+        self.push(format!("acquire {task} {t} {c} {g}"));
+        self.acquire_ok
+    }
+    fn change_money(&self, _s: &GameServer, p: &PlayerRef, amount: i64, task: u8) -> bool {
+        self.push(format!("money {amount} {task}"));
+        if self.money_ok {
+            p.data().money += amount;
+        }
+        self.money_ok
+    }
+    fn give_doodad_loot_pack(
+        &self,
+        _s: &GameServer,
+        _p: &PlayerRef,
+        id: u32,
+        skill: u32,
+        task: u8,
+        _roll: &mut Option<Vec<crate::systems::economy::loot::GeneratedLoot>>,
+    ) -> Option<bool> {
+        self.push(format!("lootpack {id} {skill} {task}"));
+        self.loot_pack
+    }
+    fn bag_space_left_for_item(&self, _s: &GameServer, _p: &PlayerRef, _t: u32) -> i32 {
+        self.space
+    }
+    fn item_count(&self, _s: &GameServer, _p: &PlayerRef, t: u32) -> i32 {
+        self.push(format!("count {t}"));
+        self.item_count
+    }
+    fn bag_consume_item(&self, _s: &GameServer, _p: &PlayerRef, task: u8, t: u32, c: i32) -> i32 {
+        self.push(format!("consume {task} {t} {c}"));
+        self.consumed
+    }
+    fn try_store_doodad_item(
+        &self,
+        _s: &GameServer,
+        _p: &PlayerRef,
+        doodad: &DoodadRef,
+        source: &Item,
+        _count: i32,
+    ) -> bool {
+        self.push(format!(
+            "system {} {}",
+            item_task::DOODAD_ITEM_CHANGER,
+            source.id
+        ));
+        if !self.store_ok {
+            return false;
+        }
+        let mut d = doodad.data();
+        d.item_id = source.id;
+        d.item_template_id = source.template_id;
+        true
+    }
+}
+
+impl SkillsBridge for Rec {
+    fn use_doodad_func_skill(
+        &self,
+        _s: &GameServer,
+        caster: &WorldObject,
+        caster_obj: DoodadSkillCaster,
+        target: Option<&WorldObject>,
+        target_obj: DoodadSkillTarget,
+        skill_id: u32,
+        scheduled: bool,
+    ) {
+        self.push(format!(
+            "skill {} {caster_obj:?} {:?} {target_obj:?} {skill_id} {scheduled}",
+            caster.obj_id(),
+            target.map(WorldObject::obj_id)
+        ));
+    }
+    fn doodad_func_skill_hit(&self, _s: &GameServer, p: &PlayerRef, d: &WorldObject, skill: u32) {
+        self.push(format!("skillhit {} {} {skill}", p.obj_id, d.obj_id()));
+    }
+    fn add_buff(&self, _s: &GameServer, t: &WorldObject, buff: u32, c: &WorldObject) {
+        self.push(format!("buff {} {buff} {}", t.obj_id(), c.obj_id()));
+    }
+    fn interrupt_skills(&self, _s: &GameServer, u: &WorldObject) {
+        self.push(format!("interrupt {}", u.obj_id()));
+    }
+}
+
+impl QuestsBridge for Rec {
+    fn has_quest(&self, _s: &GameServer, _p: &PlayerRef, q: u32) -> bool {
+        self.push(format!("hasquest {q}"));
+        self.has_quest
+    }
+    fn do_report_events(&self, _s: &GameServer, p: &PlayerRef, q: u32, npc: u32, d: u32, sel: i32) {
+        self.push(format!("report {} {q} {npc} {d} {sel}", p.obj_id));
+    }
+}
+
+struct Fx {
+    server: GameServer,
+    client: TestClient,
+    player: PlayerRef,
+    doodad: DoodadRef,
+    rec: Arc<Rec>,
+}
+
+impl Fx {
+    fn ctx(&self) -> DoodadCtx<'_> {
+        DoodadCtx::new(
+            &self.server,
+            self.server.world.world(0).unwrap(),
+            self.doodad.clone(),
+        )
+    }
+    fn caster(&self) -> WorldObject {
+        WorldObject::from(&self.player)
+    }
+    fn run(&self, t: FuncTemplate, skill_id: u32, next_phase: i32) {
+        let c = self.caster();
+        use_func(&t, &self.ctx(), Some(&c), skill_id, next_phase);
+    }
+    fn to_next(&self) -> bool {
+        self.doodad.data().phase.to_next_phase
+    }
+}
+
+fn fixture_with(rec: Rec, data: GameData) -> Fx {
+    let server = test_server_with(data);
+    let rec = Arc::new(rec);
+    server.systems.npcs.hooks.economy.install(rec.clone());
+    server.systems.npcs.hooks.skills.install(rec.clone());
+    server.systems.npcs.hooks.quests.install(rec.clone());
+    let mut client = TestClient::new(&server, 1, 1001);
+    let player = spawn_player(
+        &server,
+        &client,
+        test_character(1, "Alpha", 100.0, 100.0),
+        0x100,
+    );
+    let doodad = Entity::new(0x200, Doodad::new(1000));
+    doodad.data().transform.set_xyz(102.0, 100.0, 100.0);
+    let world = server.world.world(0).unwrap();
+    world.spawn(&doodad, &server.view_ctx());
+    client.drain_untagged();
+    Fx {
+        server,
+        client,
+        player,
+        doodad,
+        rec,
+    }
+}
+
+fn fixture(rec: Rec) -> Fx {
+    fixture_with(rec, GameData::empty())
+}
+
+fn body(p: &dyn Marshal) -> Vec<u8> {
+    let mut s = PacketStream::new();
+    p.write(&mut s);
+    s.into_bytes()
+}
+
+fn error_body(e: i16) -> Vec<u8> {
+    body(&SCErrorMsgPacket::new(e, 0, true))
+}
+
+#[tokio::test]
+async fn to_next_phase_funcs_and_stubs() {
+    let fx = fixture(Rec::default());
+    for t in [
+        FuncTemplate::Cutdown(DoodadFuncCutdown { id: 1 }),
+        FuncTemplate::Cutdowning(DoodadFuncCutdowning { id: 1 }),
+        FuncTemplate::Harvest(DoodadFuncHarvest { id: 1 }),
+    ] {
+        fx.doodad.data().phase.to_next_phase = false;
+        fx.run(t, 0, 0);
+        assert!(fx.to_next());
+    }
+    for t in [
+        // Gathering templates cannot advance without an authorized current-phase skill.
+        FuncTemplate::OpenFarmInfo(DoodadFuncOpenFarmInfo { id: 1, farm_id: 0 }),
+        FuncTemplate::DigTerrain(DoodadFuncDigTerrain::default()),
+        FuncTemplate::OreMine(DoodadFuncOreMine { id: 1 }),
+        FuncTemplate::RockMine(DoodadFuncRockMine { id: 1 }),
+        FuncTemplate::Shear(DoodadFuncShear::default()),
+        FuncTemplate::StoreUi(DoodadFuncStoreUi::default()),
+        FuncTemplate::EvidenceItemLoot(DoodadFuncEvidenceItemLoot::default()),
+        FuncTemplate::TreeByProductsCollect(DoodadFuncTreeByProductsCollect::default()),
+        // Compact PuzzleRoll 2 requires one item 25116 before it can advance.
+        FuncTemplate::PuzzleRoll(DoodadFuncPuzzleRoll {
+            id: 2,
+            item_id: 25116,
+            count: 1,
+        }),
+        // phase funcs are not `DoodadFuncTemplate`s
+        FuncTemplate::Timer(DoodadFuncTimer::default()),
+    ] {
+        fx.doodad.data().phase.to_next_phase = false;
+        fx.run(t, 0, 0);
+        assert!(!fx.to_next());
+    }
+}
+
+/// `DoodadFuncAreaTrigger` (Sharpwind's Derelict Bridge phase 1): a player-triggered enter row
+/// advances to the authored next phase; leave rows and rows without a next phase stay.
+#[tokio::test]
+async fn area_trigger_func_advances_the_bridge_phase_for_a_player() {
+    let fx = fixture(Rec::default());
+    let enter = FuncTemplate::AreaTrigger(DoodadFuncAreaTrigger {
+        id: 73,
+        npc_id: 0,
+        is_enter: true,
+    });
+    fx.doodad.data().phase.to_next_phase = false;
+    fx.run(enter.clone(), 0, 13148);
+    assert!(
+        fx.to_next(),
+        "the bridge must advance to the broken rail phase"
+    );
+
+    fx.doodad.data().phase.to_next_phase = false;
+    fx.run(enter, 0, -1);
+    assert!(!fx.to_next(), "no authored next phase: stay");
+
+    let leave = FuncTemplate::AreaTrigger(DoodadFuncAreaTrigger {
+        id: 73,
+        npc_id: 0,
+        is_enter: false,
+    });
+    fx.doodad.data().phase.to_next_phase = false;
+    fx.run(leave, 0, 13148);
+    assert!(!fx.to_next(), "a leave row is not an enter trigger");
+}
+
+#[tokio::test]
+async fn gather_funcs_advance_only_a_player_with_an_authored_next_phase() {
+    use crate::models::npc::Npc;
+    use crate::systems::npcs::doodad::{phase, runtime::DoodadCtx};
+
+    const SKILL: u32 = 4242;
+
+    let kinds = gather_kinds();
+
+    // A player advances every gather kind to its authored next phase.
+    let fx = fixture_with(Rec::default(), gather_chain_data(&kinds, 5));
+    for (index, template) in kinds.iter().enumerate() {
+        let group = 100 + index as u32;
+        fx.doodad.data().func_group_id = group;
+        let caster = fx.caster();
+        let ctx = DoodadCtx::new(
+            &fx.server,
+            fx.server.world.world(0).unwrap(),
+            fx.doodad.clone(),
+        );
+        phase::use_doodad(&ctx, Some(&caster), SKILL, 0);
+        assert_eq!(
+            fx.doodad.data().func_group_id,
+            5,
+            "{} must advance",
+            template.func_type()
+        );
+    }
+
+    // No authored next phase (`NULL`/`-1`/0): the phase stays and the doodad is not
+    // despawned (a `-1` row must not take the `DoFunc` despawn path).
+    let fx = fixture_with(Rec::default(), gather_chain_data(&kinds, -1));
+    for (index, template) in kinds.iter().enumerate() {
+        let group = 100 + index as u32;
+        fx.doodad.data().func_group_id = group;
+        let caster = fx.caster();
+        let ctx = DoodadCtx::new(
+            &fx.server,
+            fx.server.world.world(0).unwrap(),
+            fx.doodad.clone(),
+        );
+        phase::use_doodad(&ctx, Some(&caster), SKILL, 0);
+        assert_eq!(
+            fx.doodad.data().func_group_id,
+            group,
+            "{} must stay without a next phase",
+            template.func_type()
+        );
+        assert!(
+            !fx.doodad.data().phase.deleted,
+            "{} must not despawn a `-1` row",
+            template.func_type()
+        );
+    }
+
+    // A non-player caster does not advance an authored next phase.
+    let fx = fixture_with(Rec::default(), gather_chain_data(&kinds, 5));
+    let npc = Entity::new(0x300, Npc::new(1));
+    fx.server
+        .world
+        .world(0)
+        .unwrap()
+        .spawn(&npc, &fx.server.view_ctx());
+    let caster = WorldObject::from(&npc);
+    for (index, template) in kinds.iter().enumerate() {
+        let group = 100 + index as u32;
+        fx.doodad.data().func_group_id = group;
+        let ctx = DoodadCtx::new(
+            &fx.server,
+            fx.server.world.world(0).unwrap(),
+            fx.doodad.clone(),
+        );
+        phase::use_doodad(&ctx, Some(&caster), SKILL, 0);
+        assert_eq!(
+            fx.doodad.data().func_group_id,
+            group,
+            "{} must not advance for a non-player caster",
+            template.func_type()
+        );
+    }
+}
+
+/// Every gather / collect kind of WP-K1.
+fn gather_kinds() -> Vec<FuncTemplate> {
+    vec![
+        FuncTemplate::Butcher(DoodadFuncButcher::default()),
+        FuncTemplate::Catch(DoodadFuncCatch::default()),
+        FuncTemplate::CerealHarvest(DoodadFuncCerealHarvest::default()),
+        FuncTemplate::CropHarvest(DoodadFuncCropHarvest::default()),
+        FuncTemplate::CrystalCollect(DoodadFuncCrystalCollect::default()),
+        FuncTemplate::DairyCollect(DoodadFuncDairyCollect::default()),
+        FuncTemplate::Dig(DoodadFuncDig::default()),
+        FuncTemplate::DyeingredientCollect(DoodadFuncDyeingredientCollect::default()),
+        FuncTemplate::Feed(DoodadFuncFeed::default()),
+        FuncTemplate::FiberCollect(DoodadFuncFiberCollect::default()),
+        FuncTemplate::FruitPick(DoodadFuncFruitPick::default()),
+        FuncTemplate::GassExtract(DoodadFuncGassExtract::default()),
+        FuncTemplate::MachinePartsCollect(DoodadFuncMachinePartsCollect::default()),
+        FuncTemplate::MedicalingredientMine(DoodadFuncMedicalingredientMine::default()),
+        FuncTemplate::Mow(DoodadFuncMow::default()),
+        FuncTemplate::PlantCollect(DoodadFuncPlantCollect::default()),
+        FuncTemplate::SeedCollect(DoodadFuncSeedCollect::default()),
+        FuncTemplate::SkinOff(DoodadFuncSkinOff::default()),
+        FuncTemplate::SoilCollect(DoodadFuncSoilCollect::default()),
+        FuncTemplate::SpiceCollect(DoodadFuncSpiceCollect::default()),
+        FuncTemplate::TreeByProductsCollect(DoodadFuncTreeByProductsCollect::default()),
+    ]
+}
+
+/// A `DoodadData` with one group per kind (group `100 + index`), each holding that func with
+/// `next_phase` and no phase funcs. The fixture doodad's template `1000` gets a normal group so
+/// `HasOnlyGroupKindStart` does not mask a wrong `-1` despawn.
+fn gather_chain_data(kinds: &[FuncTemplate], next_phase: i32) -> GameData {
+    let mut data = GameData::empty();
+    let doodads = &mut data.systems.npcs.doodad;
+    let normal = DoodadFuncGroups {
+        id: 900,
+        almighty: 1000,
+        group_kind_id: 2,
+        ..DoodadFuncGroups::default()
+    };
+    doodads
+        .all_func_groups_index
+        .insert(normal.id, doodads.all_func_groups.len());
+    doodads.all_func_groups.push(normal.clone());
+    let mut fixture = DoodadTemplate {
+        id: 1000,
+        ..DoodadTemplate::default()
+    };
+    fixture.func_groups.push(normal);
+    doodads.template_order.push(fixture.id);
+    doodads.templates.insert(fixture.id, fixture);
+    for (index, template) in kinds.iter().cloned().enumerate() {
+        let (class, id) = (template.func_type(), template.id());
+        doodads
+            .func_templates
+            .entry(class)
+            .or_default()
+            .insert(id, template);
+        let func = DoodadFunc {
+            group_id: 100 + index as u32,
+            func_id: id,
+            func_key: index as u32 + 1,
+            func_type: class.into(),
+            next_phase,
+            ..DoodadFunc::default()
+        };
+        doodads.funcs_by_id.insert(func.func_key, func.clone());
+        doodads
+            .funcs_by_groups
+            .entry(func.group_id)
+            .or_default()
+            .push(func);
+    }
+    data
+}
+
+#[tokio::test]
+async fn open_farm_info_sends_one_sign_position_to_the_interacting_player() {
+    let mut data = GameData::empty();
+    data.systems.npcs.public_farm.common_farms.push(
+        crate::systems::npcs::public_farm::CommonFarm {
+            id: 3,
+            farm_id: 3,
+            guard_time: 86_400_000,
+            comments: String::new(),
+        },
+    );
+    let mut fx = fixture_with(Rec::default(), data);
+    fx.run(
+        FuncTemplate::OpenFarmInfo(DoodadFuncOpenFarmInfo { id: 1, farm_id: 3 }),
+        16968,
+        0,
+    );
+    let mut expected = Vec::new();
+    expected.extend_from_slice(&3i32.to_le_bytes());
+    expected.extend_from_slice(&1i32.to_le_bytes()); // one position, not the farm's capacity
+    expected.extend_from_slice(&((102 * 4096i64) << 32).to_le_bytes());
+    expected.extend_from_slice(&((100 * 4096i64) << 32).to_le_bytes());
+    expected.extend_from_slice(&100f32.to_le_bytes());
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(sc::SCShowCommonFarmPacket, expected)]
+    );
+    assert!(!fx.to_next());
+    fx.run(
+        FuncTemplate::OpenFarmInfo(DoodadFuncOpenFarmInfo { id: 2, farm_id: 99 }),
+        16968,
+        0,
+    );
+    assert!(fx.client.drain_untagged().is_empty());
+}
+
+#[tokio::test]
+async fn loot_item_coins_credit_once() {
+    let fx = fixture(Rec {
+        money_ok: true,
+        ..Rec::default()
+    });
+    fx.player.data().money = 10;
+    let t = FuncTemplate::LootItem(DoodadFuncLootItem {
+        id: 1,
+        item_id: ITEM_COINS,
+        count_min: 7,
+        count_max: 7,
+        percent: 10000,
+        ..Default::default()
+    });
+    fx.run(t, 0, 0);
+    assert_eq!(fx.player.data().money, 17);
+    assert_eq!(fx.rec.calls(), vec!["money 7 83"]);
+    assert!(fx.to_next());
+}
+
+#[tokio::test]
+async fn loot_item_failure_sends_error() {
+    let mut fx = fixture(Rec::default());
+    let t = FuncTemplate::LootItem(DoodadFuncLootItem {
+        id: 1,
+        item_id: 8000,
+        count_min: 2,
+        count_max: 2,
+        percent: 10000,
+        ..Default::default()
+    });
+    fx.doodad.data().phase.to_next_phase = true;
+    fx.run(t, 0, 0);
+    assert_eq!(fx.rec.calls(), vec!["acquire 25 8000 2 -1"]);
+    assert!(!fx.to_next());
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(sc::SCErrorMsgPacket, error_body(error_message::BAG_FULL))]
+    );
+    // chance miss: percent -1 never passes, nothing happens
+    let t = FuncTemplate::LootItem(DoodadFuncLootItem {
+        percent: -1,
+        ..Default::default()
+    });
+    fx.run(t, 0, 0);
+    assert_eq!(fx.rec.calls().len(), 1);
+}
+
+#[tokio::test]
+async fn loot_pack_results() {
+    let mut fx = fixture(Rec {
+        loot_pack: Some(false),
+        ..Rec::default()
+    });
+    let t = FuncTemplate::LootPack(DoodadFuncLootPack {
+        id: 1,
+        loot_pack_id: 77,
+    });
+    fx.run(t.clone(), 5, 0);
+    assert!(!fx.to_next());
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(sc::SCErrorMsgPacket, error_body(error_message::BAG_FULL))]
+    );
+    let fx = fixture(Rec {
+        loot_pack: Some(true),
+        ..Rec::default()
+    });
+    fx.run(t, 5, 0);
+    assert!(fx.to_next());
+    assert_eq!(fx.rec.calls(), vec!["lootpack 77 5 17"]);
+}
+
+#[tokio::test]
+async fn conditional_use_overrides_phase() {
+    let t = FuncTemplate::ConditionalUse(DoodadFuncConditionalUse {
+        id: 1,
+        item_id: 50,
+        item_trigger_phase: 11,
+        quest_id: 60,
+        quest_trigger_phase: 22,
+        ..Default::default()
+    });
+    let fx = fixture(Rec {
+        item_count: 1,
+        ..Rec::default()
+    });
+    fx.run(t.clone(), 0, 0);
+    assert_eq!(fx.doodad.data().phase.override_phase, 11);
+    assert!(fx.to_next());
+
+    let fx = fixture(Rec {
+        has_quest: true,
+        ..Rec::default()
+    });
+    fx.run(t.clone(), 0, 0);
+    assert_eq!(fx.doodad.data().phase.override_phase, 22);
+    assert_eq!(fx.rec.calls(), vec!["count 50", "hasquest 60"]);
+
+    let fx = fixture(Rec::default());
+    fx.run(t, 0, 0);
+    assert_eq!(fx.doodad.data().phase.override_phase, 0);
+    assert!(!fx.to_next());
+}
+
+#[tokio::test]
+async fn fake_use_variants() {
+    let fx = fixture(Rec::default());
+    fx.doodad.data().parent_obj_id = 0x300;
+    fx.run(
+        FuncTemplate::FakeUse(DoodadFuncFakeUse {
+            id: 1,
+            skill_id: 900,
+            fake_skill_id: 0,
+            target_parent: true,
+        }),
+        0,
+        0,
+    );
+    assert!(fx.to_next());
+    assert_eq!(
+        fx.rec.calls(),
+        vec!["skill 256 Doodad(512) None Doodad(768) 900 false"]
+    );
+
+    let fake = FuncTemplate::FakeUse(DoodadFuncFakeUse {
+        id: 1,
+        skill_id: 0,
+        fake_skill_id: 55,
+        target_parent: false,
+    });
+    fx.doodad.data().phase.to_next_phase = false;
+    fx.run(fake.clone(), 0, 5);
+    assert!(!fx.to_next());
+    fx.run(fake.clone(), 12, 0);
+    assert!(!fx.to_next());
+    fx.run(fake, 12, 5);
+    assert!(fx.to_next());
+
+    fx.doodad.data().phase.to_next_phase = false;
+    fx.run(FuncTemplate::FakeUse(DoodadFuncFakeUse::default()), 0, 0);
+    assert!(fx.to_next());
+}
+
+/// 3.5 `DoodadFuncFakeUse.ResolveDoodadSkillTarget`: parented doodads on a vehicle/slave send a
+/// `Unit` target, Doodad parents keep `Doodad`, missing parents use the legacy `Doodad(parent_id)`.
+#[tokio::test]
+async fn fake_use_target_parent_resolves_unit_and_doodad_parents() {
+    let fx = fixture(Rec::default());
+    let world = fx.server.world.world(0).unwrap();
+    let slave = Entity::new(0x300, Slave::new(700, 1));
+    world.spawn(&slave, &fx.server.view_ctx());
+    let parent_doodad = Entity::new(0x301, Doodad::new(1001));
+    world.spawn(&parent_doodad, &fx.server.view_ctx());
+
+    let func = FuncTemplate::FakeUse(DoodadFuncFakeUse {
+        id: 1,
+        skill_id: 900,
+        fake_skill_id: 0,
+        target_parent: true,
+    });
+
+    fx.doodad.data().parent_obj_id = 0x300;
+    fx.run(func.clone(), 0, 0);
+    assert_eq!(
+        fx.rec.calls().last().unwrap(),
+        "skill 256 Doodad(512) None Unit(768) 900 false"
+    );
+
+    fx.doodad.data().parent_obj_id = 0x301;
+    fx.run(func.clone(), 0, 0);
+    assert_eq!(
+        fx.rec.calls().last().unwrap(),
+        "skill 256 Doodad(512) None Doodad(769) 900 false"
+    );
+
+    // Attach transform parent takes precedence over the wire parent field.
+    fx.doodad.data().transform.parent_obj_id = 0x300;
+    fx.run(func.clone(), 0, 0);
+    assert_eq!(
+        fx.rec.calls().last().unwrap(),
+        "skill 256 Doodad(512) None Unit(768) 900 false"
+    );
+
+    // Missing parent: legacy Doodad(parent_obj_id) fallback.
+    fx.doodad.data().transform.parent_obj_id = 0;
+    fx.doodad.data().parent_obj_id = 0x399;
+    fx.run(func.clone(), 0, 0);
+    assert_eq!(
+        fx.rec.calls().last().unwrap(),
+        "skill 256 Doodad(512) None Doodad(921) 900 false"
+    );
+
+    // Not target_parent: caster unit target even with a Unit parent present.
+    fx.doodad.data().parent_obj_id = 0x300;
+    fx.run(
+        FuncTemplate::FakeUse(DoodadFuncFakeUse {
+            id: 1,
+            skill_id: 900,
+            fake_skill_id: 0,
+            target_parent: false,
+        }),
+        0,
+        0,
+    );
+    assert_eq!(
+        fx.rec.calls().last().unwrap(),
+        "skill 256 Doodad(512) None Unit(256) 900 false"
+    );
+}
+
+#[tokio::test]
+async fn use_func_skill_and_next_phase() {
+    let fx = fixture(Rec::default());
+    // unknown skill template: return before ToNextPhase
+    fx.run(
+        FuncTemplate::Use(DoodadFuncUse {
+            id: 1,
+            skill_id: 4242,
+        }),
+        7,
+        0,
+    );
+    assert!(!fx.to_next());
+    assert!(fx.rec.calls().is_empty());
+    // no skill of its own: ToNextPhase = skillId > 0
+    fx.run(FuncTemplate::Use(DoodadFuncUse::default()), 7, 0);
+    assert!(fx.to_next());
+    fx.run(FuncTemplate::Use(DoodadFuncUse::default()), 0, 0);
+    assert!(!fx.to_next());
+}
+
+#[tokio::test]
+async fn use_func_house_fail_safe() {
+    let fx = fixture(Rec::default());
+    {
+        let mut d = fx.doodad.data();
+        d.owner_db_id = 99; // no such house
+        d.owner_id = 5;
+    }
+    fx.run(FuncTemplate::Use(DoodadFuncUse::default()), 7, 0);
+    let d = fx.doodad.data();
+    assert_eq!((d.owner_db_id, d.owner_id), (0, 0));
+    assert!(d.phase.to_next_phase);
+}
+
+#[tokio::test]
+async fn skill_hit_and_buff() {
+    let fx = fixture(Rec::default());
+    let t = FuncTemplate::SkillHit(DoodadFuncSkillHit {
+        id: 1,
+        skill_id: 33,
+    });
+    fx.run(t.clone(), 33, 0);
+    assert!(fx.to_next());
+    fx.run(t, 34, 0);
+    assert!(!fx.to_next());
+    fx.run(
+        FuncTemplate::Buff(DoodadFuncBuff {
+            id: 1,
+            buff_id: 9,
+            ..Default::default()
+        }),
+        0,
+        0,
+    );
+    // radius 10: the doodad (2 m away) is a BaseUnit target, the caster itself is not
+    fx.run(
+        FuncTemplate::Buff(DoodadFuncBuff {
+            id: 1,
+            buff_id: 8,
+            radius: 10.0,
+            ..Default::default()
+        }),
+        0,
+        0,
+    );
+    assert_eq!(
+        fx.rec.calls(),
+        vec![
+            "skillhit 256 512 33",
+            "skillhit 256 512 33",
+            "buff 256 9 256",
+            "buff 512 8 256"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn purchase_checks_bag_space() {
+    let mut fx = fixture(Rec::default());
+    fx.run(
+        FuncTemplate::Purchase(DoodadFuncPurchase {
+            id: 1,
+            item_id: 70,
+            count: 1,
+            ..Default::default()
+        }),
+        0,
+        0,
+    );
+    // SpaceLeftForItem (default 0) < 1
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(sc::SCErrorMsgPacket, error_body(error_message::BAG_FULL))]
+    );
+}
+
+fn item_data(template_id: u32) -> GameData {
+    let mut data = GameData::empty();
+    data.items.templates.insert(
+        template_id,
+        ItemTemplate {
+            kind: TemplateKind::Armor(EquipTemplate {
+                slot_type_id: 3, // chest
+                durability_ratio: 1.0,
+                ..EquipTemplate::default()
+            }),
+            ..ItemTemplate::plain(template_id, 100)
+        },
+    );
+    data
+}
+
+fn give_item(fx: &Fx, template_id: u32, st: u8, slot: i32, count: i32) {
+    let template = fx.server.game_data.items.template(template_id).unwrap();
+    let id = (u64::from(st) << 32) | ((slot as u64 + 1) << 16) | u64::from(template_id);
+    let mut item = Item::create(id, template, count, 0, 1, &fx.server.game_data.items, 0);
+    item.owner_id = u64::from(fx.player.character_id);
+    let container = Inv::of(&fx.player).get(st).unwrap();
+    container
+        .lock()
+        .unwrap()
+        .add_new_item(item, slot, &fx.server.game_data.items)
+        .unwrap();
+    fx.server.items.add_container(container);
+}
+
+#[tokio::test]
+async fn remove_item_consumes_carried_items_after_full_precheck() {
+    const ITEM: u32 = 4001;
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::EQUIPMENT, equip_slot::CHEST, 1);
+    fx.run(
+        FuncTemplate::RemoveItem(DoodadFuncRemoveItem {
+            id: 1,
+            item_id: ITEM,
+            count: 2,
+        }),
+        0,
+        0,
+    );
+    assert!(fx.to_next());
+    let inv = Inv::of(&fx.player);
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        0
+    );
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::EQUIPMENT, ITEM, -1),
+        0
+    );
+
+    // A short carried total (the bank is not carried) spends nothing and does not advance.
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::BANK, 0, 3);
+    fx.run(
+        FuncTemplate::RemoveItem(DoodadFuncRemoveItem {
+            id: 1,
+            item_id: ITEM,
+            count: 2,
+        }),
+        0,
+        0,
+    );
+    assert!(!fx.to_next());
+    let inv = Inv::of(&fx.player);
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        1
+    );
+    assert_eq!(inv.items_count_in_unlocked(slot_type::BANK, ITEM, -1), 3);
+}
+
+#[tokio::test]
+async fn devote_counts_carried_items_and_keeps_state_on_shortfall() {
+    const ITEM: u32 = 4002;
+    let func = || {
+        FuncTemplate::Devote(DoodadFuncDevote {
+            id: 1,
+            count: 4,
+            item_id: ITEM,
+            item_count: 2,
+            tooltip_text: String::new(),
+        })
+    };
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::EQUIPMENT, equip_slot::CHEST, 1);
+    fx.run(func(), 0, 5);
+    assert_eq!(fx.doodad.data().data, 2);
+    assert!(!fx.to_next());
+    give_item(&fx, ITEM, slot_type::INVENTORY, 1, 1);
+    give_item(&fx, ITEM, slot_type::EQUIPMENT, equip_slot::CHEST, 1);
+    fx.run(func(), 0, 5);
+    assert_eq!(fx.doodad.data().data, 0);
+    assert!(fx.to_next());
+    assert_eq!(
+        Inv::of(&fx.player).items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        0
+    );
+    assert_eq!(
+        Inv::of(&fx.player).items_count_in_unlocked(slot_type::EQUIPMENT, ITEM, -1),
+        0
+    );
+
+    // Shortfall: a partial stack stays untouched and so does the counter.
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    fx.doodad.data().data = 1;
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    fx.run(func(), 0, 5);
+    assert_eq!(fx.doodad.data().data, 1);
+    assert!(!fx.to_next());
+    assert_eq!(
+        Inv::of(&fx.player).items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        1
+    );
+}
+
+#[tokio::test]
+async fn insert_counter_consumes_carried_items_and_preserves_the_remainder() {
+    const ITEM: u32 = 4004;
+    let func = || {
+        FuncTemplate::InsertCounter(DoodadFuncInsertCounter {
+            id: 1,
+            count: 5,
+            item_id: ITEM,
+            item_count: 2,
+        })
+    };
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    // Inventory + Equipment make up the required count; both are consumed.
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::EQUIPMENT, equip_slot::CHEST, 1);
+    fx.run(func(), 0, 10);
+    assert_eq!(fx.doodad.data().data, 2);
+    assert!(!fx.to_next());
+    let inv = Inv::of(&fx.player);
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        0
+    );
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::EQUIPMENT, ITEM, -1),
+        0
+    );
+
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 2);
+    fx.run(func(), 0, 10);
+    assert_eq!(fx.doodad.data().data, 4);
+    assert!(!fx.to_next());
+
+    // Reaching Count sets ToNextPhase and keeps the remainder (4 + 2 - 5 = 1).
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 3);
+    fx.run(func(), 0, 10);
+    assert_eq!(fx.doodad.data().data, 1);
+    assert!(fx.to_next());
+    assert_eq!(
+        Inv::of(&fx.player).items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        1
+    );
+
+    // A short carried total (bank does not count) spends nothing and leaves Data untouched.
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    fx.doodad.data().data = 1;
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::BANK, 0, 2);
+    fx.run(func(), 0, 10);
+    assert_eq!(fx.doodad.data().data, 1);
+    assert!(!fx.to_next());
+    let inv = Inv::of(&fx.player);
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        1
+    );
+    assert_eq!(inv.items_count_in_unlocked(slot_type::BANK, ITEM, -1), 2);
+}
+
+#[tokio::test]
+async fn consume_and_require_item_phase_funcs_use_carried_items_only() {
+    const ITEM: u32 = 4003;
+    let fx = fixture_with(Rec::default(), item_data(ITEM));
+    let caster = fx.caster();
+    let consume = FuncTemplate::ConsumeItem(DoodadFuncConsumeItem {
+        id: 1,
+        item_id: ITEM,
+        count: 2,
+    });
+    let require = FuncTemplate::RequireItem(DoodadFuncRequireItem {
+        id: 1,
+        world_interaction_id: 0,
+        item_id: ITEM,
+    });
+
+    // Nothing carried: ConsumeItem stops and spends nothing; RequireItem stops.
+    assert!(use_phase_func(&consume, &fx.ctx(), Some(&caster)));
+    assert!(use_phase_func(&require, &fx.ctx(), Some(&caster)));
+
+    // Bank items do not satisfy either phase func; the bank stays untouched.
+    give_item(&fx, ITEM, slot_type::BANK, 0, 2);
+    assert!(use_phase_func(&consume, &fx.ctx(), Some(&caster)));
+    assert!(use_phase_func(&require, &fx.ctx(), Some(&caster)));
+    assert_eq!(
+        Inv::of(&fx.player).items_count_in_unlocked(slot_type::BANK, ITEM, -1),
+        2
+    );
+
+    // Carried Inventory + Equipment satisfy both and ConsumeItem spends exactly the count.
+    give_item(&fx, ITEM, slot_type::INVENTORY, 0, 1);
+    give_item(&fx, ITEM, slot_type::EQUIPMENT, equip_slot::CHEST, 1);
+    assert!(!use_phase_func(&require, &fx.ctx(), Some(&caster)));
+    assert!(!use_phase_func(&consume, &fx.ctx(), Some(&caster)));
+    let inv = Inv::of(&fx.player);
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::INVENTORY, ITEM, -1),
+        0
+    );
+    assert_eq!(
+        inv.items_count_in_unlocked(slot_type::EQUIPMENT, ITEM, -1),
+        0
+    );
+    assert_eq!(inv.items_count_in_unlocked(slot_type::BANK, ITEM, -1), 2);
+}
+
+fn coin_purchase() -> FuncTemplate {
+    FuncTemplate::Purchase(DoodadFuncPurchase {
+        id: 1,
+        item_id: 70,
+        count: 1,
+        coin_item_id: 9,
+        coin_count: 5,
+        ..Default::default()
+    })
+}
+
+#[tokio::test]
+async fn coin_purchase_requires_full_price() {
+    // Holds 1 of 5 coins: refused before anything is consumed.
+    let fx = fixture(Rec {
+        space: 1,
+        item_count: 1,
+        consumed: 1,
+        ..Rec::default()
+    });
+    fx.run(coin_purchase(), 0, 0);
+    assert_eq!(fx.rec.calls(), vec!["count 9"]);
+    // Partial consume (race): the consumed coin is refunded, no item is granted.
+    let fx = fixture(Rec {
+        space: 1,
+        item_count: 5,
+        consumed: 1,
+        acquire_ok: true,
+        ..Rec::default()
+    });
+    fx.run(coin_purchase(), 0, 0);
+    let calls = fx.rec.calls();
+    assert!(
+        calls.contains(&"acquire 17 9 1 -1".to_string()),
+        "{calls:?}"
+    );
+    assert!(
+        !calls.iter().any(|c| c.starts_with("acquire 17 70")),
+        "{calls:?}"
+    );
+}
+
+#[tokio::test]
+async fn coin_purchase_grant_failure_refunds_paid_coin() {
+    let fx = fixture(Rec {
+        space: 1,
+        item_count: 5,
+        consumed: 5,
+        acquire_ok: false,
+        ..Rec::default()
+    });
+    fx.run(coin_purchase(), 0, 0);
+    let calls = fx.rec.calls();
+    assert!(
+        calls.contains(&"acquire 17 9 5 -1".to_string()),
+        "{calls:?}"
+    );
+}
+
+#[tokio::test]
+async fn recover_item_without_item_info() {
+    let fx = fixture(Rec::default());
+    fx.run(
+        FuncTemplate::RecoverItem(DoodadFuncRecoverItem { id: 1 }),
+        0,
+        0,
+    );
+    // `#126`: a recoverable doodad with no attached item info refuses recovery instead of faking
+    // success and deleting the doodad.
+    assert!(!fx.to_next());
+
+    let fx = fixture(Rec {
+        acquire_ok: true,
+        ..Rec::default()
+    });
+    fx.doodad.data().item_template_id = 321;
+    fx.run(
+        FuncTemplate::RecoverItem(DoodadFuncRecoverItem { id: 1 }),
+        0,
+        0,
+    );
+    assert_eq!(fx.rec.calls(), vec!["acquire 25 321 1 -1"]);
+    let d = fx.doodad.data();
+    assert_eq!(d.item_template_id, 0);
+    assert!(d.phase.to_next_phase);
+}
+
+#[tokio::test]
+async fn consume_changer_moves_pack() {
+    let mut data = GameData::empty();
+    data.systems
+        .npcs
+        .doodad
+        .consume_changer_items
+        .push(DoodadFuncConsumeChangerItem {
+            id: 1,
+            doodad_func_consume_changer_id: 5,
+            item_id: 4000,
+        });
+    let fx = fixture_with(
+        Rec {
+            store_ok: true,
+            ..Rec::default()
+        },
+        data,
+    );
+    let item = Item::from_row(
+        ItemRow {
+            type_name: "Item".into(),
+            id: 777,
+            template_id: 4000,
+            slot: 26,
+            count: 1,
+            ..Default::default()
+        },
+        None,
+        1,
+    );
+    let eq = fx.player.data().inventory.equipment().clone();
+    eq.lock().unwrap().items.push(item);
+    fx.run(
+        FuncTemplate::ConsumeChanger(DoodadFuncConsumeChanger {
+            id: 5,
+            slot_id: 26,
+            count: 1,
+            tag_id: 0,
+        }),
+        0,
+        0,
+    );
+    let d = fx.doodad.data();
+    assert_eq!((d.item_id, d.item_template_id), (777, 4000));
+    assert!(d.phase.to_next_phase);
+    assert_eq!(fx.rec.calls(), vec!["system 16 777"]);
+}
+
+/// 3.5 `44723f5`: a nonzero changer `tag_id` validates the source item through
+/// `tagged_items` instead of the legacy child list, and the owner item reference / phase
+/// advance only commit after the system-container move succeeds.
+#[tokio::test]
+async fn consume_changer_tag_id_uses_item_tags_and_commits_only_on_store_success() {
+    fn tagged_data() -> GameData {
+        let mut data = GameData::empty();
+        data.systems
+            .skills
+            .zone_rules
+            .item_tags
+            .insert(4000, vec![3124]);
+        data
+    }
+    fn equip_pack(fx: &Fx) {
+        let item = Item::from_row(
+            ItemRow {
+                type_name: "Item".into(),
+                id: 777,
+                template_id: 4000,
+                slot: 26,
+                count: 1,
+                ..Default::default()
+            },
+            None,
+            1,
+        );
+        fx.player
+            .data()
+            .inventory
+            .equipment()
+            .lock()
+            .unwrap()
+            .items
+            .push(item);
+    }
+    let func = |tag_id| {
+        FuncTemplate::ConsumeChanger(DoodadFuncConsumeChanger {
+            id: 5,
+            slot_id: 26,
+            count: 1,
+            tag_id,
+        })
+    };
+
+    // Wrong tag: refused before touching the rack, no store call, phase stays.
+    let mut fx = fixture_with(
+        Rec {
+            store_ok: true,
+            ..Rec::default()
+        },
+        tagged_data(),
+    );
+    equip_pack(&fx);
+    fx.run(func(9999), 0, 0);
+    let d = fx.doodad.data();
+    assert_eq!((d.item_id, d.item_template_id), (0, 0));
+    assert!(!d.phase.to_next_phase);
+    drop(d);
+    assert!(fx.rec.calls().is_empty());
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCErrorMsgPacket,
+            error_body(error_message::STORE_INVALID_ITEM)
+        )]
+    );
+
+    // Matching tag, but the system-container move fails: owner fields and phase stay empty.
+    let mut fx = fixture_with(Rec::default(), tagged_data());
+    equip_pack(&fx);
+    fx.run(func(3124), 0, 0);
+    let d = fx.doodad.data();
+    assert_eq!((d.item_id, d.item_template_id), (0, 0));
+    assert!(!d.phase.to_next_phase);
+    drop(d);
+    assert_eq!(fx.rec.calls(), vec!["system 16 777"]);
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCErrorMsgPacket,
+            error_body(error_message::STORE_INVALID_ITEM)
+        )]
+    );
+
+    // Matching tag and successful move: owner fields and ToNextPhase commit.
+    let mut fx = fixture_with(
+        Rec {
+            store_ok: true,
+            ..Rec::default()
+        },
+        tagged_data(),
+    );
+    equip_pack(&fx);
+    fx.run(func(3124), 0, 0);
+    let d = fx.doodad.data();
+    assert_eq!((d.item_id, d.item_template_id), (777, 4000));
+    assert!(d.phase.to_next_phase);
+    drop(d);
+    assert_eq!(fx.rec.calls(), vec!["system 16 777"]);
+    assert!(fx.client.drain_untagged().is_empty());
+}
+
+#[tokio::test]
+async fn quest_accept_or_report() {
+    let mut fx = fixture(Rec::default());
+    let t = FuncTemplate::Quest(DoodadFuncQuest {
+        id: 1,
+        quest_kind_id: 0,
+        quest_id: 1234,
+    });
+    fx.run(t.clone(), 0, 0);
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCDoodadQuestAcceptPacket,
+            vec![0x00, 0x02, 0x00, 0xd2, 0x04, 0, 0]
+        )]
+    );
+    let fx = fixture(Rec {
+        has_quest: true,
+        ..Rec::default()
+    });
+    fx.run(t, 0, 0);
+    assert_eq!(
+        fx.rec.calls(),
+        vec!["hasquest 1234", "report 256 1234 0 512 0"]
+    );
+}
+
+#[tokio::test]
+async fn attachment_bonds_to_seat() {
+    let mut fx = fixture(Rec::default());
+    let t = FuncTemplate::Attachment(DoodadFuncAttachment {
+        id: 1,
+        attach_point_id: 2,
+        space: 1,
+        bond_kind_id: bond_kind::BOND_CHAIR_SINGLE,
+    });
+    fx.run(t.clone(), 0, 0);
+    let bond = fx.player.data().bonding.expect("bonded");
+    assert_eq!(
+        bond,
+        BondDoodad {
+            owner_obj_id: 0x200,
+            attach_point: 2,
+            kind: 2,
+            space: 1,
+            spot: 0
+        }
+    );
+    // SCBondDoodadPacket broadcast to self
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCBondDoodadPacket,
+            // unit bc, attachPoint, owner bc, space i32, spot i32, kind u32
+            vec![0x00, 0x01, 0x00, 2, 0x00, 0x02, 0x00, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]
+        )]
+    );
+    // the character is now a child of the doodad, 2 m away in local space
+    let t2 = fx.player.data().unit.transform;
+    assert_eq!(t2.parent_obj_id, 0x200);
+    assert!((t2.x + 2.0).abs() < 1e-3 && t2.y.abs() < 1e-3);
+    assert_eq!(fx.doodad.data().seat.seats[&0x200], vec![1]);
+    // no free spot left
+    fx.player.data().bonding = None;
+    fx.run(t, 0, 0);
+    assert!(fx.player.data().bonding.is_none());
+}
+
+#[tokio::test]
+async fn binding_without_return_point() {
+    let fx = fixture(Rec::default());
+    fx.run(
+        FuncTemplate::Binding(DoodadFuncBinding {
+            id: 1,
+            district_id: 5,
+        }),
+        0,
+        0,
+    );
+    assert!(!fx.to_next());
+}
+
+#[tokio::test]
+async fn exit_indun_sends_error() {
+    let mut fx = fixture(Rec::default());
+    fx.run(
+        FuncTemplate::ExitIndun(DoodadFuncExitIndun::default()),
+        0,
+        0,
+    );
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCErrorMsgPacket,
+            error_body(error_message::INVALID_RETURN_POS_INSTANCE)
+        )]
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// World interactions
+// ---------------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn interaction_classes() {
+    assert_eq!(interactions::interaction_class(wi::USE), Some("Use"));
+    assert_eq!(
+        interactions::interaction_class(wi::SELL_BACKPACK),
+        Some("SellBackpack")
+    );
+    assert_eq!(interactions::interaction_class(wi::SUMMON_MINE_SPOT), None);
+    assert_eq!(interactions::interaction_class(95), None);
+    let count = (0..=110)
+        .filter(|&v| interactions::interaction_class(v).is_some())
+        .count();
+    assert_eq!(count, 41);
+    let fx = fixture(Rec::default());
+    assert!(!execute_interaction(
+        &fx.server,
+        wi::SHEARING,
+        &fx.caster(),
+        None,
+        0,
+        0,
+        None
+    ));
+}
+
+#[tokio::test]
+async fn summon_doodad_without_target_does_not_consume_an_object_id() {
+    let mut data = GameData::empty();
+    data.systems.npcs.doodad.templates.insert(
+        5017,
+        DoodadTemplate {
+            id: 5017,
+            ..Default::default()
+        },
+    );
+    let fx = fixture_with(Rec::default(), data);
+    let before = fx.server.ids.object.get_next_id().unwrap();
+    fx.server.ids.object.release_id(before);
+    assert!(execute_interaction(
+        &fx.server,
+        wi::SUMMON_DOODAD,
+        &fx.caster(),
+        None,
+        18222,
+        5017,
+        None
+    ));
+    let after = fx.server.ids.object.get_next_id().unwrap();
+    assert_eq!(after, before);
+    fx.server.ids.object.release_id(after);
+}
+
+#[tokio::test]
+async fn cutdown_broadcasts_cutdowning() {
+    let mut fx = fixture(Rec::default());
+    let target = WorldObject::from(&fx.doodad);
+    assert!(execute_interaction(
+        &fx.server,
+        wi::CUTDOWN,
+        &fx.caster(),
+        Some(&target),
+        10,
+        0,
+        None
+    ));
+    let frames = fx.client.drain_untagged();
+    assert!(frames.contains(&(
+        sc::SCVegetationCutdowningPacket,
+        vec![0x00, 0x01, 0x00, 0x00, 0x02, 0x00]
+    )));
+}
+
+#[tokio::test]
+async fn recover_item_interaction_fails_without_func() {
+    let mut fx = fixture(Rec::default());
+    let target = WorldObject::from(&fx.doodad);
+    assert!(execute_interaction(
+        &fx.server,
+        wi::RECOVER_ITEM,
+        &fx.caster(),
+        Some(&target),
+        10,
+        0,
+        None
+    ));
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCErrorMsgPacket,
+            error_body(error_message::FAILED_TO_USE_ITEM)
+        )]
+    );
+    assert_eq!(fx.rec.calls(), vec!["interrupt 256"]);
+}
+
+#[tokio::test]
+async fn allow_removal_checks_coffer_and_children() {
+    let fx = fixture(Rec::default());
+    assert!(interactions::doodad_allow_removal(&fx.server, &fx.doodad));
+    let container =
+        ItemContainer::new(ContainerKind::Coffer, 1, slot_type::SYSTEM, 5000).into_ref();
+    fx.server.items.add_container(container.clone());
+    fx.doodad.data().coffer = Some(DoodadCofferState {
+        capacity: 10,
+        container_id: 5000,
+        opened_by: None,
+    });
+    assert!(interactions::doodad_allow_removal(&fx.server, &fx.doodad));
+    container.lock().unwrap().items.push(test_item(1, 0));
+    assert!(!interactions::doodad_allow_removal(&fx.server, &fx.doodad));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Coffers
+// ---------------------------------------------------------------------------------------------
+
+fn test_item(id: u64, slot: i32) -> Item {
+    Item::from_row(
+        ItemRow {
+            type_name: "Item".into(),
+            id,
+            template_id: 0x1234,
+            slot,
+            count: 3,
+            ..Default::default()
+        },
+        None,
+        1,
+    )
+}
+
+#[tokio::test]
+async fn coffer_contents_packet_bytes() {
+    let fx = fixture(Rec::default());
+    let container =
+        ItemContainer::new(ContainerKind::Coffer, 1, slot_type::SYSTEM, 0x55).into_ref();
+    container.lock().unwrap().items.push(test_item(9, 1));
+    fx.server.items.add_container(container);
+    let state = DoodadCofferState {
+        capacity: 2,
+        container_id: 0x55,
+        opened_by: None,
+    };
+    let p = SCCofferContentsUpdatePacket::new(&fx.server, 0x200, &state, 0);
+    let mut expected = vec![0x00, 0x02, 0x00]; // bc obj id
+    expected.extend_from_slice(&0x55u64.to_le_bytes());
+    expected.push(2); // slot count
+    expected.extend_from_slice(&[0, 0, 0, 0, 0]); // slot 0, empty
+    expected.push(1); // slot 1
+    expected.extend(body(&test_item(9, 1)));
+    assert_eq!(body(&p), expected);
+
+    // 45 slots from 30: 15 slots; without a container the id is 0 and every slot is empty
+    let state = DoodadCofferState {
+        capacity: 45,
+        container_id: 0,
+        opened_by: None,
+    };
+    let p = SCCofferContentsUpdatePacket::new(&fx.server, 0x200, &state, 30);
+    assert_eq!(p.container_id, 0);
+    assert_eq!(p.slots.len(), 15);
+    assert_eq!(p.slots[0], (30, None));
+}
+
+#[tokio::test]
+async fn coffer_open_close_tracking() {
+    let mut fx = fixture(Rec::default());
+    // not a coffer
+    assert!(!coffer::open_coffer_doodad(&fx.server, &fx.player, 0x200));
+    fx.doodad.data().coffer = Some(DoodadCofferState {
+        capacity: 45,
+        container_id: 0,
+        opened_by: None,
+    });
+    fx.doodad.data().data = i32::from(crate::models::house::housing_permission::PUBLIC);
+    assert!(coffer::open_coffer_doodad(&fx.server, &fx.player, 0x200));
+    assert_eq!(
+        fx.client.drain_untagged_ops(),
+        vec![
+            sc::SCCofferContentsUpdatePacket,
+            sc::SCCofferContentsUpdatePacket
+        ]
+    );
+    // in use (by anyone, even the same character)
+    assert!(!coffer::open_coffer_doodad(&fx.server, &fx.player, 0x200));
+    let other_client = TestClient::new(&fx.server, 99, 1099);
+    let other = spawn_player(
+        &fx.server,
+        &other_client,
+        test_character(99, "Other", 100., 100.),
+        0x299,
+    );
+    fx.doodad.data().coffer.as_mut().unwrap().opened_by =
+        Some(crate::models::doodad::CofferOpener::new(&other));
+    assert!(!coffer::close_coffer_doodad(&fx.server, &fx.player, 0x200));
+    fx.doodad.data().coffer.as_mut().unwrap().opened_by =
+        Some(crate::models::doodad::CofferOpener::new(&fx.player));
+    fx.player
+        .data()
+        .open_coffers
+        .push(Arc::downgrade(&fx.doodad));
+    coffer::close_coffers_opened_by(&fx.server, &fx.player);
+    assert_eq!(fx.doodad.data().coffer.as_ref().unwrap().opened_by, None);
+    assert!(coffer::close_coffer_doodad(&fx.server, &fx.player, 0x200));
+}
+
+#[tokio::test]
+async fn coffer_permissions() {
+    let fx = fixture(Rec::default());
+    fx.doodad.data().coffer = Some(DoodadCofferState::default());
+    fx.server.names.add_character(77, "Owner", 1001);
+    {
+        let mut d = fx.doodad.data();
+        d.owner_id = 77;
+        d.data = i32::from(crate::models::house::housing_permission::PRIVATE);
+    }
+    // same account (test character 1 has account 1001)
+    assert!(coffer::allowed_to_interact(
+        &fx.server, &fx.doodad, &fx.player
+    ));
+    fx.doodad.data().data = i32::from(crate::models::house::housing_permission::FAMILY);
+    assert!(!coffer::allowed_to_interact(
+        &fx.server, &fx.doodad, &fx.player
+    ));
+    fx.doodad.data().data = i32::from(crate::models::house::housing_permission::PUBLIC);
+    assert!(coffer::allowed_to_interact(
+        &fx.server, &fx.doodad, &fx.player
+    ));
+}
+
+#[test]
+fn cs_coffer_interaction_decode() {
+    let mut s = PacketStream::from_bytes(vec![0x00, 0x02, 0x00, 0x01]);
+    let p = CSCofferInteractionPacket::read(&mut s).unwrap();
+    assert_eq!(
+        p,
+        CSCofferInteractionPacket {
+            coffer_obj_id: 0x200,
+            opening: true
+        }
+    );
+}
+
+#[tokio::test]
+async fn coffer_packet_ignores_only_zero_id_closes() {
+    let server = test_server();
+    let mut owner = TestClient::new(&server, 1, 1001);
+    let mut other = TestClient::new(&server, 2, 1002);
+    for (client, id, name) in [(&mut owner, 1, "Owner"), (&mut other, 2, "Other")] {
+        client.conn.active_char = Some(spawn_player(
+            &server,
+            client,
+            test_character(id, name, 100., 100.),
+            10 + id,
+        ));
+    }
+    let mut data = Doodad::new(100);
+    data.data = i32::from(crate::models::house::housing_permission::PUBLIC);
+    data.transform.set_xyz(100., 100., 100.);
+    data.coffer = Some(DoodadCofferState::default());
+    let coffer = Entity::new(20, data);
+    server.world.world(0).unwrap().add_object(&coffer);
+    owner.drain_untagged();
+    other.drain_untagged();
+
+    let interact = |client: &mut TestClient, id, opening| {
+        let mut body = PacketStream::new();
+        body.write_bc(id).write_bool(opening);
+        // `CSCofferInteractionPacket` is a 3.5 level-5 packet; invoke its registered handler
+        // directly (the read + execute path) without building an encrypted client frame.
+        let reg = server
+            .registry
+            .get(
+                crate::net::packet::LEVEL_ENCRYPTED,
+                crate::opcodes::cs::CSCofferInteractionPacket,
+            )
+            .expect("CSCofferInteractionPacket registered at level 5");
+        capture_events(|| {
+            futures::executor::block_on((reg.handler)(
+                &server,
+                &mut client.conn,
+                PacketStream::from_bytes(body.as_bytes().to_vec()),
+            ))
+            .unwrap();
+        })
+        .1
+    };
+    let opened_by = || {
+        coffer
+            .data()
+            .coffer
+            .as_ref()
+            .unwrap()
+            .opened_by
+            .as_ref()
+            .and_then(|o| o.player())
+            .map(|p| p.character_id)
+    };
+    let warns = |events: &[CapturedEvent]| {
+        events
+            .iter()
+            .any(|(level, _)| *level == tracing::Level::WARN)
+    };
+
+    assert!(!warns(&interact(&mut owner, 20, true)));
+    assert_eq!(opened_by(), Some(1));
+    assert!(!warns(&interact(&mut owner, 0, false)));
+    assert_eq!(opened_by(), Some(1));
+    assert!(warns(&interact(&mut other, 20, false)));
+    assert_eq!(opened_by(), Some(1));
+    assert!(!warns(&interact(&mut owner, 20, false)));
+    assert_eq!(opened_by(), None);
+    for _ in 0..2 {
+        assert!(!warns(&interact(&mut owner, 0, false)));
+        assert!(owner.drain_untagged().is_empty());
+    }
+    for (id, opening) in [(21, false), (21, true), (0, true)] {
+        let logs = interact(&mut owner, id, opening);
+        assert!(logs.iter().any(|(_, msg)| msg.starts_with("[Sus:Cheat]")));
+        assert_eq!(
+            owner.drain_untagged_ops(),
+            if opening {
+                vec![sc::SCErrorMsgPacket]
+            } else {
+                vec![]
+            }
+        );
+    }
+    assert!(!warns(&interact(&mut owner, 20, true)));
+    assert_eq!(opened_by(), Some(1));
+}
+
+/// With room for the item the refusal is not a full bag: the invalid-item error stays.
+#[tokio::test]
+async fn loot_item_failure_with_room_keeps_the_invalid_item_error() {
+    let mut fx = fixture(Rec {
+        space: 10,
+        ..Rec::default()
+    });
+    let t = FuncTemplate::LootItem(DoodadFuncLootItem {
+        id: 1,
+        item_id: 8000,
+        count_min: 2,
+        count_max: 2,
+        percent: 10000,
+        ..Default::default()
+    });
+    fx.run(t, 0, 0);
+    assert_eq!(
+        fx.client.drain_untagged(),
+        vec![(
+            sc::SCErrorMsgPacket,
+            error_body(error_message::BAG_INVALID_ITEM)
+        )]
+    );
+}
+
+#[tokio::test]
+async fn quest_objective_doodad_report_descriptor_does_not_offer_inactive_quest() {
+    let mut fx = fixture(Rec::default());
+    fx.run(
+        FuncTemplate::Quest(DoodadFuncQuest {
+            id: 21,
+            quest_kind_id: 2,
+            quest_id: 61,
+        }),
+        0,
+        0,
+    );
+    assert!(fx.client.drain_untagged().is_empty());
+}
+
+#[tokio::test]
+#[ignore = "requires AAEMU_COMPACT_DB"]
+async fn real_data_loot_item_uses_exact_chance_and_inclusive_quantity() {
+    use rand::{
+        rngs::{mock::StepRng, StdRng},
+        SeedableRng,
+    };
+
+    let path = std::env::var("AAEMU_COMPACT_DB").expect("AAEMU_COMPACT_DB");
+    let conn =
+        rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+    let data = crate::systems::npcs::doodad::data::DoodadData::load_from(&conn).unwrap();
+    let Some(FuncTemplate::LootItem(authored)) = data.func_template(1017, "DoodadFuncLootItem")
+    else {
+        panic!("missing loot item 1017");
+    };
+    assert_eq!(data.func_group(3600).unwrap().almighty, 1855);
+    assert!(data
+        .funcs_for_group(3600)
+        .iter()
+        .any(|f| { f.func_id == 1017 && f.func_type == "DoodadFuncLootItem" }));
+    assert_eq!(authored.item_id, ITEM_COINS);
+    let f = fixture(Rec {
+        money_ok: true,
+        ..Rec::default()
+    });
+    let world = f.server.world.world(0).unwrap();
+    let ctx = DoodadCtx::new(&f.server, world, f.doodad.clone());
+    let caster = WorldObject::from(&f.player);
+
+    let mut seeded = StdRng::seed_from_u64(1017);
+    for _ in 0..128 {
+        items::loot_item_with_rng(authored, &ctx, Some(&caster), 0, -1, &mut seeded);
+    }
+    assert_eq!(f.rec.calls().len(), 128);
+    assert!(
+        f.rec
+            .calls()
+            .iter()
+            .any(|call| call.starts_with("money 10 ")),
+        "authored quantity 10 is reachable"
+    );
+
+    let zero = DoodadFuncLootItem {
+        percent: 0,
+        ..authored.clone()
+    };
+    let before = f.rec.calls().len();
+    items::loot_item_with_rng(&zero, &ctx, Some(&caster), 0, -1, &mut StepRng::new(0, 0));
+    assert_eq!(f.rec.calls().len(), before);
+    assert!(f.doodad.data().phase.loot_missed);
+}
+
+#[tokio::test]
+async fn coffer_closes_across_instance_change_via_character_tracking() {
+    use crate::models::doodad::DoodadCofferState;
+    use crate::models::house::housing_permission;
+    use crate::systems::npcs::doodad::coffer;
+
+    let fx = fixture(Rec::default());
+    {
+        let mut d = fx.doodad.data();
+        d.data = i32::from(housing_permission::PUBLIC);
+        d.coffer = Some(DoodadCofferState {
+            capacity: 20,
+            ..DoodadCofferState::default()
+        });
+    }
+    assert!(coffer::open_coffer_doodad(
+        &fx.server,
+        &fx.player,
+        fx.doodad.obj_id
+    ));
+    assert!(fx
+        .doodad
+        .data()
+        .coffer
+        .as_ref()
+        .unwrap()
+        .opened_by
+        .is_some());
+    assert_eq!(fx.player.data().open_coffers.len(), 1);
+
+    // Simulate player moving to another instance before cleanup runs.
+    fx.player.data().unit.transform.instance_id = 99;
+    coffer::close_coffers_opened_by(&fx.server, &fx.player);
+
+    assert!(fx
+        .doodad
+        .data()
+        .coffer
+        .as_ref()
+        .unwrap()
+        .opened_by
+        .is_none());
+    assert!(fx.player.data().open_coffers.is_empty());
+}

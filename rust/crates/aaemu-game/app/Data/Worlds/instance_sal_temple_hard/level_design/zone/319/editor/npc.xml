@@ -1,0 +1,226 @@
+<ZoneNPCData>
+ <aiPathList>
+  <aiPath Type="AIPath" Layer="Main" Id="{28913D26-435D-4FD5-9DCF-ADCE2301FA09}" Name="mahadevi_aipath_03" Pos="508.6799,296.36627,147.64526" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="4.168396,-2.6661377,0.00012207031"/>
+    <Point Pos="4.261322,-6.3186035,0.0002746582"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{06FD6432-CBAA-41B7-A304-4454C8E53B6E}" Name="mahadevi_aipath_01" Pos="512.93524,291.0296,147.64549" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-4.5782166,3.2970886,-0.0001373291"/>
+    <Point Pos="-4.6355591,5.4048462,-0.00022888184"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{38A5583D-A242-482E-8F1B-650A1AA3DF43}" Name="AIPath_240_goliard_3" Pos="0,0,0" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-5.3413391,-0.13095093,0"/>
+    <Point Pos="-5.2902832,-2.4548035,0.12561035"/>
+    <Point Pos="-5.2955322,-3.4493103,-0.12794495"/>
+    <Point Pos="-5.3895569,-4.8604126,-0.81858826"/>
+    <Point Pos="-5.4802246,-6.5797729,-1.7399292"/>
+    <Point Pos="-5.5496216,-8.3361816,-2.5480652"/>
+    <Point Pos="-5.6576233,-15.431885,-3"/>
+    <Point Pos="-2.5735168,-15.353577,-3"/>
+    <Point Pos="-2.7825928,-10.159546,-2.8074799"/>
+    <Point Pos="-4.3514404,-10.215027,-2.783783"/>
+    <Point Pos="-4.4609375,-8.4049988,-2.4731598"/>
+    <Point Pos="-4.5513,-6.5276794,-1.7131958"/>
+    <Point Pos="-4.6141357,-4.9002075,-0.83857727"/>
+    <Point Pos="-4.6799622,-2.4506226,0.099151611"/>
+    <Point Pos="-4.7745361,-0.60131836,0.11685181"/>
+    <Point Pos="0.017089844,-0.44042969,0"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{4330D44B-7E7E-446A-8D99-183AFA6C35DC}" Name="AIPath_240_goliard87_24" Pos="510.47049,267.88998,147.10001" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-5.3413391,-0.13095093,0"/>
+    <Point Pos="-5.2902832,-2.4548035,0.12561035"/>
+    <Point Pos="-5.2955322,-3.4493103,-0.12794495"/>
+    <Point Pos="-5.3895569,-4.8604126,-0.81858826"/>
+    <Point Pos="-5.4802246,-6.5797729,-1.7399292"/>
+    <Point Pos="-5.5496216,-8.3361816,-2.5480652"/>
+    <Point Pos="-5.6576233,-15.431885,-3"/>
+    <Point Pos="-2.5735168,-15.353577,-3"/>
+    <Point Pos="-2.7825928,-10.159546,-2.8074799"/>
+    <Point Pos="-4.3514404,-10.215027,-2.783783"/>
+    <Point Pos="-4.4609375,-8.4049988,-2.4731598"/>
+    <Point Pos="-4.5513,-6.5276794,-1.7131958"/>
+    <Point Pos="-4.6141357,-4.9002075,-0.83857727"/>
+    <Point Pos="-4.6799622,-2.4506226,0.099151611"/>
+    <Point Pos="-4.7745361,-0.60131836,0.11685181"/>
+    <Point Pos="0.017089844,-0.44042969,0"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{8D8F1258-5E76-4EE8-A370-39CAC2E6DFCA}" Name="AIPath_240_goliard87_12" Pos="573.67578,307.41562,150.29042" Rotate="0.99996191,0,0,0.0087247556" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.3626709,-0.051605225,-0.041046143"/>
+    <Point Pos="3.151001,0.035430908,-0.73490906"/>
+    <Point Pos="5.7479858,0.086547852,-2.0559692"/>
+    <Point Pos="8.3257446,0.13381958,-3.1464996"/>
+    <Point Pos="8.2659912,-14.658234,-2.8680878"/>
+    <Point Pos="7.3676758,-14.597412,-2.7750244"/>
+    <Point Pos="5.8181152,-14.608429,-2.5119781"/>
+    <Point Pos="4.2857666,-14.590881,-1.6672058"/>
+    <Point Pos="2.18396,-14.539093,-0.58018494"/>
+    <Point Pos="0.59643555,-14.361084,-0.085601807"/>
+    <Point Pos="-0.75262451,-14.392609,-0.073303223"/>
+    <Point Pos="-0.84960938,-0.1673584,-0.0010986328"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{D26E9259-2738-4D02-BA0D-EE733A95DE43}" Name="AIPath_240_goliard87_16" Pos="590.43463,338.57782,147.12343" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="12.970703,-0.017211914,0.0093536377"/>
+    <Point Pos="12.526611,23.398285,3.0517578e-005"/>
+    <Point Pos="-12.0896,23.942017,-0.080764771"/>
+    <Point Pos="-13.230164,0.094390869,-0.0039215088"/>
+    <Point Pos="-1.286377,0.052642822,-0.0021362305"/>
+    <Point Pos="-1.184082,-19.42691,-0.023422241"/>
+    <Point Pos="-0.21624756,-19.437561,0.041381836"/>
+    <Point Pos="-0.63287354,-0.46728516,0.010406494"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{05A50073-DCEA-4170-AF7A-E98C1F76A274}" Name="AIPath_240_jsw2u_6" Pos="0,0,0" Rotate="0.70710671,0,0,0.70710683" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.0072937012,-4.5017395,0.0045166016"/>
+    <Point Pos="2.1043396,-6.7402344,0.079452515"/>
+    <Point Pos="9.9950552,-6.8676758,0.079437256"/>
+    <Point Pos="12.157745,-6.7571411,0.079437256"/>
+    <Point Pos="16.723877,-6.8081665,0.079437256"/>
+    <Point Pos="19.605927,-6.8339844,0.079437256"/>
+    <Point Pos="21.712524,-6.8446045,0.079437256"/>
+    <Point Pos="22.384857,-6.2409363,0.079406738"/>
+    <Point Pos="21.767548,-4.605072,0.079345703"/>
+    <Point Pos="19.242554,-4.0188599,0.079315186"/>
+    <Point Pos="13.579651,-4.1416626,0.079315186"/>
+    <Point Pos="10.800781,-4.1980591,0.079315186"/>
+    <Point Pos="5.1788025,-3.8618774,0.079406738"/>
+    <Point Pos="4.7095642,-0.053527832,0.079406738"/>
+    <Point Pos="5.2735291,2.6870728,0.079406738"/>
+    <Point Pos="4.2015686,4.5623169,0.079421997"/>
+    <Point Pos="0.98339844,4.9145813,0.079467773"/>
+    <Point Pos="-0.17428589,3.9328003,0.013153076"/>
+    <Point Pos="-0.030731201,0.82791138,-0.0024719238"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{B7EC9B8F-F059-4341-BEF1-08969D88E7DF}" Name="mahadevi_aipath_04" Pos="567.60242,307.38312,150.10001" ColorRGB="11842740" Rec._Speed="1" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.12286377,-1.8391113,-0.05506897"/>
+    <Point Pos="0.24066162,-8.9085999,0.057525635"/>
+    <Point Pos="-0.31204224,-8.8547974,0.057601929"/>
+    <Point Pos="-0.20150757,-7.9276123,0.060623169"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{940294BB-1FC6-48CF-8212-FE2B689705FB}" Name="AIPath_240_jsw2u_5" Pos="520.14398,294.164,147.47099" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.021240234,5.0201111,-9.1552734e-005"/>
+    <Point Pos="-0.057495117,10.142426,-7.6293945e-005"/>
+    <Point Pos="-7.3351746,10.237946,-9.1552734e-005"/>
+    <Point Pos="-7.3789978,13.323242,3.0517578e-005"/>
+    <Point Pos="0.3862915,13.085999,3.0517578e-005"/>
+    <Point Pos="10.638519,12.841583,9.1552734e-005"/>
+    <Point Pos="10.512421,-0.62664795,9.1552734e-005"/>
+    <Point Pos="0.63116455,-0.26013184,1.5258789e-005"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{264B81C3-21F7-42DF-85E8-2DA9BF5ACBC4}" Name="AIPath_240_goliard_2" Pos="0,0,0" Rotate="0.69465965,0,0,0.71933866" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.3626709,-0.051605225,-0.041046143"/>
+    <Point Pos="3.151001,0.035430908,-0.73490906"/>
+    <Point Pos="5.7479858,0.086547852,-2.0559692"/>
+    <Point Pos="8.3257446,0.13381958,-3.1464996"/>
+    <Point Pos="8.2659912,-14.658234,-2.8680878"/>
+    <Point Pos="7.3676758,-14.597412,-2.7750244"/>
+    <Point Pos="5.8181152,-14.608429,-2.5119781"/>
+    <Point Pos="4.2857666,-14.590881,-1.6672058"/>
+    <Point Pos="2.18396,-14.539093,-0.58018494"/>
+    <Point Pos="0.59643555,-14.361084,-0.085601807"/>
+    <Point Pos="-0.75262451,-14.392609,-0.073303223"/>
+    <Point Pos="-0.84960938,-0.1673584,-0.0010986328"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{5788FFCC-F0F7-4EEA-831E-E7D9A09C8934}" Name="mahadevi_aipath_07" Pos="613.65222,435.32727,148.93961" Rotate="0.57357645,0,0,0.81915206" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="1.679657,-3.6750488,-0.0076446533"/>
+    <Point Pos="2.6663513,-5.9215088,-0.012298584"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{027F06D3-004B-4BF3-8BCA-3721497DC2C0}" Name="mahadevi_aipath_05" Pos="567.52606,307.60312,150.10001" ColorRGB="11842740" Rec._Speed="1" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.055053711,-1.689209,-0.05506897"/>
+    <Point Pos="-0.0084228516,-6.9510193,0"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{B59875D9-C6E6-4757-A634-110C0B92378B}" Name="mahadevi_aipath_06" Pos="567.46515,300.53488,150.04492" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.059265137,4.6376038,1.5258789e-005"/>
+    <Point Pos="-0.027099609,6.8094788,3.0517578e-005"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{C93085EB-C442-4438-9AA5-6244D271905A}" Name="AIPath_240_goliard_1" Pos="0,0,0" Rotate="1.2675908e-006,0,0,1" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="12.970703,-0.017211914,0.0093536377"/>
+    <Point Pos="12.526611,23.398285,3.0517578e-005"/>
+    <Point Pos="-12.0896,23.942017,-0.080764771"/>
+    <Point Pos="-13.230164,0.094390869,-0.0039215088"/>
+    <Point Pos="-1.286377,0.052642822,-0.0021362305"/>
+    <Point Pos="-1.184082,-19.42691,-0.023422241"/>
+    <Point Pos="-0.21624756,-19.437561,0.041381836"/>
+    <Point Pos="-0.63287354,-0.46728516,0.010406494"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{2F8AA1F0-C9DF-4B94-A2EA-98C6F325B830}" Name="AIPath_240_jsw2u_4" Pos="496.03604,300.02191,147.51138" Rotate="1,0,0,-1.7881393e-006" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.0072937012,-4.5017395,0.0045166016"/>
+    <Point Pos="2.1043396,-6.7402344,0.079452515"/>
+    <Point Pos="9.9950552,-6.8676758,0.079437256"/>
+    <Point Pos="12.157745,-6.7571411,0.079437256"/>
+    <Point Pos="16.723877,-6.8081665,0.079437256"/>
+    <Point Pos="19.605927,-6.8339844,0.079437256"/>
+    <Point Pos="21.712524,-6.8446045,0.079437256"/>
+    <Point Pos="22.384857,-6.2409363,0.079406738"/>
+    <Point Pos="21.767548,-4.605072,0.079345703"/>
+    <Point Pos="19.242554,-4.0188599,0.079315186"/>
+    <Point Pos="13.579651,-4.1416626,0.079315186"/>
+    <Point Pos="10.800781,-4.1980591,0.079315186"/>
+    <Point Pos="5.1788025,-3.8618774,0.079406738"/>
+    <Point Pos="4.7095642,-0.053527832,0.079406738"/>
+    <Point Pos="5.2735291,2.6870728,0.079406738"/>
+    <Point Pos="4.2015686,4.5623169,0.079421997"/>
+    <Point Pos="0.98339844,4.9145813,0.079467773"/>
+    <Point Pos="-0.17428589,3.9328003,0.013153076"/>
+    <Point Pos="-0.030731201,0.82791138,-0.0024719238"/>
+   </Points>
+  </aiPath>
+  <aiPath Type="AIPath" Layer="Main" Id="{5E572FFA-0907-470F-9296-22688A342152}" Name="AIPath_240_jsw2u_7" Pos="0,0,0" ColorRGB="11842740" Rec._Speed="0.4" Rec._PathType="0" Road="0" PathNavType="1" AnchorType="" ValidatePath="0" Width="0" Height="0" AreaId="0" Priority="0" Closed="0" ObstructRoof="0" ObstructFloor="0" DisplayFilled="0" value1="0" value2="0" GroupId="0" OccludeZoneEffect="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.021240234,5.0201111,-9.1552734e-005"/>
+    <Point Pos="-0.057495117,10.142426,-7.6293945e-005"/>
+    <Point Pos="-7.3351746,10.237946,-9.1552734e-005"/>
+    <Point Pos="-7.3789978,13.323242,3.0517578e-005"/>
+    <Point Pos="0.3862915,13.085999,3.0517578e-005"/>
+    <Point Pos="10.638519,12.841583,9.1552734e-005"/>
+    <Point Pos="10.512421,-0.62664795,9.1552734e-005"/>
+    <Point Pos="0.63116455,-0.26013184,1.5258789e-005"/>
+   </Points>
+  </aiPath>
+ </aiPathList>
+ <roamingAreaList />
+ <combatAreaList />
+</ZoneNPCData>

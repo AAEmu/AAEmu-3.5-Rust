@@ -1,0 +1,60 @@
+<Objects>
+ <Entity Name="district_484" Pos="2163.7185,852.82446,668.33008" EntityClass="AreaShape" EntityId="3525" EntityGuid="488fc71bf0b6ed86" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="484" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-143.47107,-3.0112305,-50.118042"/>
+    <Point Pos="-167.26978,59.991333,-81.925049"/>
+    <Point Pos="-714.51624,70.078369,12.14209"/>
+    <Point Pos="-970.0658,78.710815,100.00562"/>
+    <Point Pos="-970.11078,194.6106,39.127869"/>
+    <Point Pos="-986.93982,338.01721,-42.81543"/>
+    <Point Pos="-978.25708,531.52979,-66.21698"/>
+    <Point Pos="-994.49438,858.74585,33.578552"/>
+    <Point Pos="-992.78186,1412.8755,140.16119"/>
+    <Point Pos="-987.33545,1812.8398,163.46973"/>
+    <Point Pos="-972.9541,2010.7766,299.47522"/>
+    <Point Pos="-969.99805,2296.4399,393.79761"/>
+    <Point Pos="-610.32898,2316.1008,275.75378"/>
+    <Point Pos="-46.056641,2293.228,135.92261"/>
+    <Point Pos="-25.331787,2100.4214,156.87048"/>
+    <Point Pos="-17.485107,1597.1541,59.027466"/>
+    <Point Pos="-13.522949,1301.8308,61.605408"/>
+    <Point Pos="-7.0554199,1142.0305,61.931396"/>
+    <Point Pos="-7.8745117,715.40601,-9.0838623"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="district_481" Pos="1279.1826,2299.4639,744.96857" EntityClass="AreaShape" EntityId="3526" EntityGuid="429799bba3c618aa" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="481" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="31.450073,30.822021,-6.590332"/>
+    <Point Pos="69.30188,26.327881,1.3848877"/>
+    <Point Pos="91.522949,19.080078,-1.0096436"/>
+    <Point Pos="109.21899,-2.9719238,8.5764771"/>
+    <Point Pos="98.904053,-15.752686,7.2421875"/>
+    <Point Pos="77.297241,-29.637695,5.5211792"/>
+    <Point Pos="63.157349,-32.354492,0.82061768"/>
+    <Point Pos="40.644287,-19.829102,-0.15887451"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+ <Entity Name="district_482" Pos="1346.2561,1434.4374,590.21973" EntityClass="AreaShape" EntityId="3527" EntityGuid="4af036a1f4660fe6" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="482" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-14.635132,-10.815063,-3.7785645"/>
+    <Point Pos="-10.30188,-36.02124,-4.2288818"/>
+    <Point Pos="18.124756,-47.388672,-1.8962402"/>
+    <Point Pos="57.241699,-43.089355,3.7576294"/>
+    <Point Pos="71.636963,-23.613892,0.48266602"/>
+    <Point Pos="74.16333,-2.0352783,0.032592773"/>
+    <Point Pos="31.912354,7.5487061,2.6162109"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

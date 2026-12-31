@@ -1,0 +1,13 @@
+<Objects>
+ <Entity Name="LevelDesignShape_294_pidesa_2" Pos="571.72656,1503.6322,403.9024" EntityClass="AreaShape" EntityId="65577" EntityGuid="4c7e6761e762f936" Layer="Main">
+  <Area Id="0" Group="22" Proximity="0" Priority="0" value1="377" value2="0" flags="0" Height="0">
+   <Points>
+    <Point Pos="0,0,0"/>
+    <Point Pos="-0.0038452148,120.22437,13.065002"/>
+    <Point Pos="-145.62289,117.35828,19.756226"/>
+    <Point Pos="-145.08469,3.7537842,19.756256"/>
+   </Points>
+   <TimeOfDay />
+  </Area>
+ </Entity>
+</Objects>

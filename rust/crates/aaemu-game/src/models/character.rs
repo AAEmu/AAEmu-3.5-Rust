@@ -1,0 +1,767 @@
+//! Port of `AAEmu.Game.Models.Game.Char.Character` (data members, `Write`, inventory wiring).
+//! The `GameObject` / `BaseUnit` / `Unit` members (name, level, hp/mp, transform, faction,
+//! buffs, model, ...) live in [`Character::unit`] ([`UnitBase`]), shared with every unit kind.
+
+use std::collections::BTreeMap;
+
+use aaemu_commons::{Marshal, PacketStream};
+
+use super::char_data::*;
+use super::container::{slot_type, ContainerKind, ContainerRef, ItemContainer};
+use super::item::{Item, UnixTime};
+pub use super::transform::{convert_long, Transform};
+use super::unit::{unit_type_flag, BaseUnitType, UnitBase};
+use super::unit_model::UnitCustomModelParams;
+use crate::managers::id::IdManager;
+use crate::managers::item::ItemManager;
+
+/// `EquipmentContainer` default size: `(int)Enum.GetValues<EquipmentItemSlot>().Max() + 1`
+/// (`Cosplay = 27`).
+pub const EQUIPMENT_CONTAINER_SIZE: usize = 28;
+
+/// `WorldManager.DefaultInstanceId`.
+pub const DEFAULT_INSTANCE_ID: u32 = 0;
+
+/// `Inventory`: the character's containers (shared with the [`ItemManager`]).
+#[derive(Debug, Clone)]
+pub struct Inventory {
+    /// `_itemContainers` in `Enum.GetValues<SlotType>()` order (minus `EquipmentMate`).
+    pub containers: Vec<(u8, ContainerRef)>,
+}
+
+impl Inventory {
+    /// `new Inventory(character)`: grabs (or creates) the persistent containers and applies the
+    /// bag / bank sizes.
+    pub fn new(
+        owner_id: u32,
+        num_inventory_slots: u8,
+        num_bank_slots: i16,
+        items: &ItemManager,
+        container_ids: &IdManager,
+    ) -> Self {
+        let mut containers = Vec::new();
+        for st in slot_type::ALL {
+            if st == slot_type::EQUIPMENT_MATE {
+                continue;
+            }
+            let c = items.container_for_character(owner_id, st, 0, container_ids);
+            Self::attach(&c, st, num_inventory_slots, num_bank_slots);
+            containers.push((st, c));
+        }
+        Self { containers }
+    }
+
+    /// An inventory whose containers are not registered anywhere (tests, lobby-only data).
+    pub fn standalone(owner_id: u32, num_inventory_slots: u8, num_bank_slots: i16) -> Self {
+        let mut containers = Vec::new();
+        for st in slot_type::ALL {
+            if st == slot_type::EQUIPMENT_MATE {
+                continue;
+            }
+            let kind = if st == slot_type::EQUIPMENT {
+                ContainerKind::Equipment
+            } else {
+                ContainerKind::Item
+            };
+            let c = ItemContainer::new(kind, owner_id, st, 0).into_ref();
+            Self::attach(&c, st, num_inventory_slots, num_bank_slots);
+            containers.push((st, c));
+        }
+        Self { containers }
+    }
+
+    fn attach(c: &ContainerRef, st: u8, inv: u8, bank: i16) {
+        let mut g = c.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        g.has_owner = true;
+        match st {
+            slot_type::INVENTORY => g.set_container_size(i32::from(inv)),
+            slot_type::BANK => g.set_container_size(i32::from(bank)),
+            _ => {}
+        }
+    }
+
+    pub fn get(&self, st: u8) -> Option<&ContainerRef> {
+        self.containers
+            .iter()
+            .find(|(t, _)| *t == st)
+            .map(|(_, c)| c)
+    }
+
+    pub fn equipment(&self) -> &ContainerRef {
+        self.get(slot_type::EQUIPMENT).expect("equipment container")
+    }
+
+    pub fn bag(&self) -> &ContainerRef {
+        self.get(slot_type::INVENTORY).expect("bag container")
+    }
+
+    pub fn warehouse(&self) -> &ContainerRef {
+        self.get(slot_type::BANK).expect("bank container")
+    }
+
+    /// `Equipment.GetSlottedItemsList()`.
+    pub fn equipment_slots(&self) -> Vec<Option<Item>> {
+        self.equipment()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .slotted_items()
+    }
+}
+
+/// `Character`.
+#[derive(Debug, Clone)]
+pub struct Character {
+    /// The `GameObject` / `BaseUnit` / `Unit` members.
+    pub unit: UnitBase,
+    pub id: u32,
+    pub account_id: u32,
+    pub access_level: i32,
+    /// Cached `AccountDetails.AccessLevel` of the owning account (set at character selection).
+    /// 3.5 `CharacterManager.GetEffectiveAccessLevel` is the higher of this and `access_level`.
+    pub account_access_level: i32,
+    pub race: u8,
+    pub gender: u8,
+    pub experience: i32,
+    pub recoverable_exp: i32,
+    /// Full XP lost on the most recent penalized PvE death (`#217`, restored 100% by `penaltied` scrolls).
+    pub last_exp_loss: i32,
+    /// `_savedHp` / `_savedMp` (restored after the gear bonuses are known).
+    pub saved_hp: i32,
+    pub saved_mp: i32,
+    pub consumed_labor_power: i32,
+    pub ability1: u8,
+    pub ability2: u8,
+    pub ability3: u8,
+    /// 3.5 `HighAbility1/2/3` (`AbilityType.None` = 13 when unset).
+    pub high_ability1: u8,
+    pub high_ability2: u8,
+    pub high_ability3: u8,
+    /// 3.5 `BlessUthstin` applied stats (`character_bless_uthstin`).
+    pub bless_uthstin: BlessUthstin,
+    /// `Reputation` (persisted in `hero_leadership`).
+    pub reputation: i32,
+    /// `DailyLeadershipPoint` / `LastDailyLeadershipPointTime` (`hero_leadership`).
+    pub daily_leadership_point: u32,
+    /// Unix seconds; `0` = `DateTime.MinValue`.
+    pub last_daily_leadership_point_time: i64,
+    /// 3.5 `Unit.HeirExp` (`u32` in 3.5; `Character.Write` before HP).
+    pub heir_exp: u32,
+    /// `ServerId` (`world_id` column).
+    pub server_id: u32,
+    pub faction_name: String,
+    pub family: u32,
+    pub dead_count: i16,
+    pub dead_time: UnixTime,
+    pub rez_wait_duration: i32,
+    pub rez_time: UnixTime,
+    pub rez_penalty_duration: i32,
+    pub leave_time: UnixTime,
+    pub money: i64,
+    pub money2: i64,
+    pub honor_point: i32,
+    pub vocation_point: i32,
+    /// 3.5 `Character.LeadershipPoint` / `LastSeasonLeadership` (SCCharacterGamePoints).
+    pub leadership_point: i32,
+    pub last_season_leadership: i32,
+    /// 3.5 `ExpeditionMember.ContributionPoint` (0 when not in an expedition).
+    pub contribution_point: i32,
+    /// Current crime points (clamped to >= 0 by the C# setter).
+    pub crime_point: i16,
+    /// `InfamyPoint` (column `crime_record`).
+    pub infamy_point: i32,
+    /// 3.5 `Character.CrimeScore` (`short` in `Character.Write` after CrimeRecord).
+    pub crime_score: i16,
+    /// 3.5 `Character.ForceNameChange` (`byte`).
+    pub force_name_change: u8,
+    pub jury_point: i32,
+    pub hostile_faction_kills: u32,
+    pub honor_gained_in_combat: u32,
+    pub died_in_pvp: bool,
+    pub died_in_pvp_war_zone: bool,
+    pub delete_request_time: UnixTime,
+    pub transfer_request_time: UnixTime,
+    pub delete_time: UnixTime,
+    /// `BmPoint`: `AccountDetails.Loyalty`.
+    pub bm_point: i64,
+    pub auto_use_aa_point: bool,
+    pub prev_point: i32,
+    pub point: i32,
+    pub gift: i32,
+    pub num_inventory_slots: u8,
+    pub num_bank_slots: i16,
+    pub expanded_expert: u8,
+    pub created: UnixTime,
+    pub updated: UnixTime,
+    pub return_district_id: u32,
+    pub resurrection_district_id: u32,
+    /// `OnlineTime` in seconds.
+    pub online_time: u32,
+    pub arrest_count: i32,
+    pub accept_guilty_count: i32,
+    pub accept_trial_count: i32,
+    pub not_guilty_count: i32,
+    pub guilty_count: i32,
+    pub evidence_reported_count: i32,
+    pub bot_reported_count: i32,
+    pub reported_as_bot_count: i32,
+    pub offline_guilty_time: i32,
+    pub offline_guilty_region: i32,
+    /// `InitializeLaborCache(accountDetails.Labor, accountDetails.LastUpdated)`.
+    pub labor_power: i16,
+    pub labor_power_modified: UnixTime,
+    /// 3.5 `Character.LocalLaborPower` (`short`) written after `LaborPowerModified`.
+    pub local_labor_power: i16,
+    /// Labor change applied to [`Self::labor_power`] but not yet added to `accounts.labor`;
+    /// flushed by `db_character::save_character` (never marshalled).
+    pub labor_power_unsaved: i32,
+    /// Labor held by an in-flight item operation until it succeeds or aborts.
+    labor_power_reserved: i16,
+    pub slots: Vec<ActionSlot>,
+    /// `_options` (UI data).
+    pub options: BTreeMap<u16, String>,
+    pub inventory: Inventory,
+    pub abilities: CharacterAbilities,
+    pub actability: CharacterActability,
+    pub skills: CharacterSkills,
+    /// `AbilitySets`: the three saved ability-set slots (3.5 skillsaver).
+    pub ability_sets: [crate::models::char_data::AbilitySetInfo; 3],
+    /// `AbilitySetFreeActivationCount` (0 in 3.5; the wire mirror resets it).
+    pub ability_set_free_activation_count: u8,
+    /// `CharacterAbilitySets.UsableSlotCount` (`characters.usable_abil_set_slot_count`).
+    pub ability_set_usable_slot_count: u8,
+    /// `CharacterAbilitySets.PendingActivationSlot` (`-1` = none).
+    pub ability_set_pending_slot: i32,
+    pub appellations: CharacterAppellations,
+    pub portals: CharacterPortals,
+    pub friends: Vec<FriendEntry>,
+    pub removed_friends: Vec<u32>,
+    /// `BlockedList` (owner, blocked id).
+    pub blocked: Vec<(u32, u32)>,
+    pub removed_blocked: Vec<u32>,
+    pub quests: CharacterQuests,
+    pub unread_mail: CountUnreadMail,
+    pub skill_active_types: CharacterSkillActiveTypes,
+    /// Today's `character_arena_visits` rows (`Character.ArenaVisits`).
+    pub arena_visits: Vec<ArenaVisit>,
+    /// `_arenaVisitDay` (UTC day of `arena_visits`; `None` = DateTime.MinValue).
+    pub arena_visit_day: Option<chrono::NaiveDate>,
+    pub visual_options: Option<VisualOptions>,
+    /// `GameObject.Guid` (`Guid.NewGuid()` when the object is created).
+    pub guid: [u8; 16],
+    pub obj_id: u32,
+    pub is_online: bool,
+    /// `FinishedLoading` (`SetPlayerMoved`).
+    pub finished_loading: bool,
+    /// `GameObject.DisabledSetPosition`; write it through [`Character::set_disabled_set_position`].
+    pub disabled_set_position: bool,
+    /// Bumped by every `set_disabled_set_position(true)`: the C# setter's
+    /// `SusManager.ResetAnalyze*DeltaMovement` side effect, as a counter the movement analysis
+    /// compares against its baseline.
+    pub teleport_seq: u32,
+    /// World destination (x, y, z) of the `SCTeleportUnit` the server sent and the client has not
+    /// acknowledged yet (`CSTeleportEnded`); see `world::session::send_teleport_unit`. Cleared
+    /// whenever the lock is lifted.
+    pub pending_teleport: Option<(f32, f32, f32)>,
+    /// Portal reuse cooldown (`#136`, r208022 `0x391827f0`: 10 s after portal use / arrival).
+    pub portal_use_available_at_ms: i64,
+    /// True while a portal teleport is in flight before `CSTeleportEnded` / `CSInstanceLoaded`.
+    pub portal_teleport_pending: bool,
+    pub breath: u32,
+    /// `SubZoneId` (last `CSNotifySubZonePacket`, for the Memory Tome recall points).
+    pub sub_zone_id: u32,
+    // ---- phase 3 / skills: add this subsystem's Character fields below ----
+    /// Character skill / combat state (`SkillCancelled`, `LastCast`, `IsInAggroListOf`, ...).
+    pub skill_char: crate::systems::skills::state::CharacterSkillState,
+    // ---- phase 3 / npcs: add this subsystem's Character fields below ----
+    /// Closed-zone warning task and the last verified open-zone position (session only).
+    pub zone_access: crate::world::session::ZoneAccessState,
+    /// `Bonding` (`BondDoodad`: the doodad seat / bed the character is attached to).
+    pub bonding: Option<crate::models::doodad::BondDoodad>,
+    /// Coffer doodads currently opened by this live character session.
+    pub open_coffers: Vec<std::sync::Weak<crate::world::Entity<crate::models::doodad::Doodad>>>,
+    // ---- phase 3 / economy: add this subsystem's Character fields below ----
+    /// Crafts learned from recipe items / `TrainCraftEffect` (`character_crafts`), gating
+    /// `Crafting.RequireLearnedRecipes` when enabled.
+    pub learned_crafts: std::collections::HashSet<u32>,
+    /// Learned crafts not yet committed by a successful character save; cleared from the live
+    /// character by the save ack.
+    pub learned_crafts_unsaved: std::collections::HashSet<u32>,
+
+    // ---- phase 3 / social: add this subsystem's Character fields below ----
+    /// `InParty` (set through `systems::social::team::set_in_party`, which notifies friends).
+    pub in_party: bool,
+    /// Chat mute expiry (`characters.chat_restricted_until`, Unix seconds UTC; `0` = not
+    /// muted). Written by the retail `/restrict_chat` GM command and checked on every outgoing
+    /// chat message; a past value lifts the mute automatically (see [`Self::chat_restricted`]).
+    pub chat_restricted_until: UnixTime,
+    /// `LocalPingPosition` (`WorldSpawnPosition` x / y / z).
+    pub local_ping_position: (f32, f32, f32),
+    /// `OriginFactionName` (`Unit.SetFaction`).
+    pub origin_faction_name: String,
+    /// `MainWorldPosition` (where a summoned jury member returns to after the trial, and where
+    /// a player returns to when leaving an instance): a detached world transform (instance id,
+    /// world template id, zone id, world position / rotation).
+    pub main_world_position: Option<crate::models::transform::Transform>,
+    /// The character's achievement record values and progress (`CharacterRecords` +
+    /// `CharacterAchievements`); persisted by `systems::social::achievement_persistence`.
+    pub achievement_state: crate::systems::social::achievement_runtime::AchievementState,
+    /// The character's ranking scores, every board and period kept
+    /// (`systems::social::ranking_runtime`).
+    pub ranking_state: crate::systems::social::ranking_runtime::RankingState,
+    // ---- phase 3 / quests: add this subsystem's Character fields below ----
+    /// The live quest objects (`Quests.ActiveQuests`, quest event subscriptions,
+    /// `CurrentlyPlayingCinemaId`); `quests` holds their DB / wire rows.
+    pub quest_state: crate::systems::quests::state::QuestState,
+    // ---- phase 3 / vehicles: add this subsystem's Character fields below ----
+    /// `IsRiding` (mounted on a mate).
+    pub is_riding: bool,
+    /// `AttachedPoint` (`AttachPointKind` of the mate / slave seat, 0 = None).
+    pub attached_point: u8,
+    // ---- phase 3 / services: add this subsystem's Character fields below ----
+    /// `Connection.Payment.PremiumState` cached for the `SCUnitStatePacket` premium field
+    /// (set on select / grade change, WP-B).
+    pub premium: bool,
+}
+
+/// `Guid.NewGuid().ToByteArray()` (random, version 4 / variant 1).
+pub fn new_guid() -> [u8; 16] {
+    let mut b: [u8; 16] = rand::random();
+    b[7] = (b[7] & 0x0F) | 0x40;
+    b[8] = (b[8] & 0x3F) | 0x80;
+    b
+}
+
+impl Character {
+    /// 3.5 `CharacterManager.GetEffectiveAccessLevel`: the higher of the character's and the
+    /// owning account's access levels.
+    pub fn effective_access_level(&self) -> i32 {
+        self.access_level.max(self.account_access_level)
+    }
+    /// `Character.SetReputation`: clamp the stored reputation to `0..=i32::MAX` (C#
+    /// `Math.Clamp(value, 0, int.MaxValue)`). The achievement report around the lock is done by
+    /// [`crate::systems::skills::progress::set_reputation`].
+    pub fn set_reputation(&mut self, value: i32) {
+        self.reputation = value.max(0);
+    }
+
+    /// `Character.ChangeReputation`: add `amount` (saturating) and clamp non-negative. The caller
+    /// reports the result through [`crate::systems::skills::progress::change_reputation`].
+    pub fn change_reputation(&mut self, amount: i32) {
+        self.set_reputation(self.reputation.saturating_add(amount));
+    }
+
+    /// `GameObject.DisabledSetPosition` setter: setting it to `true` (a teleport / instance
+    /// move) invalidates the speed-analysis baseline (`ResetAnalyzePlayerDeltaMovement`).
+    pub fn set_disabled_set_position(&mut self, value: bool) {
+        self.disabled_set_position = value;
+        if value {
+            self.teleport_seq = self.teleport_seq.wrapping_add(1);
+        } else {
+            self.pending_teleport = None;
+        }
+    }
+
+    /// `new Character(modelParams)` with an empty, unregistered inventory.
+    pub fn new(id: u32, account_id: u32, model_params: UnitCustomModelParams) -> Self {
+        Self {
+            unit: UnitBase {
+                model_params,
+                ..UnitBase::default()
+            },
+            id,
+            account_id,
+            access_level: 0,
+            account_access_level: 0,
+            race: 0,
+            gender: 0,
+            experience: 0,
+            recoverable_exp: 0,
+            last_exp_loss: 0,
+            saved_hp: 99_999_999,
+            saved_mp: 99_999_999,
+            consumed_labor_power: 0,
+            ability1: 0,
+            ability2: 0,
+            ability3: 0,
+            high_ability1: ability::NONE,
+            high_ability2: ability::NONE,
+            high_ability3: ability::NONE,
+            bless_uthstin: BlessUthstin::default(),
+            reputation: 0,
+            daily_leadership_point: 0,
+            last_daily_leadership_point_time: 0,
+            heir_exp: 0,
+            server_id: 0,
+            faction_name: String::new(),
+            family: 0,
+            dead_count: 0,
+            dead_time: 0,
+            rez_wait_duration: 0,
+            rez_time: 0,
+            rez_penalty_duration: 0,
+            leave_time: 0,
+            money: 0,
+            money2: 0,
+            honor_point: 0,
+            vocation_point: 0,
+            leadership_point: 0,
+            last_season_leadership: 0,
+            contribution_point: 0,
+            crime_point: 0,
+            infamy_point: 0,
+            crime_score: 0,
+            force_name_change: 0,
+            jury_point: 0,
+            hostile_faction_kills: 0,
+            honor_gained_in_combat: 0,
+            died_in_pvp: false,
+            died_in_pvp_war_zone: false,
+            delete_request_time: 0,
+            transfer_request_time: 0,
+            delete_time: 0,
+            bm_point: 0,
+            auto_use_aa_point: false,
+            prev_point: 0,
+            point: 0,
+            gift: 0,
+            num_inventory_slots: 0,
+            num_bank_slots: 0,
+            expanded_expert: 0,
+            created: 0,
+            updated: 0,
+            return_district_id: 0,
+            resurrection_district_id: 0,
+            online_time: 0,
+            arrest_count: 0,
+            accept_guilty_count: 0,
+            accept_trial_count: 0,
+            not_guilty_count: 0,
+            guilty_count: 0,
+            evidence_reported_count: 0,
+            bot_reported_count: 0,
+            reported_as_bot_count: 0,
+            offline_guilty_time: 0,
+            offline_guilty_region: 0,
+            labor_power: 0,
+            labor_power_modified: 0,
+            local_labor_power: 0,
+            labor_power_unsaved: 0,
+            labor_power_reserved: 0,
+            slots: vec![ActionSlot::default(); MAX_ACTION_SLOTS],
+            options: BTreeMap::new(),
+            inventory: Inventory::standalone(id, 0, 0),
+            abilities: CharacterAbilities::default(),
+            actability: CharacterActability::default(),
+            skills: CharacterSkills::default(),
+            ability_sets: std::array::from_fn(|_| {
+                crate::models::char_data::AbilitySetInfo::default()
+            }),
+            ability_set_free_activation_count: 0,
+            ability_set_usable_slot_count: 1,
+            ability_set_pending_slot: -1,
+            appellations: CharacterAppellations::default(),
+            portals: CharacterPortals::default(),
+            friends: Vec::new(),
+            removed_friends: Vec::new(),
+            blocked: Vec::new(),
+            removed_blocked: Vec::new(),
+            quests: CharacterQuests::default(),
+            unread_mail: CountUnreadMail::default(),
+            skill_active_types: CharacterSkillActiveTypes::default(),
+            arena_visits: Vec::new(),
+            arena_visit_day: None,
+            visual_options: None,
+            guid: new_guid(),
+            obj_id: 0,
+            is_online: false,
+            finished_loading: false,
+            disabled_set_position: false,
+            teleport_seq: 0,
+            pending_teleport: None,
+            portal_use_available_at_ms: 0,
+            portal_teleport_pending: false,
+            breath: 60_000,
+            sub_zone_id: 0,
+            // ---- phase 3 / skills ----
+            skill_char: Default::default(),
+            // ---- phase 3 / npcs ----
+            zone_access: Default::default(),
+            bonding: None,
+            open_coffers: Vec::new(),
+            // ---- phase 3 / economy ----
+            learned_crafts: std::collections::HashSet::new(),
+            learned_crafts_unsaved: std::collections::HashSet::new(),
+
+            // ---- phase 3 / social ----
+            in_party: false,
+            chat_restricted_until: 0,
+            local_ping_position: (0.0, 0.0, 0.0),
+            origin_faction_name: String::new(),
+            main_world_position: None,
+            achievement_state: Default::default(),
+            ranking_state: Default::default(),
+            // ---- phase 3 / quests ----
+            quest_state: Default::default(),
+            // ---- phase 3 / vehicles ----
+            is_riding: false,
+            attached_point: 0,
+            // ---- phase 3 / services ----
+            premium: false,
+        }
+    }
+
+    /// Remaining temple resurrection wait in milliseconds at `now_ms` (`#201`).
+    pub fn remaining_resurrection_wait_ms(&self, now_ms: i64) -> i32 {
+        if self.unit.hp > 0 || self.rez_wait_duration <= 0 {
+            return 0;
+        }
+        let dead_ms = if self.skill_char.last_death_time_ms > 0 {
+            self.skill_char.last_death_time_ms
+        } else if self.dead_time > 0 {
+            self.dead_time.saturating_mul(1000)
+        } else {
+            return 0;
+        };
+        let elapsed = now_ms.saturating_sub(dead_ms).max(0);
+        i64::from(self.rez_wait_duration)
+            .saturating_sub(elapsed)
+            .clamp(0, i64::from(i32::MAX)) as i32
+    }
+
+    /// `RaceGender` (`16 * Gender + Race`).
+    pub fn race_gender(&self) -> u8 {
+        16u8.wrapping_mul(self.gender).wrapping_add(self.race)
+    }
+
+    pub fn can_spend_labor(&self, cost: i32) -> bool {
+        let available = i32::from(self.labor_power) - i32::from(self.labor_power_reserved);
+        cost >= 0 && cost <= available
+    }
+
+    pub fn reserve_labor(&mut self, cost: i16) -> bool {
+        if !self.can_spend_labor(i32::from(cost)) {
+            return false;
+        }
+        self.labor_power_reserved += cost;
+        true
+    }
+
+    pub fn release_labor_reservation(&mut self, cost: i16) {
+        debug_assert!((0..=self.labor_power_reserved).contains(&cost));
+        self.labor_power_reserved -= cost;
+    }
+
+    /// Limits a debit to available labor and a credit to the wire balance's signed range.
+    /// Existing negative balances can recover through credits.
+    pub fn clamped_labor_change(&self, change: i32) -> i32 {
+        let current = i32::from(self.labor_power);
+        let target = current.saturating_add(change);
+        let bounded = if change < 0 {
+            target.max(current.min(i32::from(self.labor_power_reserved)))
+        } else {
+            target.min(i32::from(i16::MAX))
+        };
+        bounded - current
+    }
+
+    /// Applies and returns the labor delta on the cached balance. The save transaction adds
+    /// the pending delta to `accounts.labor`.
+    pub fn change_labor_power(&mut self, change: i32) -> i32 {
+        let applied = self.clamped_labor_change(change);
+        self.labor_power = (i32::from(self.labor_power) + applied) as i16;
+        self.labor_power_unsaved += applied;
+        self.labor_power_modified = chrono::Utc::now().timestamp();
+        applied
+    }
+
+    /// `chat_restricted_until` check with automatic expiry: `true` while the mute is in the
+    /// future, otherwise clears the timestamp and returns `false`. Check and clear happen
+    /// under the same character lock, so a sender never sees a stale mute.
+    pub fn chat_restricted(&mut self, now: UnixTime) -> bool {
+        if self.chat_restricted_until > now {
+            true
+        } else {
+            self.chat_restricted_until = 0;
+            false
+        }
+    }
+
+    /// Records a learned craft and marks it for the next character save. `false` when the
+    /// craft was already learned (the caller refuses the source use).
+    pub fn learn_craft(&mut self, craft_id: u32) -> bool {
+        if !self.learned_crafts.insert(craft_id) {
+            return false;
+        }
+        self.learned_crafts_unsaved.insert(craft_id);
+        true
+    }
+
+    /// `SetAction(slot, type, id)` (C# indexes the array: out of range throws).
+    pub fn set_action(&mut self, slot: usize, kind: ActionSlotType, id: u64) {
+        match self.slots.get_mut(slot) {
+            Some(s) => {
+                s.kind = kind;
+                s.action_id = id;
+            }
+            None => tracing::error!("SetAction: slot {slot} out of range"),
+        }
+    }
+
+    /// `GetOption(key)`.
+    pub fn get_option(&self, key: u16) -> String {
+        self.options.get(&key).cloned().unwrap_or_default()
+    }
+
+    /// `CharacterAbilities.GetActiveAbilities`.
+    pub fn active_abilities(&self) -> Vec<u8> {
+        [self.ability1, self.ability2, self.ability3]
+            .into_iter()
+            .filter(|&a| a != ability::NONE)
+            .collect()
+    }
+
+    /// `GetActionSlotsAsBlob`.
+    pub fn action_slots_blob(&self) -> Vec<u8> {
+        let mut s = PacketStream::new();
+        write_action_slots(&self.slots, &mut s, false);
+        s.into_bytes()
+    }
+}
+
+crate::impl_unit_data!(
+    Character,
+    BaseUnitType::Character,
+    unit_type_flag::CHARACTER,
+    {
+        fn race_gender(&self) -> u8 {
+            Character::race_gender(self)
+        }
+    }
+);
+
+impl Marshal for Character {
+    /// `Character.Write` 3.5 (character list, `SCCreateCharacterResponsePacket`,
+    /// `SCCharacterStatePacket`), including `Inventory_Equip`: `u32 validFlags`, non-empty
+    /// equipment items, then packed `ItemFlags` (`i32`).
+    fn write(&self, s: &mut PacketStream) {
+        s.write_u32(self.id)
+            .write_str(&self.unit.name)
+            .write_u8(self.race)
+            .write_u8(self.gender)
+            .write_u8(self.unit.level)
+            .write_u32(self.heir_exp)
+            .write_i32(self.unit.hp)
+            .write_i32(self.unit.mp)
+            .write_u32(self.unit.transform.zone_id)
+            .write_u32(self.unit.faction_id)
+            .write_str(&self.faction_name)
+            .write_u32(self.unit.expedition_id)
+            .write_u32(self.family);
+
+        // Inventory_Equip (C# 3.5).
+        let equipment = self.inventory.equipment_slots();
+        let mut valid_flags: u32 = 0;
+        for (index, item) in equipment.iter().enumerate() {
+            if item.is_some() && index < 32 {
+                valid_flags |= 1u32 << index;
+            }
+        }
+        s.write_u32(valid_flags);
+        for item in equipment.iter().flatten() {
+            item.write(s);
+        }
+        let mut packed_flags: i32 = 0;
+        for (index, item) in equipment.iter().flatten().enumerate() {
+            let index = index as u32;
+            if index < 32 {
+                packed_flags |= (i32::from(item.flags)).wrapping_shl(index);
+            }
+        }
+        s.write_i32(packed_flags);
+
+        s.write_u8(self.ability1)
+            .write_u8(self.ability2)
+            .write_u8(self.ability3);
+
+        s.write_i64(convert_long(self.unit.transform.x))
+            .write_i64(convert_long(self.unit.transform.y))
+            .write_f32(self.unit.transform.z);
+
+        self.unit.model_params.write(s);
+        s.write_i16(self.labor_power)
+            .write_i64(self.labor_power_modified)
+            .write_i16(self.local_labor_power)
+            .write_i16(self.dead_count)
+            .write_i64(self.dead_time)
+            .write_i32(self.rez_wait_duration)
+            .write_i64(self.rez_time)
+            .write_i32(self.rez_penalty_duration)
+            .write_i64(self.leave_time) // lastWorldLeaveTime
+            .write_i64(self.money)
+            .write_i64(0)
+            .write_i16(self.crime_point) // current crime points (/50)
+            .write_i32(self.infamy_point) // CrimeRecord (total infamy)
+            .write_i16(self.crime_score)
+            .write_i64(self.delete_request_time)
+            .write_i64(self.transfer_request_time)
+            .write_i64(self.delete_time) // deleteDelay
+            .write_i32(self.consumed_labor_power)
+            .write_i64(self.bm_point) // loyalty tokens
+            .write_i64(self.money2)
+            .write_i64(0)
+            .write_bool(self.auto_use_aa_point)
+            .write_i32(self.prev_point)
+            .write_i32(self.point)
+            .write_i32(self.gift)
+            .write_i64(self.updated)
+            .write_u8(self.force_name_change)
+            .write_i32(self.unit.high_ability_rsc);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_equipment_layout() {
+        let mut c = Character::new(1, 1, UnitCustomModelParams::default());
+        c.unit.name = "Ab".into();
+        let mut s = PacketStream::new();
+        c.write(&mut s);
+        let mut model = PacketStream::new();
+        c.unit.model_params.write(&mut model);
+        let equip = c.inventory.equipment_slots().len();
+        let head = 4 + 2 + 2 + 3 + 4 * 5 + 2 + 4 + 4;
+        let tail = 3
+            + 8
+            + 8
+            + 4
+            + model.len()
+            + 2
+            + 8
+            + 2
+            + 2
+            + 8
+            + 4
+            + 8
+            + 4
+            + 8
+            + 8
+            + 8
+            + 2
+            + 4
+            + 2
+            + 8 * 3
+            + 4
+            + 8 * 3
+            + 1
+            + 4 * 3
+            + 8
+            + 1
+            + 4;
+        // u32 validFlags + i32 packed ItemFlags
+        assert_eq!(s.len(), head + 4 + 4 + tail);
+        assert_eq!(equip, equip);
+    }
+}

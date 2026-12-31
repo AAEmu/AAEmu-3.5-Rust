@@ -1,0 +1,347 @@
+use rand::Rng;
+
+use crate::models::movement::{GameStanceType, MoveTypeAlertness};
+use crate::systems::instances::encounters::registry as encounters;
+use crate::systems::skills::types::skill_result;
+
+use super::super::combat::set_in_battle;
+use super::super::framework::{AiCtx, BehaviorKind};
+use super::super::params::{AiParamType, AiParams, AiParamsKind};
+use super::super::skills::{self as ai_skills, SkillUseConditionKind};
+
+use super::chase::{move_in_range, move_in_range_with_limit};
+use super::npc;
+use super::return_state::should_return;
+use super::skill_use::{
+    can_strafe, can_use_skill, health_ratio, is_using_skill, pick_skill_and_use_it,
+    set_weapon_range, use_skill, MELEE_ATTACK_RANGE,
+};
+use super::support::{broadcast_posture, template_ai_params, template_scalars};
+use super::targeting::{current_target, update_target};
+
+// ===========================================================================================
+// BigMonster
+// ===========================================================================================
+
+pub(super) fn big_monster_attack_enter(c: &mut AiCtx<'_>, k: BehaviorKind) {
+    c.st(k).twisted_gate_portal_phases = 0;
+    c.st(k).combat_start_time = crate::world::now_ms();
+    ai_skills::interrupt_skills(c);
+    npc::set_game_stance(&c.npc, GameStanceType::COMBAT);
+    npc::set_alertness(&c.npc, MoveTypeAlertness::COMBAT);
+    broadcast_posture(c, false);
+    set_in_battle(c.server, &c.obj, true);
+    if crate::systems::npcs::nazar::is_summon(&c.npc) {
+        super::nazar::clear_path(c);
+        let basic = template_scalars(c).base_skill_id as u32;
+        super::nazar::set_basic_range(c, k, basic);
+    }
+    super::npc_events::on_combat_started(c);
+    c.ai.param = template_ai_params(c);
+    // A big monster's chase range is that of its base attack when the attack reaches beyond
+    // melee. The combat-skill picks never set it, and the fallback pick keeps the range it
+    // found (see `big_monster_attack_tick`), so a ranged monster otherwise closed to
+    // `attack_start_range_scale` metres: Element Fanatic Blangar's bow (10431, 15 m) and the
+    // Maddened Shaman's Flame Cluster (19981, 20 m) were used from melee range in Kroloal
+    // Cradle, like Sharpwind's Sniper, Fortuneteller, Illusionist and Colossus before them.
+    // Dungeon bosses keep closing in: Calleil (21084, 15 m) follows his victim through the
+    // north gate, Musperosa round her room, and Stonebrother Colossus (11363, grade 2, 18374 5 m
+    // with a 5 m radius) into fist reach instead of parking 10.5 m away.
+    let boss = npc::template(c.server, &c.npc)
+        .is_some_and(|t| t.npc_grade_id == BOSS_GRADE || encounters::closes_to_melee(t.id));
+    let scale = template_scalars(c).attack_start_range_scale;
+    // High-scale melee BigMonsters (e.g. Winters's Fire Elemental 8951 with scale 5.0, Bloody Hand
+    // Soldier 10534 with scale 3.0) otherwise keep `max_weapon_range = 0` and park at `scale`
+    // metres outside Fist (skill 2) reach. Bosses whose base attack has a minimum range (e.g.
+    // Kraken 7607, base skill 13852 with min_range 10) also need `set_weapon_range` so
+    // `move_in_range` stops outside the dead zone instead of walking inside `min_range`.
+    if let Some(skill) =
+        ai_skills::new_skill(c, template_scalars(c).base_skill_id as u32).filter(|skill| {
+            (!boss && ranged_base_attack(&skill.template))
+                || (skill.id == 2 && scale > 2.0)
+                || skill.template.min_range > 0
+        })
+    {
+        set_weapon_range(c, k, &skill);
+    }
+    c.st(k).enter = true;
+}
+
+/// If another live, visible, attackable unit still holds aggro on this NPC (for example the
+/// remaining Bloody Hand Soldiers 10534 charging Hieronimus 8962 right as the first soldier
+/// self-destructs), adopt the nearest one instead of immediately entering `ReturnState` (which
+/// applies `BUFF_NPC_RETURN` and clears the boss out of every charging attacker's aggro table).
+fn adopt_active_attacker(c: &mut AiCtx<'_>) -> bool {
+    let holders: Vec<u32> = c
+        .server
+        .systems
+        .skills
+        .aggro_watch
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .get(&c.obj.obj_id())
+        .map(|s| s.iter().copied().collect())
+        .unwrap_or_default();
+    if holders.is_empty() {
+        return false;
+    }
+    let t = template_scalars(c);
+    let max_dist = if t.return_distance > 0.0 {
+        t.return_distance
+    } else {
+        50.0
+    };
+    let mut best: Option<(f32, crate::world::WorldObject)> = None;
+    for id in holders {
+        let Some(unit) = c.server.world.object(id) else {
+            continue;
+        };
+        if !unit.is_unit()
+            || npc::is_dead(&unit)
+            || !npc::unit_is_visible(c.server, &c.obj, &unit)
+            || !super::super::combat::can_attack(c.server, &c.obj, &unit)
+        {
+            continue;
+        }
+        let dist = npc::distance_to(c.server, &c.obj, &unit, true);
+        if dist <= max_dist && best.as_ref().is_none_or(|(d, _)| dist < *d) {
+            best = Some((dist, unit));
+        }
+    }
+    let Some((_, attacker)) = best else {
+        return false;
+    };
+    super::super::combat::add_unit_aggro(
+        c.server,
+        &c.obj,
+        crate::systems::skills::state::AggroKind::Damage,
+        &attacker,
+        1,
+    );
+    update_target(c)
+}
+
+/// `npcs.npc_grade_id` of the dungeon bosses (Hieronimus, Sorvell, Velarre, Calleil,
+/// Musperosa, Viboros).
+const BOSS_GRADE: u8 = 5;
+
+/// A base attack whose range does not come from a weapon and reaches beyond melee range.
+pub(super) fn ranged_base_attack(t: &crate::systems::skills::data::SkillTemplate) -> bool {
+    t.id != 2 && t.weapon_slot_for_range_id <= 0 && t.max_range as f32 > MELEE_ATTACK_RANGE
+}
+
+pub(super) fn big_monster_attack_tick(c: &mut AiCtx<'_>, k: BehaviorKind, delta_ms: i64) {
+    if !c.st(k).enter {
+        return;
+    }
+    if c.ai.param.is_none() {
+        c.ai.param = Some(AiParams::empty(AiParamType::BigMonsterRoaming));
+    }
+    let Some(params) = c.ai.param.clone() else {
+        return;
+    };
+    let AiParamsKind::BigMonster { combat_skills } = &params.kind else {
+        return;
+    };
+    if (!update_target(c) && !adopt_active_attacker(c)) || should_return(c) {
+        c.on_no_aggro_target();
+        return;
+    }
+    let target = current_target(c);
+    let nazar_summon = crate::systems::npcs::nazar::is_summon(&c.npc);
+    if c.ai.is_kraken && can_strafe(c, k) && !is_using_skill(c) {
+        let basic = template_scalars(c).base_skill_id as u32;
+        let approach = c
+            .server
+            .game_data
+            .systems
+            .skills
+            .skill(basic)
+            .map_or(1, |tpl| tpl.max_range.max(1));
+        move_in_range_with_limit(c, k, target.as_ref(), delta_ms, Some(approach as f32));
+    } else if nazar_summon && can_strafe(c, k) && !is_using_skill(c) {
+        if let Some(enemy) = &target {
+            let approach = (c.st(k).max_weapon_range - 0.5).max(0.5);
+            if npc::distance_to(c.server, &c.obj, enemy, true) <= approach {
+                npc::look_towards(c.server, &c.npc, npc::world_pos(c.server, enemy), 4);
+            }
+            move_in_range_with_limit(c, k, Some(enemy), delta_ms, Some(approach));
+        }
+    } else if can_strafe(c, k) && !is_using_skill(c) {
+        move_in_range(c, k, target.as_ref(), delta_ms);
+    }
+    if !can_use_skill(c, k) {
+        return;
+    }
+    let is_kraken = c.ai.is_kraken;
+    let target = current_target(c);
+    let target_dist = target.as_ref().map_or(0.0, |t| {
+        npc::distance_to(c.server, &c.obj, t, is_kraken || nazar_summon)
+    });
+    let is_twisted_gate = c.npc.data().unit.template_id == crate::systems::npcs::twisted_gate::BOSS;
+    let portal_phases = c.st(k).twisted_gate_portal_phases;
+    if is_twisted_gate
+        && crate::systems::npcs::twisted_gate::portal_phase_due(&c.npc, portal_phases)
+        && !ai_skills::on_cooldown(c, crate::systems::npcs::twisted_gate::PORTAL_SKILL)
+    {
+        if let Some(portal) = combat_skills
+            .iter()
+            .find(|s| s.skill_type == crate::systems::npcs::twisted_gate::PORTAL_SKILL)
+        {
+            if let Some(skill) = ai_skills::new_skill(c, portal.skill_type) {
+                let caster = c.obj.clone();
+                if use_skill(c, k, skill, Some(&caster), portal.skill_delay)
+                    == skill_result::SUCCESS
+                {
+                    let slot = c.st(k);
+                    slot.twisted_gate_portal_phases += 1;
+                    slot.strafe_during_delay = portal.strafe_during_delay;
+                    return;
+                }
+            }
+        }
+    }
+    // RequestAvailableSkills
+    let hr = health_ratio(c);
+    let stunned = npc::is_stunned(c.server, &c.obj);
+    let available: Vec<super::params::BigMonsterCombatSkill> = combat_skills
+        .iter()
+        .filter(|s| {
+            !is_twisted_gate || s.skill_type != crate::systems::npcs::twisted_gate::PORTAL_SKILL
+        })
+        .filter(|s| s.health_range_min <= hr && hr <= s.health_range_max)
+        .filter(|s| !ai_skills::on_cooldown(c, s.skill_type))
+        .filter(|s| {
+            c.server
+                .game_data
+                .systems
+                .skills
+                .skill(s.skill_type)
+                .is_some_and(|tpl| {
+                    let max_range = encounters::combat_skill_max_range(s.skill_type)
+                        .map_or(tpl.max_range as f32, |cap| (tpl.max_range as f32).min(cap));
+                    !tpl.source_dead
+                        && (!stunned || tpl.source_stun)
+                        && ((target_dist >= tpl.min_range as f32 && target_dist <= max_range)
+                            || (ai_skills::is_self_target(tpl)
+                                && if is_kraken {
+                                    tpl.min_range <= 0
+                                } else {
+                                    tpl.max_range == 0
+                                }))
+                })
+        })
+        .cloned()
+        .collect();
+    // PickSkill
+    let t = template_scalars(c);
+    // Priority skills (Illusionist split, Musperosa's Petrifying Orbs and Lasso) fire ahead of
+    // ordinary skills once off cooldown; deprioritized skills (Musperosa's Witness) wait until no
+    // higher-priority combat skill is ready.
+    let priority: Vec<_> = available
+        .iter()
+        .filter(|skill| encounters::is_priority_combat_skill(skill.skill_type))
+        .collect();
+    let normal: Vec<_> = available
+        .iter()
+        .filter(|skill| !encounters::is_deprioritized_combat_skill(skill.skill_type))
+        .collect();
+    let base_ok = !ai_skills::on_cooldown(c, t.base_skill_id as u32)
+        && (!stunned
+            || c.server
+                .game_data
+                .systems
+                .skills
+                .skill(t.base_skill_id as u32)
+                .is_some_and(|tpl| tpl.source_stun));
+    let selected = if !priority.is_empty() {
+        Some(priority[rand::thread_rng().gen_range(0..priority.len())].clone())
+    } else if !normal.is_empty() {
+        Some(normal[rand::thread_rng().gen_range(0..normal.len())].clone())
+    } else if !available.is_empty() {
+        Some(available[rand::thread_rng().gen_range(0..available.len())].clone())
+    } else if nazar_summon {
+        let slot = c.st(k);
+        let range = slot.min_weapon_range..=slot.max_weapon_range;
+        let basic = t.base_skill_id as u32;
+        if !range.contains(&target_dist) || !base_ok {
+            return;
+        }
+        Some(super::params::BigMonsterCombatSkill {
+            skill_type: basic,
+            skill_delay: if t.base_skill_delay > 0.0 {
+                t.base_skill_delay
+            } else {
+                1.5
+            },
+            strafe_during_delay: true,
+            ..Default::default()
+        })
+    } else if base_ok {
+        Some(super::params::BigMonsterCombatSkill {
+            skill_type: t.base_skill_id as u32,
+            skill_delay: t.base_skill_delay,
+            strafe_during_delay: t.base_skill_strafe,
+            ..Default::default()
+        })
+    } else {
+        None
+    };
+    let Some(selected) = selected else {
+        // Only fall back to template InCombat skills when the BigMonster param has no
+        // authored combat_skills list. Otherwise all eligible skills and base_skill_id are
+        // simply on cooldown; falling back to pick_skill_and_use_it would bypass healthRange
+        // (e.g. casting Marmas's Illusion 16680 above 30% HP or Golem's Poisonous Explosion
+        // 16204) and clear strafe_during_delay on skipped ticks.
+        if combat_skills.is_empty() {
+            if let Some(target) = target {
+                // The fallback pick sets the weapon range from whatever template skill it chose.
+                // A big monster's chase range must not follow it: Viboros kept the 30 m of a
+                // ranged pick and stood 15 m from the party for the rest of the fight.
+                let (min_range, max_range) = {
+                    let s = c.st(k);
+                    (s.min_weapon_range, s.max_weapon_range)
+                };
+                c.st(k).strafe_during_delay = false;
+                pick_skill_and_use_it(c, k, SkillUseConditionKind::InCombat, &target, target_dist);
+                let s = c.st(k);
+                s.min_weapon_range = min_range;
+                s.max_weapon_range = max_range;
+            }
+        }
+        return;
+    };
+    let Some(skill) = ai_skills::new_skill(c, selected.skill_type) else {
+        return;
+    };
+    if is_kraken
+        && !(ai_skills::is_self_target(&skill.template) && skill.template.min_range <= 0)
+        && !(skill.template.min_range as f32..=skill.template.max_range as f32)
+            .contains(&target_dist)
+    {
+        return;
+    }
+    let caster = c.obj.clone();
+    let cast_target = if (is_kraken || nazar_summon) && ai_skills::is_self_target(&skill.template) {
+        if nazar_summon || (is_kraken && skill.template.min_range > 0) {
+            if let Some(enemy) = &target {
+                let position = npc::world_pos(c.server, enemy);
+                npc::look_towards(c.server, &c.npc, position, 4);
+            }
+        }
+        Some(&caster)
+    } else {
+        target.as_ref()
+    };
+    let recovery = if is_kraken {
+        if selected.skill_type != 13851 {
+            npc::stop_movement(c.server, &c.npc);
+        }
+        selected.skill_delay.clamp(0.0, 0.5)
+    } else {
+        selected.skill_delay
+    };
+    if use_skill(c, k, skill, cast_target, recovery) == skill_result::SUCCESS {
+        c.st(k).strafe_during_delay = selected.strafe_during_delay || is_kraken;
+    }
+}
